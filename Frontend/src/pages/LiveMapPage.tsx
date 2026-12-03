@@ -1,4 +1,6 @@
 import { useVisiblePolling } from '../hooks/useVisiblePolling';
+import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
+import { openTelegramLocationSettings } from '../utils/telegramLocation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, FeatureCollection, Point } from 'geojson';
 import type { GeoJSONFeatureDiff, GeoJSONSource } from 'maplibre-gl';
@@ -79,6 +81,8 @@ export function LiveMapPage({ role }: Props) {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [searchText, setSearchText] = useState('');
   const [locating, setLocating] = useState(false);
+  const [canOpenLocationSettings, setCanOpenLocationSettings] = useState(false);
+  const [myPosition, setMyPosition] = useState<{ lon: number; lat: number; accuracy: number | null } | null>(null);
   const [expandedMap, setExpandedMap] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [now, setNow] = useState(Date.now());
@@ -205,6 +209,43 @@ export function LiveMapPage({ role }: Props) {
     (mapRef.current?.getSource('selected-route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: coords.length ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }] : [] });
   }, [mapReady, mapRef, markerFeatures, visibleItems, selectedId]);
 
+  // Shaxsiy GPS nuqtasi alohida source: yuk mashinalari pollingidan mustaqil.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    if (!map.getSource('my-location')) {
+      map.addSource('my-location', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    }
+    if (!map.getLayer('my-location-accuracy')) {
+      map.addLayer({
+        id: 'my-location-accuracy', type: 'circle', source: 'my-location',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2, 10, 8, 15, 14],
+          'circle-color': '#4285F4', 'circle-opacity': 0.12,
+          'circle-stroke-color': '#4285F4', 'circle-stroke-opacity': 0.3, 'circle-stroke-width': 1,
+        },
+      });
+    }
+    if (!map.getLayer('my-location-dot')) {
+      map.addLayer({
+        id: 'my-location-dot', type: 'circle', source: 'my-location',
+        paint: {
+          'circle-color': '#4285F4', 'circle-radius': 8,
+          'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3,
+        },
+      });
+    }
+  }, [mapReady, mapRef]);
+
+  useEffect(() => {
+    if (!mapReady || !myPosition) return;
+    const source = mapRef.current?.getSource('my-location') as GeoJSONSource | undefined;
+    source?.setData({ type: 'FeatureCollection', features: [{
+      type: 'Feature', properties: { accuracy: myPosition.accuracy },
+      geometry: { type: 'Point', coordinates: [myPosition.lon, myPosition.lat] },
+    }] });
+  }, [mapReady, mapRef, myPosition]);
+
   const fitUzbekistan = useCallback((duration = 250) => {
     const map = mapRef.current;
     if (!map) return;
@@ -270,29 +311,22 @@ export function LiveMapPage({ role }: Props) {
     showUzbekistanOverview();
   }
 
-  function focusMyLocation() {
+  async function focusMyLocation() {
     if (locating || !mapReady || !mapRef.current) return;
     setLocationError(null);
-    if (!navigator.geolocation) {
-      setLocationError('Lokatsiya mavjud emas. Telefoningizda joylashuv xizmatini yoqing.');
-      return;
-    }
+    setCanOpenLocationSettings(false);
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        mapRef.current?.easeTo({ center: [coords.longitude, coords.latitude], zoom: 15, duration: 300 });
-      },
-      (error) => {
-        setLocating(false);
-        setLocationError(error.code === 1
-          ? 'Joylashuvga ruxsat berilmagan. Telefon yoki Telegram sozlamalaridan lokatsiyaga ruxsat bering.'
-          : error.code === 3
-            ? 'Joylashuv aniqlanmadi. GPS va internetni tekshirib qayta urinib ko‘ring.'
-            : 'Joylashuv aniqlanmadi. Telefoningizda lokatsiyani yoqing.');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-    );
+    try {
+      const position = await getCurrentPositionOnce();
+      if (!Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) throw new PositionError('Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring.');
+      setMyPosition({ lon: position.longitude, lat: position.latitude, accuracy: position.accuracy });
+      mapRef.current?.easeTo({ center: [position.longitude, position.latitude], zoom: 15, duration: 300 });
+    } catch (error) {
+      setLocationError(error instanceof Error ? error.message : 'Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring.');
+      setCanOpenLocationSettings(error instanceof PositionError && error.canOpenSettings);
+    } finally {
+      setLocating(false);
+    }
   }
 
   const cargoCount = visibleItems.filter((i) => i.has_cargo).length;
@@ -313,7 +347,7 @@ export function LiveMapPage({ role }: Props) {
       <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={!mapReady || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
         <LocationIcon size={23} />
       </button>
-      {locationError && <div className={styles.locationError} role="alert">{locationError}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
+      {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
 
       {!expandedMap && <div className={styles.topPanel}>
         <label className={styles.searchBox}>
