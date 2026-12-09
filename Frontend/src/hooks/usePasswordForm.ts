@@ -6,9 +6,7 @@ import { ApiError } from '../api/client';
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
 
-/** Parol o'rnatish / o'zgartirish formasi holati. Mobil profil (bottom sheet) va
- *  admin/menejer paneli (desktop karta) ko'rinishi har xil, mantiq esa bitta —
- *  shuning uchun shu hook'da turadi.
+/** Parol o'rnatish / o'zgartirish formasi holati.
  *
  *  `hasPassword=false` — foydalanuvchi Telegram orqali kirgan, paroli yo'q:
  *  "joriy parol" maydoni kerak emas, parol birinchi marta o'rnatiladi. */

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getMe, updateMe } from '../../api/auth';
 import { ApiError } from '../../api/client';
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, usePasswordForm } from '../../hooks/usePasswordForm';
+import { ChangePasswordSheet } from '../../components/AccountSettingsSection';
 import type { UserProfile } from '../../types/api';
 import { PHONE_PLACEHOLDER } from '../../utils/phone';
 import shared from '../shared.module.css';
@@ -87,94 +87,10 @@ function AccountCard({ profile, onSaved }: { profile: UserProfile; onSaved: (p: 
   );
 }
 
-function PasswordCard({
-  hasPassword,
-  notice,
-  onSaved,
-}: {
-  hasPassword: boolean;
-  /** Karta qayta yaratilganda ham ko'rinadigan xabar (parol birinchi marta o'rnatilgach). */
-  notice?: string | null;
-  onSaved: () => void;
-}) {
-  const f = usePasswordForm(hasPassword, onSaved);
-
-  return (
-    <div className={styles.card}>
-      <div className={styles.cardHead}>
-        <h2 className={styles.cardTitle}>{hasPassword ? "Parolni o'zgartirish" : "Parol o'rnatish"}</h2>
-        <p className={styles.cardSub}>
-          {hasPassword
-            ? `Xavfsizlik uchun avval joriy parolni kiriting. Yangi parol kamida ${MIN_PASSWORD_LENGTH} ta belgi.`
-            : `Sizda hali parol yo'q — hozir faqat Telegram orqali kira olasiz. Parol o'rnatsangiz, panelga brauzerdan telefon raqam va parol bilan ham kirasiz. Kamida ${MIN_PASSWORD_LENGTH} ta belgi.`}
-        </p>
-      </div>
-
-      {f.error && <div className={shared.errorBanner}>{f.error}</div>}
-
-      {/* Brauzer parol menejeri to'g'ri ishlashi uchun forma (Enter bilan ham yuboriladi). */}
-      <form
-        className={styles.fields}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          void f.save();
-        }}
-      >
-        {hasPassword && (
-          <label className={styles.field}>
-            <span className={styles.label}>Joriy parol</span>
-            <input
-              className={styles.input}
-              type="password"
-              autoComplete="current-password"
-              value={f.oldPassword}
-              onChange={(e) => f.setOldPassword(e.target.value)}
-            />
-          </label>
-        )}
-
-        <label className={styles.field}>
-          <span className={styles.label}>Yangi parol</span>
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            value={f.newPassword}
-            onChange={(e) => f.setNewPassword(e.target.value)}
-          />
-          {f.tooShort && <span className={styles.invalid}>Kamida {MIN_PASSWORD_LENGTH} ta belgi</span>}
-        </label>
-
-        <label className={styles.field}>
-          <span className={styles.label}>Yangi parolni takrorlang</span>
-          <input
-            className={styles.input}
-            type="password"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            value={f.confirm}
-            onChange={(e) => f.setConfirm(e.target.value)}
-          />
-          {f.mismatch && <span className={styles.invalid}>Parollar mos kelmadi</span>}
-        </label>
-
-        <div className={styles.actions}>
-          <button type="submit" className={shared.primaryBtn} disabled={!f.valid || f.saving}>
-            {f.saving ? 'Saqlanmoqda...' : hasPassword ? "O'zgartirish" : "O'rnatish"}
-          </button>
-          {(f.done || notice) && <span className={styles.saved}>{f.done ? 'Parol saqlandi ✓' : notice}</span>}
-        </div>
-      </form>
-    </div>
-  );
-}
-
 export function AdminProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,17 +122,18 @@ export function AdminProfile() {
       {profile && (
         <div className={styles.stack}>
           <AccountCard profile={profile} onSaved={setProfile} />
-          <PasswordCard
-            // Parol birinchi marta o'rnatilgach karta "o'zgartirish" rejimiga o'tadi —
-            // `key` formani toza holatda qayta yaratadi.
-            key={profile.has_password ? 'change' : 'set'}
-            hasPassword={profile.has_password}
-            notice={passwordNotice}
-            onSaved={() => {
-              if (!profile.has_password) setPasswordNotice("Parol o'rnatildi ✓");
-              setProfile((p) => (p ? { ...p, has_password: true } : p));
-            }}
-          />
+          <div className={styles.card}>
+            <button type="button" className={shared.primaryBtn} onClick={() => setPasswordOpen(true)}>
+              {profile.has_password ? "Parolni o'zgartirish" : "Parol o'rnatish"}
+            </button>
+          </div>
+          {passwordOpen && (
+            <ChangePasswordSheet
+              hasPassword={profile.has_password}
+              onClose={() => setPasswordOpen(false)}
+              onSaved={() => setProfile((p) => (p ? { ...p, has_password: true } : p))}
+            />
+          )}
         </div>
       )}
     </div>

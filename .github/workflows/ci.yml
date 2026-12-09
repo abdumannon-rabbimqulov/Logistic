@@ -16,6 +16,19 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U ci -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,14 +37,14 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Bog'liqliklarni o'rnatish
-        run: pip install -r requirements.txt
+        # Chat testlari shu muhitda SQLite va media eskizlaridan foydalanadi.
+        run: pip install -r requirements.txt aiosqlite==0.20.0 Pillow==11.0.0
       - name: pytest
-        # Testlar DB/Redis/RabbitMQ'siz ishlaydi (Makefile `test` bilan bir xil).
         env:
           BOT_TOKEN: "000000:ci"
           SECRET_KEY: "ci-secret-key-not-for-production"
-          # Ulanish testlarda ochilmaydi — faqat sozlama majburiy bo'lgani uchun.
           DB_URL: "postgresql+asyncpg://ci:ci@localhost:5432/ci"
+          SUPPORT_TEST_DB_URL: "postgresql+asyncpg://ci:ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/support_test"
         run: python -m pytest -q
 
   frontend:

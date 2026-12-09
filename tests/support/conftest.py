@@ -86,7 +86,10 @@ def recreate_database(url: str) -> None:
     try:
         asyncio.run(_recreate_database(url))
     except (OSError, asyncpg.PostgresError, asyncio.TimeoutError) as exc:
-        pytest.skip(f"Support testlari uchun PostgreSQL mavjud emas ({url}): {exc}")
+        message = f"Support test bazasini tayyorlab bo‘lmadi ({type(exc).__name__})."
+        if "SUPPORT_TEST_DB_URL" in os.environ:
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
 
 
 @pytest.fixture(scope="session")

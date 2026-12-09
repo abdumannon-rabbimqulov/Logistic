@@ -6,11 +6,8 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, usePasswordForm } from '../ho
 import { BottomSheetModal } from './BottomSheetModal';
 import styles from './AccountSettingsSection.module.css';
 
-// Login/parol va akkauntni o'chirish. Ikkala ekranda ham (sender profili va
-// haydovchi profili) bir xil bo'lgani uchun alohida komponentga chiqarilgan.
-// Admin/menejer paneli uchun desktop varianti — admin/pages/AdminProfile.tsx.
-
-function ChangePasswordSheet({
+// Parol oynasi barcha profil sahifalarida ishlatiladi.
+export function ChangePasswordSheet({
   hasPassword: initialHasPassword,
   onClose,
   onSaved,
@@ -27,13 +24,20 @@ function ChangePasswordSheet({
 
   return (
     <BottomSheetModal title={title} onClose={onClose}>
-      <div className={styles.form}>
+      <form
+        className={styles.form}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!f.done) void f.save();
+        }}
+      >
         {f.done ? (
           <>
-            <div className={styles.success}>
+            <div className={styles.success} role="status">
               {hasPassword ? "Parol muvaffaqiyatli o'zgartirildi" : "Parol o'rnatildi"}
             </div>
-            <button className={styles.submit} onClick={onClose}>
+            <button type="button" className={styles.submit} onClick={onClose}>
               Yopish
             </button>
           </>
@@ -89,12 +93,12 @@ function ChangePasswordSheet({
               {f.mismatch && <span className={styles.invalid}>Parollar mos kelmadi</span>}
             </label>
 
-            <button className={styles.submit} disabled={!f.valid || f.saving} onClick={f.save}>
+            <button type="submit" className={styles.submit} disabled={!f.valid || f.saving}>
               {f.saving ? 'Saqlanmoqda...' : hasPassword ? "O'zgartirish" : "O'rnatish"}
             </button>
           </>
         )}
-      </div>
+      </form>
     </BottomSheetModal>
   );
 }
