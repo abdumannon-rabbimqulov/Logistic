@@ -121,3 +121,20 @@
     background-position: -200% 0;
   }
 }
+
+.telegramCard {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.telegramCard .field {
+  max-width: none;
+}
+
+.messageInput {
+  min-height: 100px;
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+}

@@ -8,6 +8,7 @@ import {
 } from '../../api/admin';
 import shared from '../shared.module.css';
 import styles from './AdminSettings.module.css';
+import { TelegramSettings } from "./TelegramSettings";
 import { formatDateTime } from '../../utils/format';
 
 interface PercentCardProps {
@@ -185,6 +186,7 @@ export function AdminSettings() {
           </>
         )}
       />
+      <TelegramSettings />
     </div>
   );
 }
