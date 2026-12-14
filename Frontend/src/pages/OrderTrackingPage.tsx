@@ -244,7 +244,7 @@ export function OrderTrackingPage() {
     return (
       <div className={styles.page}>
         <div className={styles.topBar}>
-          <button className={styles.backBtn} onClick={() => navigate('/')}>
+          <button className={styles.backBtn} aria-label="Buyurtmalarga qaytish" onClick={() => navigate('/orders', { replace: true })}>
             <BackIcon />
           </button>
           <span className={styles.title}>Buyurtma</span>
@@ -322,7 +322,7 @@ export function OrderTrackingPage() {
       </div>
 
       <div className={styles.topBar}>
-        <button className={styles.backBtn} onClick={() => navigate('/')}>
+        <button className={styles.backBtn} aria-label="Buyurtmalarga qaytish" onClick={() => navigate('/orders', { replace: true })}>
           <BackIcon />
         </button>
         <span className={styles.title}>Buyurtma #{order.id}</span>
