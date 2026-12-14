@@ -432,3 +432,6 @@
   text-align: center;
   padding: 4px 12px;
 }
+
+.topBar { padding-top: calc(12px + env(safe-area-inset-top)); }
+.backBtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-bg-sunken); }
