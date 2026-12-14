@@ -25,11 +25,11 @@ interface Props {
 
 const POLL_MS = 10_000;
 const STORAGE_KEY = 'liveMapFilter.v1';
-const DEFAULT_FILTER: LiveMapFilter = { mode: 'in_transit', fromRegion: null, toRegion: null, truckTypeId: null };
+const DEFAULT_FILTER: LiveMapFilter = { mode: 'all', fromRegion: null, toRegion: null, truckTypeId: null };
 
 const MODES: { value: LiveMapMode; label: string }[] = [
-  { value: 'in_transit', label: "Yo'ldagi yuklar" },
-  { value: 'empty', label: "Bo'sh mashinalar" },
+  { value: 'in_transit', label: "Yo‘lda" },
+  { value: 'empty', label: "Bo‘sh" },
   { value: 'all', label: 'Hammasi' },
 ];
 
@@ -249,7 +249,7 @@ export function LiveMapPage({ role }: Props) {
   const fitUzbekistan = useCallback((duration = 250) => {
     const map = mapRef.current;
     if (!map) return;
-    fitUzbekistanOverview(map, overviewBoundsRef.current, duration);
+    fitUzbekistanOverview(map, overviewBoundsRef.current, duration, { maxZoom: 7 });
   }, [mapRef]);
 
   // Mamlakatning barcha chegaralarini telefon ekraniga aylantirilgan kamera bilan sig'dirish.
@@ -319,8 +319,10 @@ export function LiveMapPage({ role }: Props) {
     try {
       const position = await getCurrentPositionOnce();
       if (!Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) throw new PositionError('Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring.');
+      fittedRef.current = true;
+      setSelectedId(null);
       setMyPosition({ lon: position.longitude, lat: position.latitude, accuracy: position.accuracy });
-      mapRef.current?.easeTo({ center: [position.longitude, position.latitude], zoom: 15, duration: 300 });
+      mapRef.current?.easeTo({ center: [position.longitude, position.latitude], zoom: 15, bearing: 0, duration: 300 });
     } catch (error) {
       setLocationError(error instanceof Error ? error.message : 'Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring.');
       setCanOpenLocationSettings(error instanceof PositionError && error.canOpenSettings);
@@ -338,6 +340,7 @@ export function LiveMapPage({ role }: Props) {
       {!mapReady && !mapFailed && <div className={styles.mapStatus}>Xarita yuklanmoqda…</div>}
       {mapFailed && <div className={styles.mapStatus}>Xarita yuklanmadi</div>}
 
+      {!selected && <div className={styles.mapActions}>
       <button type="button" className={styles.expandMapButton} onClick={() => setExpandedMap((prev) => !prev)} aria-label={expandedMap ? 'Oddiy xaritaga qaytish' : 'Xaritani kengaytirish'} title={expandedMap ? 'Oddiy ko‘rinish' : 'To‘liq xarita'}>
         {expandedMap ? '↙' : '⛶'}
       </button>
@@ -345,14 +348,15 @@ export function LiveMapPage({ role }: Props) {
         <span aria-hidden="true">🇺🇿</span>
       </button>
       <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={!mapReady || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
-        <LocationIcon size={23} />
+        {locating ? <span className={styles.spinner} aria-hidden="true" /> : <LocationIcon size={23} />}
       </button>
+      </div>}
       {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
 
       {!expandedMap && <div className={styles.topPanel}>
         <label className={styles.searchBox}>
           <SearchIcon size={18} />
-          <input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Mashina yoki manzilni qidiring" aria-label="Mashina yoki manzilni qidirish" />
+          <input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Mashina, yuk yoki hudud" aria-label="Mavjud mashinalarni filtrlash" />
           {searchText && <button type="button" onClick={() => setSearchText('')} aria-label="Qidiruvni tozalash">×</button>}
         </label>
         <div className={styles.modes} role="tablist" aria-label="Mashinalar holati">
@@ -366,7 +370,7 @@ export function LiveMapPage({ role }: Props) {
         </div>
       </div>}
 
-      {!expandedMap && <div className={styles.counter} aria-live="polite">
+      {!expandedMap && !selected && <div className={styles.counter} aria-live="polite">
         {dataStale
           ? 'Yangilanish yo‘q — oxirgi ma’lumot eskirgan'
           : loadError
@@ -381,6 +385,7 @@ export function LiveMapPage({ role }: Props) {
             : 'Yuklanmoqda…'}
       </div>}
 
+      {!expandedMap && !selected && <div className={styles.legend}><span><i style={{ background: CARGO_COLOR }} /> Yukli</span><span><i style={{ background: EMPTY_COLOR }} /> Bo‘sh</span><span><i style={{ background: '#8A93A2' }} /> Eski GPS</span></div>}
       {selected && <SelectedCard item={selected} stale={dataStale} onClose={() => setSelectedId(null)} />}
 
       {!expandedMap && (role === 'driver' ? <DriverBottomNav /> : <BottomNav />)}
