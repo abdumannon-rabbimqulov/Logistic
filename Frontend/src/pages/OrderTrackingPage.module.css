@@ -590,3 +590,6 @@
   color: #92400e;
   font-size: 13px;
 }
+
+.topBar { padding-top: calc(12px + env(safe-area-inset-top)); }
+.backBtn { width: 44px; height: 44px; }

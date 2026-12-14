@@ -307,7 +307,7 @@ export function SupportChatPage() {
   }
 
   function goBack() {
-    if (window.history.length > 1) navigate(-1);
+    if (typeof window.history.state?.idx === 'number' && window.history.state.idx > 0) navigate(-1);
     else navigate('/');
   }
 
