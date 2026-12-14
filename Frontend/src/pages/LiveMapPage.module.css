@@ -100,105 +100,12 @@
   background: var(--color-gray-900);
 }
 
-.routeRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.select {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-size: 14px;
-  box-shadow: var(--shadow-sm);
-}
-
-.select:disabled {
-  opacity: 0.5;
-}
-
-.arrow {
-  color: var(--color-text-secondary);
-  font-weight: 700;
-}
-
-.truckChips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 16px 2px;
-}
-
-.chip,
-.chipActive {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: var(--shadow-sm);
-}
-
-.chipActive {
-  border-color: var(--color-accent);
-  background: var(--color-accent-tint);
-  color: var(--color-accent-pressed);
-}
-
-.chipImg {
-  width: 22px;
-  height: 16px;
-  object-fit: contain;
-}
-
-.stats {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  box-shadow: var(--shadow-md);
-  font-size: 13px;
-}
-
-.statsTitle {
-  font-weight: 700;
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-
-.statsBody {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.statsBody strong {
-  font-size: 15px;
-}
-
 .muted {
   color: var(--color-text-secondary);
   font-size: 13px;
 }
 
-.mutedSmall {
-  color: var(--color-text-tertiary);
-  font-size: 11px;
-}
+
 
 .counter {
   position: absolute;
@@ -388,19 +295,7 @@
 .locationError button { margin-left: auto; flex-shrink: 0; background: transparent; }
 
 /* Telefonlarda xaritaga ko'proq joy qoldiramiz. */
-@media (max-width: 600px) {
-  .topPanel { gap: 5px; padding: 8px 10px 0; }
-  .modes { padding: 3px; }
-  .mode, .modeActive { min-height: 32px; font-size: 12px; }
-  .select { height: 34px; font-size: 12px; padding: 0 7px; }
-  .truckChips { margin: 0 -10px; padding: 0 10px 1px; }
-  .chip, .chipActive { height: 29px; padding: 0 9px; font-size: 12px; }
-  .stats { padding: 7px 10px; font-size: 12px; }
-  .statsTitle { margin-bottom: 2px; font-size: 12px; }
-  .statsBody { gap: 0; }
-  .statsBody strong { font-size: 13px; }
-  .muted { font-size: 11px; }
-}
+
 
 .resetMapButton {
   position: absolute;
@@ -444,3 +339,27 @@
 }
 .expandedPage .expandMapButton { bottom: 196px; }
 .expandMapButton:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* Mobile-first map controls: consistent hit targets and no overlap with details. */
+.page { --map-nav: var(--bottom-nav-height, 64px); }
+.expandedPage { --map-nav: 0px; }
+.topPanel { padding: 8px 12px 0; gap: 6px; }
+.searchBox { min-height: 44px; border-radius: 16px; }
+.modes { border-radius: 16px; gap: 3px; padding: 3px; }
+.mode, .modeActive { min-width: 0; min-height: 44px; border-radius: 12px; font-size: 13px; }
+.mapActions { position: absolute; right: 12px; bottom: calc(var(--map-nav) + 54px); z-index: 12; display: flex; flex-direction: column; gap: 8px; }
+.mapActions .expandMapButton, .mapActions .resetMapButton, .mapActions .locateButton { position: static; width: 46px; height: 46px; border-radius: 15px; border: 1px solid var(--color-border); }
+.counter { left: 12px; bottom: calc(var(--map-nav) + 36px); max-width: calc(100% - 84px); font-size: 12px; }
+.legend { position: absolute; left: 12px; bottom: calc(var(--map-nav) + 8px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 9px; border-radius: 10px; background: var(--color-bg); font-size: 11px; color: var(--color-text-primary); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; }
+.card { bottom: calc(var(--map-nav) + 8px); left: 8px; right: 8px; padding: 14px; gap: 10px; max-height: 52%; overscroll-behavior: contain; }
+.expandedPage .card { bottom: 8px; }
+.cardClose { width: 44px; height: 44px; }
+.cardHead { padding-right: 48px; }
+.facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.factValue { overflow-wrap: anywhere; }
+.locationError, .expandedPage .locationError { bottom: calc(var(--map-nav) + 110px); flex-wrap: wrap; }
+.spinner { width: 19px; height: 19px; border: 2px solid var(--color-border); border-top-color: var(--color-accent); border-radius: 50%; animation: mapSpin .8s linear infinite; }
+@keyframes mapSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
