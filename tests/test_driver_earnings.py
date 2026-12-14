@@ -68,7 +68,8 @@ class CapturingSession:
 
 
 async def earnings(rows) -> list[dict]:
-    return await billing.list_driver_earnings(CapturingSession(rows), 42)
+    rows_with_expenses = [(order, commission, Decimal(0), 0) for order, commission in rows]
+    return await billing.list_driver_earnings(CapturingSession(rows_with_expenses), 42)
 
 
 # ────────────────────────────────────────────────────────────
@@ -182,3 +183,17 @@ async def test_limit_is_capped():
     await billing.list_driver_earnings(db, 42, limit=10_000)
 
     assert "LIMIT 100" in db.sql()
+
+
+@pytest.mark.asyncio
+async def test_profit_subtracts_expenses_after_commission():
+    order = make_order(price="100000.00")
+    session = CapturingSession([(order, Decimal("-10000.00"), Decimal("30000.00"), 2)])
+
+    [item] = await billing.list_driver_earnings(session, 42)
+
+    assert item["net_amount"] == Decimal("90000.00")
+    assert item["expense_amount"] == Decimal("30000.00")
+    assert item["expense_count"] == 2
+    assert item["profit_amount"] == Decimal("60000.00")
+    assert "driver_order_expenses.cancelled_at IS NULL" in session.sql()

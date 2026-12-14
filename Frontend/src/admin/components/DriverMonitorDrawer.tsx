@@ -1,4 +1,6 @@
-import type { DriverMonitorItem } from '../../types/api';
+import { useEffect, useState } from 'react';
+import { api } from '../../api/client';
+import type { DriverEarningsSummary, DriverMonitorItem } from '../../types/api';
 import { formatPrice, statusLabel } from '../../utils/format';
 import { driverMarkerColor, driverStatusLabel } from './driverMapStatus';
 import styles from './DriverMonitorDrawer.module.css';
@@ -17,6 +19,47 @@ function formatWhen(iso: string | null): string {
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)} daqiqa oldin`;
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function DriverExpenseSummary({ driverId }: { driverId: number }) {
+  const [days, setDays] = useState(7);
+  const [rows, setRows] = useState<DriverEarningsSummary[] | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setRows(null);
+    setError(false);
+    void api.get<DriverEarningsSummary[]>(
+      `/system/drivers/${driverId}/earnings/summary`, { days }, false, controller.signal,
+    ).then((result) => { if (!controller.signal.aborted) setRows(result); })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [days, driverId]);
+
+  return (
+    <section aria-label="Safar hisoboti">
+      <label>
+        Safar hisoboti{' '}
+        <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+          <option value={7}>Oxirgi 7 kun</option>
+          <option value={30}>Oxirgi 30 kun</option>
+        </select>
+      </label>
+      {error && <p role="alert">Safar hisoboti yuklanmadi.</p>}
+      {!rows && !error && <p>Yuklanmoqda…</p>}
+      {rows?.length === 0 && <p>Bu davrda yakunlangan safar yo‘q.</p>}
+      {rows?.map((row) => (
+        <dl className={styles.rows} key={row.currency}>
+          <div className={styles.row}><dt>Safarlar</dt><dd>{row.order_count}</dd></div>
+          <div className={styles.row}><dt>Tushum</dt><dd>{formatPrice(Number(row.net_amount))} {row.currency}</dd></div>
+          <div className={styles.row}><dt>Xarajat</dt><dd>{formatPrice(Number(row.expense_amount))} {row.currency}</dd></div>
+          <div className={styles.row}><dt>Sof natija</dt><dd>{formatPrice(Number(row.profit_amount))} {row.currency}</dd></div>
+          <div className={styles.row}><dt>Xarajati kiritilmagan</dt><dd>{row.orders_without_expenses}</dd></div>
+        </dl>
+      ))}
+    </section>
+  );
 }
 
 /** Xaritadagi markerga bosilganda o'ngdan ochiladigan panel — haydovchi va yuk tafsilotlari. */
@@ -38,6 +81,8 @@ export function DriverMonitorDrawer({ driver, onClose }: Props) {
           ×
         </button>
       </div>
+
+      <DriverExpenseSummary key={driver.driver_id} driverId={driver.driver_id} />
 
       <div className={styles.statusRow}>
         <span className={styles.statusChip} style={{ background: driverMarkerColor(driver) }}>

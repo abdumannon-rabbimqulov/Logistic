@@ -491,8 +491,20 @@ export interface DriverEarning {
   gross_amount: number;
   commission_amount: number;
   net_amount: number;
+  expense_amount: number;
+  expense_count: number;
+  profit_amount: number;
   currency: string;
   completed_at: string | null;
+}
+
+export interface DriverEarningsSummary {
+  currency: string;
+  order_count: number;
+  orders_without_expenses: number;
+  net_amount: string;
+  expense_amount: string;
+  profit_amount: string;
 }
 
 /** Balans harakati (GET /system/users/{id}/balance/transactions) */

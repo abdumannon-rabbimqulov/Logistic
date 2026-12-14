@@ -1,9 +1,10 @@
+import { DriverOrderExpenses } from '../components/DriverOrderExpenses';
 import { useEffect, useMemo, useState } from 'react';
-import { ApiError } from '../api/client';
+import { ApiError, api } from '../api/client';
 import { listMyEarnings } from '../api/drivers';
 import { DriverBottomNav } from '../components/DriverBottomNav';
 import { StarIcon } from '../components/icons';
-import type { DriverEarning } from '../types/api';
+import type { DriverEarning, DriverEarningsSummary } from '../types/api';
 import { formatPrice } from '../utils/format';
 import { useDriverCabinet } from './DriverCabinetContext';
 import styles from './DriverEarningsPage.module.css';
@@ -74,6 +75,21 @@ export function DriverEarningsPage() {
   // saralab beradi va har biriga komissiyani bog'laydi — bu yerda filtrlash/saralash
   // kerak emas (ilgari hammasi `listMyOrders` dan olinib, komissiya umuman yo'q edi).
   const [earnings, setEarnings] = useState<DriverEarning[] | null>(null);
+  const [summary, setSummary] = useState<DriverEarningsSummary[] | null>(null);
+  const [days, setDays] = useState(7);
+  const [summaryRevision, setSummaryRevision] = useState(0);
+  const [summaryError, setSummaryError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setSummary(null);
+    setSummaryError(false);
+    void api.get<DriverEarningsSummary[]>('/drivers/me/earnings/summary', { days }, false, controller.signal)
+      .then((rows) => { if (!controller.signal.aborted) setSummary(rows); })
+      .catch(() => { if (!controller.signal.aborted) setSummaryError(true); });
+    return () => controller.abort();
+  }, [days, summaryRevision]);
+
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,6 +114,25 @@ export function DriverEarningsPage() {
         <div className={styles.title}>Daromad</div>
 
         {error && <div className={styles.errorBanner}>{error}</div>}
+        <section aria-label="Safar xarajatlari">
+          <label>
+            Safar hisoboti{' '}
+            <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+              <option value={7}>Oxirgi 7 kun</option>
+              <option value={30}>Oxirgi 30 kun</option>
+            </select>
+          </label>
+          {summaryError && <p role="alert">Safar hisoboti yuklanmadi.</p>}
+          {summary?.length === 0 && <p>Bu davrda yakunlangan safar yo‘q.</p>}
+          {summary?.map((row) => (
+            <div className={styles.payRow} key={row.currency}>
+              <div>Tushum {formatPrice(Number(row.net_amount))} {row.currency}</div>
+              <div>Xarajat {formatPrice(Number(row.expense_amount))} {row.currency}</div>
+              <strong>Sof natija {formatPrice(Number(row.profit_amount))} {row.currency}</strong>
+              <div>{row.order_count} ta safar · {row.orders_without_expenses} tasiga xarajat kiritilmagan</div>
+            </div>
+          ))}
+        </section>
 
         {/* Haftalik daromad grafigi (qora karta, yashil ustunlar) */}
         <div className={styles.chartCard}>
@@ -180,6 +215,14 @@ export function DriverEarningsPage() {
                     </span>
                   )}
                 </div>
+                <div className={styles.payBreakdown}>
+                  <span>{item.expense_count ? `Xarajat ${formatPrice(item.expense_amount)} ${item.currency}` : 'Xarajat kiritilmagan'}</span>
+                  <strong>Sof natija {formatPrice(item.profit_amount)} {item.currency}</strong>
+                </div>
+                <DriverOrderExpenses orderId={item.order_id} currency={item.currency} onChange={() => {
+                  setSummaryRevision((value) => value + 1);
+                  void listMyEarnings({ limit: EARNINGS_LIMIT }).then(setEarnings).catch(() => {});
+                }} />
               </div>
             ))}
           </div>

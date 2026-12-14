@@ -1,3 +1,4 @@
+import { DriverOrderExpenses } from '../components/DriverOrderExpenses';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError, type ApiProblem } from '../api/client';
@@ -239,6 +240,8 @@ export function DriverActiveOrderPage() {
           <div className={styles.topTitle}>Buyurtma #{order.id}</div>
           <div className={styles.statusPill}>{statusLabel(order.status)}</div>
         </div>
+
+        <DriverOrderExpenses key={order.id} orderId={order.id} currency={order.currency || 'UZS'} />
 
         {/* Joylashuv o'chdi — yopib bo'lmaydigan ogohlantirish. Sender yukni xaritada
             kuzatadi; 3 daqiqadan keyin server haydovchiga, 10 daqiqadan keyin

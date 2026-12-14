@@ -28,6 +28,7 @@ from Admin_panel import crud as admin_crud
 from Admin_panel import schemas as admin_schemas
 from Admin_panel.validation import is_admin
 from config.config import ADMIN_IDS, async_session, get_db
+from driver.schemas import DriverEarningsSummary
 from order import crud as order_crud
 from order import schemas as order_schemas
 from services import billing, live_location
@@ -394,6 +395,17 @@ async def admin_get_driver_location(
     if not item:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Live lokatsiya yo'q.")
     return item
+
+
+@router.get("/drivers/{driver_id}/earnings/summary", response_model=list[DriverEarningsSummary])
+async def admin_driver_earnings_summary(
+    driver_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(is_admin),
+    days: int = Query(7, ge=1, le=31),
+):
+    _, user = await _get_driver_or_404(db, driver_id)
+    return await billing.summarize_driver_earnings(db, user.id, days)
 
 
 # DIQQAT: `/drivers/{driver_id}` aniq yo'llardan (`/drivers/monitor` va h.k.) KEYIN turishi

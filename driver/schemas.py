@@ -196,9 +196,21 @@ class DriverEarningItem(BaseModel):
         ..., description="Platforma ushlab qolgan komissiya (musbat son)"
     )
     net_amount: Decimal = Field(..., description="Haydovchi qo'liga tushadigan sof summa")
+    expense_amount: Decimal
+    expense_count: int
+    profit_amount: Decimal
     currency: str = "UZS"
 
     completed_at: Optional[datetime] = None
+
+
+class DriverEarningsSummary(BaseModel):
+    currency: str
+    order_count: int
+    orders_without_expenses: int
+    net_amount: Decimal
+    expense_amount: Decimal
+    profit_amount: Decimal
 
 
 class BalanceTransactionItem(BaseModel):

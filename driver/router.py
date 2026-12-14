@@ -28,7 +28,7 @@ from config.config import (
     UPLOAD_DIR,
     get_db,
 )
-from driver import crud, schemas
+from driver import crud, expenses, schemas
 from driver.models import Driver
 from driver.profile import build_driver_profile
 from services import billing
@@ -38,6 +38,7 @@ from users.models import User
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/drivers", tags=["Haydovchilar (Drivers)"])
+router.include_router(expenses.router)
 
 # Jonli GPS WebSocket'i (`/drivers/ws/location`) endi `tracking_service` da — core
 # faqat `/drivers/me/tracking-identity` orqali avtorizatsiya beradi.
@@ -212,6 +213,16 @@ async def list_my_earnings(
     """
     await _require_driver(db, current_user)
     return await billing.list_driver_earnings(db, current_user.id, skip=skip, limit=limit)
+
+
+@router.get("/me/earnings/summary", response_model=list[schemas.DriverEarningsSummary])
+async def get_my_earnings_summary(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    days: int = Query(7, ge=1, le=31),
+):
+    await _require_driver(db, current_user)
+    return await billing.summarize_driver_earnings(db, current_user.id, days)
 
 
 @router.get(

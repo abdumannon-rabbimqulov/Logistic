@@ -11,15 +11,17 @@ va order/router.py'da amalga oshirilgan).
 from __future__ import annotations
 
 import logging
+from datetime import datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from Admin_panel.models import PlatformSettings
-from driver.models import Driver
+from driver.models import Driver, DriverOrderExpense
 from order.models import Order, OrderStatus
 from users.models import BalanceTransaction, BalanceTransactionType, User
 
@@ -154,6 +156,72 @@ async def adjust_user_balance(
     return transaction
 
 
+def _driver_commission(user_id: int):
+    return (
+        select(
+            BalanceTransaction.order_id.label("order_id"),
+            func.sum(BalanceTransaction.amount).label("signed_total"),
+        )
+        .where(
+            BalanceTransaction.user_id == user_id,
+            BalanceTransaction.type == BalanceTransactionType.ORDER_COMMISSION,
+            BalanceTransaction.order_id.is_not(None),
+        )
+        .group_by(BalanceTransaction.order_id)
+        .subquery()
+    )
+
+
+def _order_expenses():
+    return (
+        select(
+            func.coalesce(func.sum(DriverOrderExpense.amount), 0).label("total"),
+            func.count(DriverOrderExpense.id).label("count"),
+        )
+        .where(
+            DriverOrderExpense.order_id == Order.id,
+            DriverOrderExpense.driver_id == Order.driver_id,
+            DriverOrderExpense.cancelled_at.is_(None),
+        )
+        .correlate(Order)
+        .lateral("expenses")
+    )
+
+
+async def summarize_driver_earnings(
+    db: AsyncSession, user_id: int, days: int
+) -> list[dict]:
+    tz = ZoneInfo("Asia/Tashkent")
+    tomorrow = datetime.now(tz).date() + timedelta(days=1)
+    since = datetime.combine(tomorrow - timedelta(days=days), time.min, tz)
+    until = datetime.combine(tomorrow, time.min, tz)
+    commission = _driver_commission(user_id)
+    expenses = _order_expenses()
+    net = Order.price - func.coalesce(func.abs(commission.c.signed_total), 0)
+    result = await db.execute(
+        select(
+            Order.currency.label("currency"),
+            func.count(Order.id).label("order_count"),
+            func.count(Order.id).filter(expenses.c.count == 0).label("orders_without_expenses"),
+            func.sum(net).label("net_amount"),
+            func.sum(expenses.c.total).label("expense_amount"),
+            func.sum(net - expenses.c.total).label("profit_amount"),
+        )
+        .join(Driver, Driver.id == Order.driver_id)
+        .outerjoin(commission, commission.c.order_id == Order.id)
+        .join(expenses, true())
+        .where(
+            Driver.user_id == user_id,
+            Order.status == OrderStatus.COMPLETED,
+            Order.completed_at >= since,
+            Order.completed_at < until,
+        )
+        .group_by(Order.currency)
+        .order_by(Order.currency)
+    )
+    return [dict(row) for row in result.mappings()]
+
+
 async def list_driver_earnings(
     db: AsyncSession, user_id: int, *, skip: int = 0, limit: int = 20
 ) -> list[dict]:
@@ -172,25 +240,14 @@ async def list_driver_earnings(
     Bir buyurtma bo'yicha bir nechta komissiya yozuvi bo'lishi nazariy jihatdan mumkin
     (qo'lda tuzatish), shuning uchun `SUM` olinadi.
     """
-    commission = (
-        select(
-            BalanceTransaction.order_id.label("order_id"),
-            func.sum(BalanceTransaction.amount).label("signed_total"),
-        )
-        .where(
-            BalanceTransaction.user_id == user_id,
-            BalanceTransaction.type == BalanceTransactionType.ORDER_COMMISSION,
-            BalanceTransaction.order_id.is_not(None),
-        )
-        .group_by(BalanceTransaction.order_id)
-        .subquery()
-    )
-
+    commission = _driver_commission(user_id)
+    expenses = _order_expenses()
     result = await db.execute(
-        select(Order, commission.c.signed_total)
+        select(Order, commission.c.signed_total, expenses.c.total, expenses.c.count)
         .options(selectinload(Order.waypoints))
         .join(Driver, Driver.id == Order.driver_id)
         .outerjoin(commission, commission.c.order_id == Order.id)
+        .join(expenses, true())
         .where(Driver.user_id == user_id, Order.status == OrderStatus.COMPLETED)
         # Yakunlanish sanasi bo'yicha (eng yangisi birinchi). Eski yozuvlarda
         # `completed_at` NULL bo'lishi mumkin — ular oxiriga tushadi.
@@ -200,7 +257,7 @@ async def list_driver_earnings(
     )
 
     items: list[dict] = []
-    for order, signed_total in result.all():
+    for order, signed_total, expense_amount, count in result.all():
         # Komissiya balansdan YECHILADI, ya'ni manfiy saqlanadi. Interfeysda musbat
         # miqdor ko'rsatiladi ("Komissiya: −50 000"), shuning uchun ishorasi olib tashlanadi.
         commission_amount = abs(_round(Decimal(signed_total))) if signed_total is not None else Decimal("0.00")
@@ -215,6 +272,9 @@ async def list_driver_earnings(
                 "commission_amount": commission_amount,
                 # Haydovchi qo'liga tushadigan sof summa — ekranning asosiy raqami.
                 "net_amount": _round(gross - commission_amount),
+                "expense_amount": expense_amount,
+                "expense_count": count,
+                "profit_amount": _round(gross - commission_amount - expense_amount),
                 "currency": order.currency,
                 "completed_at": order.completed_at,
             }
