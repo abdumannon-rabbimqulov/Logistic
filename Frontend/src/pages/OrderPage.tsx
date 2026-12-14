@@ -256,7 +256,7 @@ export function OrderPage() {
         </button>
       </div>
       <div className={styles.topBarSecondary}>
-        <button className={styles.iconBtn} onClick={() => navigate(-1)} aria-label="Orqaga">
+        <button className={styles.iconBtn} onClick={() => navigate('/', { replace: true })} aria-label="Orqaga">
           <BackIcon />
         </button>
         <button className={styles.iconBtn} onClick={handleSwap} aria-label="Manzillarni almashtirish">
