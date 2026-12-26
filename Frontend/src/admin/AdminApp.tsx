@@ -4,6 +4,7 @@ import './admin-global.css';
 import { AdminLayout } from './AdminLayout';
 import { ToastProvider } from './components/Toast';
 
+const AdminNotifications = lazy(() => import('./pages/AdminNotifications').then((module) => ({ default: module.AdminNotifications })));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then((module) => ({ default: module.AdminDashboard })));
 const AdminDrivers = lazy(() => import('./pages/AdminDrivers').then((module) => ({ default: module.AdminDrivers })));
 const AdminMonitoring = lazy(() => import('./pages/AdminMonitoring').then((module) => ({ default: module.AdminMonitoring })));
@@ -31,6 +32,7 @@ export function AdminApp() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="truck-types" element={<AdminTruckTypes />} />
           <Route path="tickets" element={<AdminTickets />} />
+          <Route path="notifications" element={<AdminNotifications />} />
           <Route path="monitoring" element={<AdminMonitoring />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="profile" element={<AdminProfile />} />

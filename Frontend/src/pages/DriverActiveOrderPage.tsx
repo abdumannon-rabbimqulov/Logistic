@@ -5,7 +5,7 @@ import { ApiError, type ApiProblem } from '../api/client';
 import { getOrder, getOrderRoute, startOrderTrip, updateWaypoint } from '../api/orders';
 import { BackIcon, ClockIcon, PhoneIcon, RouteIcon, SendIcon, WeightIcon } from '../components/icons';
 import { MapLibreMap } from '../components/MapLibreMap';
-import { useLiveLocation } from '../hooks/useLiveLocation';
+import { useDriverLocation } from './DriverLocationContext';
 import type { OrderDetail, OrderWaypoint, WaypointStatus } from '../types/api';
 import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
 import { openTelegramLocationSettings } from '../utils/telegramLocation';
@@ -102,7 +102,8 @@ export function DriverActiveOrderPage() {
   // `coords` — haydovchining joriy joylashuvi. Ilgari hook'ning qaytargan qiymati
   // tashlab yuborilardi (faqat uzatish uchun chaqirilgan edi); endi u ikki joyda
   // ishlatiladi: xaritadagi "men" nuqtasi va "Yo'l ko'rsat" havolasining boshlanishi.
-  const { coords, gpsLost, error: locationError, canOpenSettings } = useLiveLocation({ broadcast: isTracking });
+  const { coords, gpsLost, error: locationError, canOpenSettings, retry: retryGps, setTripActive } = useDriverLocation();
+  useEffect(() => { if (order) setTripActive(isTracking); }, [order, isTracking, setTripActive]);
 
   // Marshrut chizig'i buyurtma yaratilganda OSRM'dan olinib saqlangan — bir marta yuklanadi.
   const routeOrderId = order?.id ?? null;
@@ -259,6 +260,7 @@ export function DriverActiveOrderPage() {
               <li>Telegram uchun joylashuv ruxsati "Har doim" yoki "Ilova ishlaganda" bo'lsin.</li>
               <li>Ilovani yopmang — joylashuv faqat ilova ochiq paytda yuboriladi.</li>
             </ul>
+            <button className={styles.gpsBannerBtn} onClick={retryGps}>GPSni qayta aniqlash</button>
             {canOpenSettings && (
               <button className={styles.gpsBannerBtn} onClick={() => openTelegramLocationSettings()}>
                 Sozlamalarni ochish

@@ -7,6 +7,7 @@ from order.dispatch_models import DispatchAttempt, DispatchAttemptStatus, Dispat
 from Admin_panel.models import PlatformSettings
 from services.outbox import OutboxEvent
 from services.telegram_broadcast import DELIVERY, TARGET
+from services.announcements import CAMPAIGN, RECIPIENT
 from services.pricing_v2_admin import PricingV2Tariff
 
 # Barcha modellarni SQLAlchemy ro'yxatidan o'tkazish (Registry) kafolati
@@ -17,5 +18,5 @@ __all__ = [
     "Order", "OrderWaypoint", "OrderRoutePostGIS", "OrderStatus", "WaypointType", "WaypointStatus",
     "DispatchAttempt", "DispatchAttemptStatus", "DispatchMatchType",
     "PlatformSettings",
-    "OutboxEvent", "PricingV2Tariff", "TARGET", "DELIVERY",
+    "OutboxEvent", "PricingV2Tariff", "TARGET", "DELIVERY", "CAMPAIGN", "RECIPIENT",
 ]

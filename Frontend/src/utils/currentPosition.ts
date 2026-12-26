@@ -1,81 +1,67 @@
 import { getTelegramLocationOnce, isTelegramLocationSupported, TelegramLocationError } from './telegramLocation';
 
-/** Bir martalik aniq GPS o'lchovi — buyurtma qadamini tasdiqlash uchun.
- *
- * Nega jonli kuzatuv (`useLiveLocation`) yetarli emas: u koordinatani 30 soniyada bir
- * marta yuboradi va Telegram WebApp fonga o'tganda OS uni butunlay to'xtatadi. Haydovchi
- * ilovani endi ochgan paytda serverdagi "oxirgi ma'lum nuqta" bir necha kilometr eskirgan
- * bo'lishi mumkin. Shuning uchun tugma bosilganda yangi o'lchov olinadi va u geofence
- * uchun asosiy manba bo'ladi (backend: services/geofence.py).
- *
- * Manba: Telegram ichida `LocationManager` (bor bo'lsa) ustuvor — oddiy
- * `navigator.geolocation` Telegram'ning ichki WebView'ida ko'pincha ishlamaydi
- * (`utils/telegramLocation.ts` izohiga qarang). Telegramdan tashqarida (dev/test
- * uchun oddiy brauzerda) brauzer geolocation'iga qaytiladi.
- */
-
 export interface PositionSample {
   latitude: number;
   longitude: number;
   accuracy: number | null;
 }
-
-const TIMEOUT_MS = 15_000;
-
+export type PositionReason = 'denied' | 'unavailable' | 'timeout';
 export class PositionError extends Error {
-  /** `true` bo'lsa — UI "Sozlamalarni ochish" tugmasini ko'rsatishi kerak. */
   canOpenSettings: boolean;
-
-  constructor(message: string, canOpenSettings = false) {
+  reason: PositionReason;
+  constructor(message: string, canOpenSettings = false, reason: PositionReason = 'unavailable') {
     super(message);
     this.canOpenSettings = canOpenSettings;
+    this.reason = reason;
   }
 }
+let inFlight: Promise<PositionSample> | null = null;
 
 function getBrowserPositionOnce(): Promise<PositionSample> {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) {
-      reject(new PositionError("Qurilmangiz geolokatsiyani qo'llab-quvvatlamaydi"));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy ?? null,
+    if (!navigator.geolocation) { reject(new PositionError('Qurilmangiz geolokatsiyani qo‘llab-quvvatlamaydi')); return; }
+    let done = false;
+    const finish = (callback: () => void) => { if (!done) { done = true; clearTimeout(timer); callback(); } };
+    const timer = window.setTimeout(() => finish(() => reject(new PositionError(
+      'Joylashuv aniqlanmadi. GPSni tekshirib qayta urining.', false, 'timeout'))), 12_000);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (position) => finish(() => {
+          const c = position.coords;
+          if (!Number.isFinite(c.latitude) || !Number.isFinite(c.longitude) || Math.abs(c.latitude) > 90 || Math.abs(c.longitude) > 180) {
+            reject(new PositionError('GPS noto‘g‘ri koordinata qaytardi.')); return;
+          }
+          resolve({ latitude: c.latitude, longitude: c.longitude, accuracy: Number.isFinite(c.accuracy) && c.accuracy >= 0 ? c.accuracy : null });
         }),
-      (err) => {
-        // Xabar haydovchiga ko'rsatiladi, shuning uchun brauzerning inglizcha matni
-        // o'rniga nima qilish kerakligi tushunarli qilib yoziladi.
-        const message =
-          err.code === err.PERMISSION_DENIED
-            ? "Joylashuvga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering."
-            : err.code === err.POSITION_UNAVAILABLE
-              ? "Joylashuv aniqlanmadi. GPS yoqilganini tekshiring."
-              : "Joylashuvni aniqlash uzoq davom etdi. Ochiq joyga chiqib qayta urining.";
-        reject(new PositionError(message));
-      },
-      // `maximumAge: 10s` — `useLiveLocation` shu sahifada parallel ravishda
-      // `watchPosition` orqali GPS'ni "issiq" tutib turadi (har ~5s yangilanadi),
-      // shuning uchun so'nggi bir necha soniyalik nuqtani qayta ishlatish xavfsiz
-      // va yangi to'liq GPS aniqlanishini (ba'zi qurilmalarda sekin/timeout
-      // bo'lishi mumkin) kutishning hojati yo'q.
-      { enableHighAccuracy: true, timeout: TIMEOUT_MS, maximumAge: 10_000 },
-    );
+        (err) => finish(() => {
+          if (err.code === err.PERMISSION_DENIED) reject(new PositionError('Joylashuvga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.', false, 'denied'));
+          else if (err.code === err.POSITION_UNAVAILABLE) reject(new PositionError('GPS signali topilmadi. Telefon joylashuv xizmatini tekshiring.'));
+          else reject(new PositionError('GPS javob bermadi. Qayta urinib ko‘ring.', false, 'timeout'));
+        }),
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 10_000 },
+      );
+    } catch { finish(() => reject(new PositionError('Joylashuv xizmatini ishga tushirib bo‘lmadi.'))); }
   });
 }
 
-export async function getCurrentPositionOnce(): Promise<PositionSample> {
+async function requestPosition(): Promise<PositionSample> {
   if (isTelegramLocationSupported()) {
-    try {
-      return await getTelegramLocationOnce();
-    } catch (err) {
+    try { return await getTelegramLocationOnce(); }
+    catch (err) {
       if (err instanceof TelegramLocationError) {
-        throw new PositionError(err.message, err.canOpenSettings);
+        // Never switch providers to bypass an explicit user denial. For unsupported
+        // or temporarily broken native callbacks, try the browser's normal permission flow.
+        if (err.reason === 'denied') throw new PositionError(err.message, err.canOpenSettings, err.reason);
+        try { return await getBrowserPositionOnce(); }
+        catch { throw new PositionError(err.message, err.canOpenSettings, err.reason); }
       }
       throw err;
     }
   }
   return getBrowserPositionOnce();
+}
+
+export function getCurrentPositionOnce(): Promise<PositionSample> {
+  inFlight ??= requestPosition().finally(() => { inFlight = null; });
+  return inFlight;
 }

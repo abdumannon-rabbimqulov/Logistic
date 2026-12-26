@@ -224,3 +224,5 @@
 .roundBtn, .myLocationBtn { border-radius: 12px; }
 .confirmBtn { flex-shrink: 0; background: var(--color-accent-cta); }
 .confirmBtn:not(:disabled):hover { background: var(--color-accent-cta-pressed); }
+
+.gpsSettings{display:block;margin-top:8px;min-height:40px;padding:8px 12px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:10px;color:var(--color-text-primary);font-weight:700;}

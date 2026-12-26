@@ -1,10 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { wsUrl } from '../api/client';
-import {
-  TelegramLocationError,
-  getTelegramLocationOnce,
-  isTelegramLocationSupported,
-} from '../utils/telegramLocation';
+import { isTelegramLocationSupported } from '../utils/telegramLocation';
+import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
 
 export interface LiveCoords {
   latitude: number;
@@ -18,6 +15,7 @@ export interface LiveCoords {
 export type GpsLostReason = 'denied' | 'unavailable' | 'timeout';
 
 interface Options {
+  enabled?: boolean;
   /** Liniyaga chiqqanda `true` — koordinata backendga (WS) ham yuboriladi. */
   broadcast?: boolean;
 }
@@ -49,6 +47,7 @@ interface LiveLocationState {
   gpsLost: GpsLostReason | null;
   /** Telegram sozlamalarini ochish tugmasini ko'rsatish mumkinmi. */
   canOpenSettings: boolean;
+  retry: () => void;
 }
 
 /** `/drivers/ws/location` manzilini quradi (client.ts dagi `driverLocationsWsUrl` naqshi). */
@@ -72,13 +71,15 @@ function locationWsUrl(): string {
  * Liniyadan chiqilganda WS'ga `{event: "stop"}` yuboriladi, shunda haydovchi admin
  * xaritasidan olib tashlanadi. Ulanish uzilsa avtomatik qayta ulanadi.
  */
-export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocationState {
+export function useLiveLocation({ broadcast = false, enabled = true }: Options = {}): LiveLocationState {
   const [coords, setCoords] = useState<LiveCoords | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [gpsLost, setGpsLost] = useState<GpsLostReason | null>(null);
   const [canOpenSettings, setCanOpenSettings] = useState(false);
   const [socketGen, setSocketGen] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const retry = useCallback(() => setRevision((r) => r + 1), []);
 
   const socketRef = useRef<WebSocket | null>(null);
   // Oxirgi olingan koordinata — interval taymeri shu qiymatni yuboradi.
@@ -99,6 +100,17 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
   // 1) Joylashuvni kuzatish (Telegram LocationManager yoki brauzer watchPosition).
   useEffect(() => {
     let cancelled = false;
+    if (!enabled) {
+      latestCoordsRef.current = null;
+      gpsLostRef.current = null;
+      setCoords(null);
+      setError(null);
+      setLoading(false);
+      setGpsLost(null);
+      setCanOpenSettings(false);
+      return;
+    }
+    setLoading(!latestCoordsRef.current);
 
     const applyCoords = (next: LiveCoords) => {
       if (cancelled) return;
@@ -116,6 +128,7 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
       if (cancelled) return;
       // Eski nuqta endi "jonli" emas — serverga qayta yuborilmasin.
       latestCoordsRef.current = null;
+      setCoords(null);
       if (gpsLostRef.current !== reason) lostReportedRef.current = false;
       gpsLostRef.current = reason;
       setGpsLost(reason);
@@ -134,23 +147,33 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
     }, 10_000);
 
     if (isTelegramLocationSupported()) {
-      const poll = () => {
-        getTelegramLocationOnce()
-          .then((sample) => applyCoords({ ...sample, at: Date.now() }))
-          .catch((err: unknown) => {
-            const settings = err instanceof TelegramLocationError && err.canOpenSettings;
-            markLost(
-              settings ? 'denied' : 'unavailable',
-              err instanceof Error ? err.message : 'Joylashuv aniqlanmadi',
-              settings,
-            );
-          });
+      let timer: number | undefined;
+      let requesting = false;
+      const poll = async () => {
+        if (cancelled || requesting || document.hidden) return;
+        requesting = true;
+        try {
+          const sample = await getCurrentPositionOnce();
+          applyCoords({ ...sample, at: Date.now() });
+        } catch (err) {
+          const settings = err instanceof PositionError && err.canOpenSettings;
+          const reason = err instanceof PositionError ? err.reason : 'unavailable';
+          markLost(reason, err instanceof Error ? err.message : 'Joylashuv aniqlanmadi', settings);
+        } finally {
+          requesting = false;
+          if (!cancelled && !document.hidden) timer = window.setTimeout(() => void poll(), TELEGRAM_POLL_INTERVAL_MS);
+        }
       };
-      poll();
-      const id = window.setInterval(poll, TELEGRAM_POLL_INTERVAL_MS);
+      const onVisible = () => {
+        window.clearTimeout(timer);
+        if (!document.hidden) void poll();
+      };
+      void poll();
+      document.addEventListener('visibilitychange', onVisible);
       return () => {
         cancelled = true;
-        window.clearInterval(id);
+        document.removeEventListener('visibilitychange', onVisible);
+        window.clearTimeout(timer);
         window.clearInterval(silenceTimer);
       };
     }
@@ -163,8 +186,23 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
       };
     }
 
-    const watchId = navigator.geolocation.watchPosition(
+    const initialTimer = window.setTimeout(() => {
+      if (!latestCoordsRef.current && !gpsLostRef.current) markLost('timeout', 'GPS javob bermadi. Qayta urinib ko‘ring.');
+    }, 20_000);
+    const onVisible = () => {
+      if (!document.hidden && (!latestCoordsRef.current || Date.now() - latestCoordsRef.current.at > GPS_SILENCE_MS)) retry();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    let watchId: number | undefined;
+    try {
+      watchId = navigator.geolocation.watchPosition(
       (pos) => {
+        window.clearTimeout(initialTimer);
+        if (!Number.isFinite(pos.coords.latitude) || !Number.isFinite(pos.coords.longitude) ||
+            Math.abs(pos.coords.latitude) > 90 || Math.abs(pos.coords.longitude) > 180) {
+          markLost('unavailable', 'GPS noto‘g‘ri koordinata qaytardi');
+          return;
+        }
         applyCoords({
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
@@ -173,6 +211,7 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
         });
       },
       (err) => {
+        window.clearTimeout(initialTimer);
         if (err.code === err.PERMISSION_DENIED) {
           markLost('denied', "Joylashuvga ruxsat berilmagan — brauzer sozlamalaridan ruxsat bering");
         } else if (err.code === err.POSITION_UNAVAILABLE) {
@@ -183,20 +222,25 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
         }
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
-    );
+      );
+    } catch {
+      window.clearTimeout(initialTimer);
+      markLost('unavailable', 'Joylashuv xizmati ishga tushmadi');
+    }
 
     return () => {
       cancelled = true;
+      window.clearTimeout(initialTimer);
+      document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(silenceTimer);
-      navigator.geolocation.clearWatch(watchId);
+      if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
     };
-    // reportLost faqat ref'larni o'qiydi — qayta ishga tushirish shart emas.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // reportLost only reads refs.
+  }, [enabled, revision, retry]);
 
   // 2) Liniyadagi holatda — WS ulanishi (uzilsa backoff bilan qayta ulanadi).
   useEffect(() => {
-    if (!broadcast) return;
+    if (!broadcast || !enabled) return;
 
     let closedByUs = false;
     let attempt = 0;
@@ -248,17 +292,17 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [broadcast]);
+  }, [broadcast, enabled]);
 
   // 3) Koordinatani backendga har 30 soniyada yuborish.
   const hasCoords = coords !== null;
   useEffect(() => {
-    if (!broadcast) return;
+    if (!broadcast || !enabled) return;
 
     const send = () => {
       const socket = socketRef.current;
       const point = latestCoordsRef.current;
-      if (!socket || !point) return;
+      if (!socket || !point || Date.now() - point.at > GPS_SILENCE_MS) return;
       if (socket.readyState !== WebSocket.OPEN) return;
 
       // `timestamp` — nuqta olingan vaqt: server eski nuqtani "jonli" deb qabul qilmaydi.
@@ -277,7 +321,7 @@ export function useLiveLocation({ broadcast = false }: Options = {}): LiveLocati
     send();
     const timer = window.setInterval(send, BROADCAST_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [broadcast, hasCoords, socketGen]);
+  }, [broadcast, enabled, hasCoords, socketGen]);
 
-  return { coords, error, loading, gpsLost, canOpenSettings };
+  return { coords, error, loading, gpsLost, canOpenSettings, retry };
 }

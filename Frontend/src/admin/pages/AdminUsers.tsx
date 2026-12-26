@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { deactivateUser, listUsers, updateUser } from '../../api/admin';
 import type { AdminUserListItem } from '../../types/api';
@@ -23,6 +24,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export function AdminUsers() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [skip, setSkip] = useState(0);
@@ -139,6 +141,7 @@ export function AdminUsers() {
       align: 'right',
       render: (u) => (
         <div className={styles.actions}>
+          {u.is_active && !u.is_banned && (u.role === "sender" || u.role === "driver") && <button className={styles.ghostAction} onClick={() => navigate(`/admin/notifications?user_id=${u.id}`)}>Xabar yuborish</button>}
           <button className={styles.ghostAction} onClick={() => setEditTarget(u)}>
             Tahrirlash
           </button>
