@@ -1,3 +1,4 @@
+import { dateLocale, interpolate as f, translate as t } from '../i18n/language';
 /** Yuk tayyor bo'lish vaqtini tanlash uchun yordamchilar.
  *
  *  Diqqat qaratilgan joy — SOAT MINTAQASI. `<input type="datetime-local">` mahalliy
@@ -57,18 +58,18 @@ export function maxPickupValue(): string {
  *  tezroq javob berish uchun (so'rov yuborilmasdan). Yagona haqiqat manbai — server.
  */
 export function validatePickupAt(date: Date | null): string | null {
-  if (!date) return 'Yuk tayyor bo‘lish vaqtini tanlang';
+  if (!date) return t('Yuk tayyor bo‘lish vaqtini tanlang');
 
   const now = new Date();
   // Bir daqiqalik imtiyoz — backenddagi `PICKUP_PAST_TOLERANCE` bilan bir xil.
   if (date.getTime() < now.getTime() - 60_000) {
-    return 'Yuk tayyor bo‘lish vaqti o‘tmishda bo‘lishi mumkin emas';
+    return t('Yuk tayyor bo‘lish vaqti o‘tmishda bo‘lishi mumkin emas');
   }
 
   const max = new Date();
   max.setDate(max.getDate() + MAX_PICKUP_DAYS_AHEAD);
   if (date.getTime() > max.getTime()) {
-    return `Vaqtni ${MAX_PICKUP_DAYS_AHEAD} kundan uzoqqa belgilab bo‘lmaydi`;
+    return f('Vaqtni {0} kundan uzoqqa belgilab bo‘lmaydi', MAX_PICKUP_DAYS_AHEAD);
   }
   return null;
 }
@@ -81,11 +82,11 @@ export function describePickupAt(date: Date): string {
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const dayDiff = Math.round((startOfDay(date) - startOfDay(new Date())) / 86_400_000);
 
-  if (dayDiff === 0) return `Bugun ${time}`;
-  if (dayDiff === 1) return `Ertaga ${time}`;
-  if (dayDiff === 2) return `Indinga ${time}`;
+  if (dayDiff === 0) return `${t('Bugun')} ${time}`;
+  if (dayDiff === 1) return `${t('Ertaga')} ${time}`;
+  if (dayDiff === 2) return `${t('Indinga')} ${time}`;
 
-  const day = date.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' });
+  const day = date.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
   return `${day}, ${time}`;
 }
 

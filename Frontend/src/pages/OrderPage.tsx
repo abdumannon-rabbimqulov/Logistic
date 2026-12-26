@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { createOrder, estimatePrice, reverseGeocode } from '../api/orders';
@@ -28,6 +29,7 @@ import styles from './OrderPage.module.css';
 type PointTarget = 'origin' | 'destination' | null;
 
 export function OrderPage() {
+  const locale = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const prefill = (location.state as OrderPrefillState | null) ?? null;
@@ -63,8 +65,8 @@ export function OrderPage() {
   const [cargoWeightInput, setCargoWeightInput] = useState<number | null>(null);
   const [cargoWeight, setCargoWeight] = useState<number | null>(null);
   useEffect(() => {
-    document.title = 'Yangi buyurtma · YUK';
-  }, []);
+    document.title = t("Yangi buyurtma · YUK");
+  }, [locale]);
   useEffect(() => {
     const id = window.setTimeout(() => setCargoWeight(cargoWeightInput), 500);
     return () => window.clearTimeout(id);
@@ -76,7 +78,7 @@ export function OrderPage() {
     const { latitude, longitude } = geolocation.coords;
     reverseGeocode(latitude, longitude)
       .then((res) => {
-        setOrigin((previous) => previous ?? { address: res.address ?? "Joriy joylashuv", latitude, longitude });
+        setOrigin((previous) => previous ?? { address: res.address ?? t("Joriy joylashuv"), latitude, longitude });
       })
       .catch(() => {
         // aniqlanmasa — foydalanuvchi manzil qatoridan xaritani ochib tanlaydi
@@ -114,7 +116,7 @@ export function OrderPage() {
         if (cancelled) return;
         setOptions([]);
         setRouteGeometry(null);
-        setEstimateError(err instanceof ApiError ? err.message : 'Masofa va narx hisoblanmadi. Qayta urinib ko‘ring.');
+        setEstimateError(err instanceof ApiError ? err.message : t("Masofa va narx hisoblanmadi. Qayta urinib ko‘ring."));
       })
       .finally(() => {
         if (!cancelled) setEstimating(false);
@@ -164,7 +166,7 @@ export function OrderPage() {
       mapRef.current?.focusLocation(pos.latitude, pos.longitude);
       setMyMapPosition({ latitude: pos.latitude, longitude: pos.longitude });
     } catch (err) {
-      setLocationError(err instanceof Error ? err.message : 'Joylashuv aniqlanmadi');
+      setLocationError(err instanceof Error ? err.message : t("Joylashuv aniqlanmadi"));
       setLocationSettings(err instanceof PositionError && err.canOpenSettings);
     } finally {
       setLocating(false);
@@ -184,8 +186,8 @@ export function OrderPage() {
       else setDestination(point);
     };
     reverseGeocode(latitude, longitude)
-      .then((res) => apply(res.address ?? 'Xaritada belgilangan nuqta'))
-      .catch(() => apply('Xaritada belgilangan nuqta'));
+      .then((res) => apply(res.address ?? t("Xaritada belgilangan nuqta")))
+      .catch(() => apply(t("Xaritada belgilangan nuqta")));
   }
 
   const selectedOption = useMemo(
@@ -220,7 +222,7 @@ export function OrderPage() {
       const order = await createOrder(payload);
       navigate(`/orders/${order.id}`, { replace: true });
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : "Buyurtma yaratilmadi, qayta urinib ko'ring");
+      setSubmitError(err instanceof ApiError ? err.message : t("Buyurtma yaratilmadi, qayta urinib ko'ring"));
     } finally {
       setSubmitting(false);
     }
@@ -254,53 +256,53 @@ export function OrderPage() {
           </div>
         )}
         <div className={styles.topBar}>
-          <button type="button" className={styles.iconBtn} onClick={() => navigate('/', { replace: true })} aria-label="Orqaga"><BackIcon /></button>
-          <h1 className={styles.mapTitle}>Yangi buyurtma</h1>
-          <button type="button" className={styles.iconBtn} onClick={() => void handleMyLocation()} disabled={locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">{locating ? "…" : <LocationIcon />}</button>
+          <button type="button" className={styles.iconBtn} onClick={() => navigate('/', { replace: true })} aria-label={t("Orqaga")}><BackIcon /></button>
+          <h1 className={styles.mapTitle}>{t("Yangi buyurtma")}</h1>
+          <button type="button" className={styles.iconBtn} onClick={() => void handleMyLocation()} disabled={locating} aria-label={t("Mening joylashuvim")} title={t("Mening joylashuvim")}>{locating ? "…" : <LocationIcon />}</button>
         </div>
       </div>
 
       <div className={styles.sheet}>
-        <div className={styles.sheetHead}><h2>Manzillar</h2><button type="button" className={styles.swapBtn} onClick={handleSwap} aria-label="Manzillarni almashtirish"><SwapIcon /> Almashtirish</button></div>
-        {locationError && <div className={styles.errorBanner} role="alert">{locationError}{locationSettings && <button type="button" className={styles.gpsSettings} onClick={openTelegramLocationSettings}>Sozlamalarni ochish</button>}</div>}
+        <div className={styles.sheetHead}><h2>{t("Manzillar")}</h2><button type="button" className={styles.swapBtn} onClick={handleSwap} aria-label={t("Manzillarni almashtirish")}><SwapIcon />{" "}{t("Almashtirish")}</button></div>
+        {locationError && <div className={styles.errorBanner} role="alert">{locationError}{locationSettings && <button type="button" className={styles.gpsSettings} onClick={openTelegramLocationSettings}>{t("Sozlamalarni ochish")}</button>}</div>}
         <div className={styles.addressBlock}>
           <div className={styles.addressRow}>
           <button type="button" className={styles.addressMain} onClick={() => { setPickerDraft(null); setAddressSearchTarget('origin'); }}>
             <span className={styles.originDot} />
             <div className={styles.rowText}>
-              <div className={styles.rowLabel}>Yuk olish joyi</div>
+              <div className={styles.rowLabel}>{t("Yuk olish joyi")}</div>
               {origin ? (
                 <div className={styles.rowValue}>{origin.address}</div>
               ) : (
-                <div className={styles.rowValuePlaceholder}>Manzil tanlang</div>
+                <div className={styles.rowValuePlaceholder}>{t("Manzil tanlang")}</div>
               )}
             </div>
           </button>
-            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('origin')} aria-label="Yuk olish joyini xaritadan tanlash"><PinIcon size={17} /> Xarita</button>
+            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('origin')} aria-label={t("Yuk olish joyini xaritadan tanlash")}><PinIcon size={17} />{" "}{t("Xarita")}</button>
           </div>
 
           <div className={styles.addressRow}>
           <button type="button" className={styles.addressMain} onClick={() => { setPickerDraft(null); setAddressSearchTarget('destination'); }}>
             <DestinationFlagIcon />
             <div className={styles.rowText}>
-              <div className={styles.rowLabel}>Yetkazish joyi</div>
+              <div className={styles.rowLabel}>{t("Yetkazish joyi")}</div>
               {destination ? (
                 <div className={styles.rowValue}>
                   {destination.address}
                   {distanceKm !== null ? ` · ${Math.round(distanceKm)} km` : ''}
                 </div>
               ) : (
-                <div className={styles.rowValuePlaceholder}>Manzil tanlang</div>
+                <div className={styles.rowValuePlaceholder}>{t("Manzil tanlang")}</div>
               )}
             </div>
           </button>
-            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('destination')} aria-label="Yetkazish joyini xaritadan tanlash"><PinIcon size={17} /> Xarita</button>
+            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('destination')} aria-label={t("Yetkazish joyini xaritadan tanlash")}><PinIcon size={17} />{" "}{t("Xarita")}</button>
           </div>
         </div>
 
         {options.length > 0 && (
           <>
-            <h2 className={styles.transportTitle}>Transport turini tanlang</h2>
+            <h2 className={styles.transportTitle}>{t("Transport turini tanlang")}</h2>
             <div className={styles.truckRow}>
               {options.map((opt) => {
                 const Icon = truckIconFor(opt.name);
@@ -326,7 +328,7 @@ export function OrderPage() {
                     )}
                     {durationMin !== null && (
                       <span className={selected ? styles.truckDurationSelected : styles.truckDuration}>
-                        {Math.round(durationMin)} daq
+                        {Math.round(durationMin)} {t("daq")}
                       </span>
                     )}
                     <span className={selected ? styles.truckNameSelected : styles.truckName}>{opt.name}</span>
@@ -338,25 +340,25 @@ export function OrderPage() {
           </>
         )}
 
-        {estimating && <div className={styles.estimateStatus} role="status">Masofa va narx hisoblanmoqda…</div>}
+        {estimating && <div className={styles.estimateStatus} role="status">{t("Masofa va narx hisoblanmoqda…")}</div>}
         {estimateError && (
           <div className={styles.estimateError} role="alert">
             <span>{estimateError}</span>
-            <button type="button" onClick={() => setEstimateRevision((revision) => revision + 1)}>Qayta hisoblash</button>
+            <button type="button" onClick={() => setEstimateRevision((revision) => revision + 1)}>{t("Qayta hisoblash")}</button>
           </div>
         )}
         {submitError && <div className={styles.errorBanner}>{submitError}</div>}
 
         <div className={styles.ctaRow}>
           <button className={styles.ctaMain} disabled={!canSubmit || submitting} onClick={() => setCargoSheetOpen(true)}>
-            {selectedOption ? `Davom etish · ${formatPrice(selectedOption.price)}` : !origin || !destination ? 'Manzillarni tanlang' : 'Transport turini tanlang'}
+            {selectedOption ? f('Davom etish · {0}', formatPrice(selectedOption.price)) : !origin || !destination ? t("Manzillarni tanlang") : t("Transport turini tanlang")}
           </button>
         </div>
       </div>
 
       {addressSearchTarget && (
         <AddressSearchSheet
-          title={addressSearchTarget === 'origin' ? 'Yuk olish joyini qidirish' : 'Yetkazish manzilini qidirish'}
+          title={addressSearchTarget === 'origin' ? t("Yuk olish joyini qidirish") : t("Yetkazish manzilini qidirish")}
           onSelect={handleAddressSelected}
           onClose={() => { setAddressSearchTarget(null); setPickerDraft(null); }}
           onPickOnMap={returnToMapPicker}
@@ -365,7 +367,7 @@ export function OrderPage() {
 
       {pickerTarget && (
         <MapPointPicker
-          title={pickerTarget === 'origin' ? 'Yuk olish joyi' : 'Yetkazish manzili'}
+          title={pickerTarget === 'origin' ? t("Yuk olish joyi") : t("Yetkazish manzili")}
           tone={pickerTarget}
           initial={pickerDraft ?? (pickerTarget === 'origin' ? origin : destination)}
           myLocation={geolocation.coords}

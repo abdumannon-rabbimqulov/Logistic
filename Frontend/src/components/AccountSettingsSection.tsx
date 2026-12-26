@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useEffect, useState } from 'react';
 import { deleteAccount, getMe } from '../api/auth';
 import { ApiError } from '../api/client';
@@ -16,11 +17,12 @@ export function ChangePasswordSheet({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useLocale();
   // Oyna ochilgandagi holat qotiriladi: saqlangach ota komponent `hasPassword=true`
   // qiladi, lekin bu oynadagi sarlavha/xabar "o'rnatildi" bo'lib qolishi kerak.
   const [hasPassword] = useState(initialHasPassword);
   const f = usePasswordForm(hasPassword, onSaved);
-  const title = hasPassword ? "Parolni o'zgartirish" : "Parol o'rnatish";
+  const title = hasPassword ? t("Parolni o'zgartirish") : t("Parol o'rnatish");
 
   return (
     <BottomSheetModal title={title} onClose={onClose}>
@@ -35,26 +37,21 @@ export function ChangePasswordSheet({
         {f.done ? (
           <>
             <div className={styles.success} role="status">
-              {hasPassword ? "Parol muvaffaqiyatli o'zgartirildi" : "Parol o'rnatildi"}
+              {hasPassword ? t("Parol muvaffaqiyatli o'zgartirildi") : t("Parol o'rnatildi")}
             </div>
-            <button type="button" className={styles.submit} onClick={onClose}>
-              Yopish
-            </button>
+            <button type="button" className={styles.submit} onClick={onClose}>{t("Yopish")}</button>
           </>
         ) : (
           <>
             {f.error && <div className={styles.error}>{f.error}</div>}
 
             {!hasPassword && (
-              <div className={styles.hint}>
-                Parol o'rnatsangiz, saytga brauzerdan ham telefon raqamingiz va shu parol
-                bilan kira olasiz.
-              </div>
+              <div className={styles.hint}>{t("Parol o'rnatsangiz, saytga brauzerdan ham telefon raqamingiz va shu parol bilan kira olasiz.")}</div>
             )}
 
             {hasPassword && (
               <label className={styles.field}>
-                <span className={styles.label}>Joriy parol</span>
+                <span className={styles.label}>{t("Joriy parol")}</span>
                 <input
                   className={styles.input}
                   type="password"
@@ -66,7 +63,7 @@ export function ChangePasswordSheet({
             )}
 
             <label className={styles.field}>
-              <span className={styles.label}>Yangi parol</span>
+              <span className={styles.label}>{t("Yangi parol")}</span>
               <input
                 className={styles.input}
                 type="password"
@@ -76,12 +73,12 @@ export function ChangePasswordSheet({
                 onChange={(e) => f.setNewPassword(e.target.value)}
               />
               {f.tooShort && (
-                <span className={styles.invalid}>Kamida {MIN_PASSWORD_LENGTH} ta belgi bo'lishi kerak</span>
+                <span className={styles.invalid}>{t("Kamida")}{" "}{MIN_PASSWORD_LENGTH}{" "}{t("ta belgi bo'lishi kerak")}</span>
               )}
             </label>
 
             <label className={styles.field}>
-              <span className={styles.label}>Yangi parolni takrorlang</span>
+              <span className={styles.label}>{t("Yangi parolni takrorlang")}</span>
               <input
                 className={styles.input}
                 type="password"
@@ -90,11 +87,11 @@ export function ChangePasswordSheet({
                 maxLength={MAX_PASSWORD_LENGTH}
                 onChange={(e) => f.setConfirm(e.target.value)}
               />
-              {f.mismatch && <span className={styles.invalid}>Parollar mos kelmadi</span>}
+              {f.mismatch && <span className={styles.invalid}>{t("Parollar mos kelmadi")}</span>}
             </label>
 
             <button type="submit" className={styles.submit} disabled={!f.valid || f.saving}>
-              {f.saving ? 'Saqlanmoqda...' : hasPassword ? "O'zgartirish" : "O'rnatish"}
+              {f.saving ? t("Saqlanmoqda...") : hasPassword ? t("O'zgartirish") : t("O'rnatish")}
             </button>
           </>
         )}
@@ -104,6 +101,7 @@ export function ChangePasswordSheet({
 }
 
 function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
+  useLocale();
   const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,34 +117,29 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
       // boshlaymiz (logout tokenlarni ham tozalaydi).
       await logout();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Akkauntni o'chirib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("Akkauntni o'chirib bo'lmadi"));
       setBusy(false);
     }
   }
 
   return (
-    <BottomSheetModal title="Akkauntni o'chirish" onClose={onClose}>
+    <BottomSheetModal title={t("Akkauntni o'chirish")} onClose={onClose}>
       <div className={styles.form}>
         {error && <div className={styles.error}>{error}</div>}
 
-        <div className={styles.warning}>
-          Akkaunt o'chirilgach tizimga kira olmaysiz. Buyurtmalar tarixi hisobot uchun
-          saqlanib qoladi. Qaytadan foydalanmoqchi bo'lsangiz, yordam xizmatiga murojaat
-          qilishingiz kerak bo'ladi.
-        </div>
+        <div className={styles.warning}>{t("Akkaunt o'chirilgach tizimga kira olmaysiz. Buyurtmalar tarixi hisobot uchun saqlanib qoladi. Qaytadan foydalanmoqchi bo'lsangiz, yordam xizmatiga murojaat qilishingiz kerak bo'ladi.")}</div>
 
         <button className={styles.dangerBtn} disabled={busy} onClick={confirmDelete}>
-          {busy ? "O'chirilmoqda..." : "Ha, akkauntni o'chirish"}
+          {busy ? t("O'chirilmoqda...") : t("Ha, akkauntni o'chirish")}
         </button>
-        <button className={styles.ghostBtn} disabled={busy} onClick={onClose}>
-          Bekor qilish
-        </button>
+        <button className={styles.ghostBtn} disabled={busy} onClick={onClose}>{t("Bekor qilish")}</button>
       </div>
     </BottomSheetModal>
   );
 }
 
 export function AccountSettingsSection() {
+  useLocale();
   const [sheet, setSheet] = useState<'password' | 'delete' | null>(null);
   // Login (telefon) va parol holati — `null` = hali yuklanmagan.
   const [phone, setPhone] = useState<string | null>(null);
@@ -171,20 +164,18 @@ export function AccountSettingsSection() {
 
   return (
     <div className={styles.section}>
-      <div className={styles.sectionTitle}>Login va parol</div>
+      <div className={styles.sectionTitle}>{t("Login va parol")}</div>
 
       <div className={styles.infoRow}>
-        <span className={styles.infoLabel}>Login (telefon raqam)</span>
-        <span className={styles.infoValue}>{phone || 'Kiritilmagan'}</span>
+        <span className={styles.infoLabel}>{t("Login (telefon raqam)")}</span>
+        <span className={styles.infoValue}>{phone || t("Kiritilmagan")}</span>
       </div>
 
       <button className={styles.rowBtn} disabled={hasPassword === null} onClick={() => setSheet('password')}>
-        {hasPassword === false ? "Parol o'rnatish" : "Parolni o'zgartirish"}
+        {hasPassword === false ? t("Parol o'rnatish") : t("Parolni o'zgartirish")}
       </button>
 
-      <button className={styles.rowBtnDanger} onClick={() => setSheet('delete')}>
-        Akkauntni o'chirish
-      </button>
+      <button className={styles.rowBtnDanger} onClick={() => setSheet('delete')}>{t("Akkauntni o'chirish")}</button>
 
       {sheet === 'password' && hasPassword !== null && (
         <ChangePasswordSheet

@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useState } from 'react';
 import { toLocalDateValue } from '../utils/pickupTime';
 import { BottomSheetModal } from './BottomSheetModal';
@@ -41,6 +42,7 @@ function isoDateInDays(days: number): string | null {
 // kiritilmaydi: u jonli GPS orqali aniqlanadi (services/dispatch.py Tier A). Viloyat —
 // ixtiyoriy qo'shimcha (GPS o'chiq bo'lganda Tier B matn moslashuvi uchun).
 export function GoOnlineSheet({ onSubmit, onClose, submitting }: Props) {
+  useLocale();
   const [region, setRegion] = useState('');
   const [selectedDays, setSelectedDays] = useState(0);
 
@@ -52,18 +54,15 @@ export function GoOnlineSheet({ onSubmit, onClose, submitting }: Props) {
   }
 
   return (
-    <BottomSheetModal title="Liniyaga chiqish" onClose={onClose}>
+    <BottomSheetModal title={t("Liniyaga chiqish")} onClose={onClose}>
       <div className={styles.field}>
-        <label className={styles.label}>Viloyat (ixtiyoriy)</label>
-        <input className={styles.input} value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Toshkent viloyati" />
-        <div className={styles.hint}>
-          Joylashuvingiz jonli GPS orqali avtomatik aniqlanadi. Viloyatni kiritsangiz, GPS
-          o'chiq bo'lganda ham shu hudud bo'yicha yuk taklif qilinadi.
-        </div>
+        <label className={styles.label}>{t("Viloyat (ixtiyoriy)")}</label>
+        <input className={styles.input} value={region} onChange={(e) => setRegion(e.target.value)} placeholder={t("Toshkent viloyati")} />
+        <div className={styles.hint}>{t("Joylashuvingiz jonli GPS orqali avtomatik aniqlanadi. Viloyatni kiritsangiz, GPS o'chiq bo'lganda ham shu hudud bo'yicha yuk taklif qilinadi.")}</div>
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Qachondan yuk qabul qilasiz?</label>
+        <label className={styles.label}>{t("Qachondan yuk qabul qilasiz?")}</label>
         <div className={styles.dateGrid}>
           {DATE_OPTIONS.map((opt) => (
             <button
@@ -71,17 +70,15 @@ export function GoOnlineSheet({ onSubmit, onClose, submitting }: Props) {
               className={selectedDays === opt.days ? styles.dateBtnActive : styles.dateBtn}
               onClick={() => setSelectedDays(opt.days)}
             >
-              {opt.label}
+              {t(opt.label)}
             </button>
           ))}
         </div>
-        <div className={styles.hint}>
-          Hozir boshqa buyurtmada bo'lsangiz ham, kelajakdagi sana uchun oldindan liniyaga kirishingiz mumkin.
-        </div>
+        <div className={styles.hint}>{t("Hozir boshqa buyurtmada bo'lsangiz ham, kelajakdagi sana uchun oldindan liniyaga kirishingiz mumkin.")}</div>
       </div>
 
       <button className={styles.submitBtn} disabled={submitting} onClick={handleSubmit}>
-        {submitting ? 'Yuborilmoqda...' : 'Liniyaga chiqish'}
+        {submitting ? t("Yuborilmoqda...") : t("Liniyaga chiqish")}
       </button>
     </BottomSheetModal>
   );

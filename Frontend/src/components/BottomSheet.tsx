@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './BottomSheet.module.css';
 
@@ -37,6 +38,7 @@ interface Props {
  * aylantiriladi (scroll), aks holda ikkalasi bir-biriga xalaqit berardi.
  */
 export function BottomSheet({ children, initialSnap = 'half', header }: Props) {
+  useLocale();
   const [snap, setSnap] = useState<SheetSnap>(initialSnap);
   // Sudrash davomidagi joriy balandlik (px). `null` — sudralmayapti, balandlik
   // CSS o'tishi (transition) bilan snap nuqtasiga bog'langan.
@@ -130,7 +132,7 @@ export function BottomSheet({ children, initialSnap = 'half', header }: Props) {
         onPointerCancel={handlePointerUp}
         role="button"
         tabIndex={0}
-        aria-label="Panelni ko'tarish yoki tushirish"
+        aria-label={t("Panelni ko'tarish yoki tushirish")}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

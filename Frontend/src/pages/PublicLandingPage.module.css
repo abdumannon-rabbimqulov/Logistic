@@ -201,3 +201,9 @@
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* On small phones the hero already offers Telegram; avoid duplicate header CTA. */
+@media (max-width: 520px) {
+  .headerActions .secondaryAction:last-child { display: none; }
+  .headerActions { gap: 6px; }
+}

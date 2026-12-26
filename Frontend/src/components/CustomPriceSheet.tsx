@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
 import { getPriceOptions, setCustomPrice } from '../api/orders';
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
+  useLocale();
   const [options, setOptions] = useState<OrderPriceOptionsResponse | null>(null);
   const [price, setPrice] = useState(String(order.price));
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
     getPriceOptions(order.id)
       .then((res) => !cancelled && setOptions(res))
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Chegaralar yuklanmadi');
+        if (!cancelled) setError(err instanceof ApiError ? err.message : t("Chegaralar yuklanmadi"));
       })
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -65,7 +67,7 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
             : err.message,
         );
       } else {
-        setError("Narxni o'zgartirib bo'lmadi");
+        setError(t("Narxni o'zgartirib bo'lmadi"));
       }
     } finally {
       setSaving(false);
@@ -73,7 +75,7 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
   }
 
   return (
-    <BottomSheetModal title="Narxni belgilash" onClose={onClose}>
+    <BottomSheetModal title={t("Narxni belgilash")} onClose={onClose}>
       <div className={styles.form}>
         {error && <div className={styles.error}>{error}</div>}
 
@@ -84,22 +86,19 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
             {options && (
               <div className={styles.bounds}>
                 <div className={styles.boundRow}>
-                  <span>Hisoblangan narx</span>
+                  <span>{t("Hisoblangan narx")}</span>
                   <strong>{formatPrice(options.base_price)}</strong>
                 </div>
                 <div className={styles.boundRow}>
-                  <span>Eng past ruxsat etilgan</span>
+                  <span>{t("Eng past ruxsat etilgan")}</span>
                   <strong>{formatPrice(options.min_allowed_price)}</strong>
                 </div>
-                <div className={styles.boundHint}>
-                  Narxni oshirish cheklanmagan — yuqori narxda haydovchi tezroq topiladi.
-                  Pasaytirish esa {options.max_discount_percent}% gacha.
-                </div>
+                <div className={styles.boundHint}>{t("Narxni oshirish cheklanmagan — yuqori narxda haydovchi tezroq topiladi. Pasaytirish esa")}{" "}{options.max_discount_percent}{t("% gacha.")}</div>
               </div>
             )}
 
             <label className={styles.field}>
-              <span className={styles.label}>Yangi narx (UZS)</span>
+              <span className={styles.label}>{t("Yangi narx (UZS)")}</span>
               <input
                 className={styles.input}
                 inputMode="numeric"
@@ -109,9 +108,7 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
             </label>
 
             {belowMin && options && (
-              <div className={styles.invalid}>
-                Narx {formatPrice(options.min_allowed_price)} dan past bo'lmasligi kerak
-              </div>
+              <div className={styles.invalid}>{t("Narx")}{" "}{formatPrice(options.min_allowed_price)}{" "}{t("dan past bo'lmasligi kerak")}</div>
             )}
 
             {options && options.quick_price_options.length > 0 && (
@@ -130,7 +127,7 @@ export function CustomPriceSheet({ order, onClose, onSaved }: Props) {
             )}
 
             <button className={styles.submit} disabled={!valid || saving} onClick={save}>
-              {saving ? 'Saqlanmoqda...' : 'Narxni saqlash'}
+              {saving ? t("Saqlanmoqda...") : t("Narxni saqlash")}
             </button>
           </>
         )}

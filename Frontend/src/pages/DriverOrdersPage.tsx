@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { SupportBellButton } from '../components/SupportBellButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +24,7 @@ function statusClass(status: OrderStatus): string {
 }
 
 export function DriverOrdersPage() {
+  useLocale();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('mine');
   const [orders, setOrders] = useState<OrderListItem[] | null>(null);
@@ -38,7 +40,7 @@ export function DriverOrdersPage() {
       if (id === request.current) setOrders(result);
     } catch (err) {
       if (id !== request.current) return;
-      setError(err instanceof ApiError ? err.message : 'Buyurtmalar yuklanmadi');
+      setError(err instanceof ApiError ? err.message : t("Buyurtmalar yuklanmadi"));
       setOrders([]);
     }
   }, []);
@@ -53,33 +55,29 @@ export function DriverOrdersPage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.titleRow}><div className={styles.title}>Buyurtmalar</div><SupportBellButton /></div>
+        <div className={styles.titleRow}><div className={styles.title}>{t("Buyurtmalar")}</div><SupportBellButton /></div>
 
         <div className={styles.tabs}>
-          <button className={isMine ? styles.tabActive : styles.tab} aria-pressed={isMine} onClick={() => setTab('mine')}>
-            Mening buyurtmalarim
-          </button>
+          <button className={isMine ? styles.tabActive : styles.tab} aria-pressed={isMine} onClick={() => setTab('mine')}>{t("Mening buyurtmalarim")}</button>
           <button
             className={!isMine ? styles.tabActive : styles.tab}
             aria-pressed={!isMine} onClick={() => setTab('available')}
-          >
-            Mavjud
-          </button>
+          >{t("Mavjud")}</button>
         </div>
 
-        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => void load(tab)}>Qayta urinish</button></div>}
+        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => void load(tab)}>{t("Qayta urinish")}</button></div>}
 
-        {orders === null && <div className={styles.spinner} role="status" aria-label="Buyurtmalar yuklanmoqda" />}
+        {orders === null && <div className={styles.spinner} role="status" aria-label={t("Buyurtmalar yuklanmoqda")} />}
 
         {orders && orders.length === 0 && !error && (
           <div className={styles.empty}>
             <div className={styles.emptyTitle}>
-              {isMine ? "Hali buyurtma yo'q" : "Hozircha ochiq buyurtma yo'q"}
+              {isMine ? t("Hali buyurtma yo'q") : t("Hozircha ochiq buyurtma yo'q")}
             </div>
             <div className={styles.emptyHint}>
               {isMine
-                ? 'Liniyaga chiqib birinchi taklifni qabul qiling.'
-                : "Yangi buyurtma paydo bo'lganda taklif o'zi keladi."}
+                ? t("Liniyaga chiqib birinchi taklifni qabul qiling.")
+                : t("Yangi buyurtma paydo bo'lganda taklif o'zi keladi.")}
             </div>
           </div>
         )}
@@ -88,10 +86,7 @@ export function DriverOrdersPage() {
             60 soniyalik taklif oynasi server tomonida boshqariladi (dispatch), aks
             holda bir buyurtmani bir necha haydovchi bir vaqtda olishga urinardi. */}
         {!isMine && orders != null && orders.length > 0 && (
-          <div className={styles.availableHint}>
-            Bu ro'yxat ma'lumot uchun. Buyurtma sizga navbat bo'yicha taklif sifatida keladi —
-            uni bosh sahifada qabul qilasiz.
-          </div>
+          <div className={styles.availableHint}>{t("Bu ro'yxat ma'lumot uchun. Buyurtma sizga navbat bo'yicha taklif sifatida keladi — uni bosh sahifada qabul qilasiz.")}</div>
         )}
 
         <div className={styles.list}>

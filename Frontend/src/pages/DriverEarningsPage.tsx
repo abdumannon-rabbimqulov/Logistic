@@ -1,3 +1,5 @@
+import { dateLocale } from '../i18n/language';
+import { translate as t, useLocale } from "../i18n/language";
 import { DriverOrderExpenses } from '../components/DriverOrderExpenses';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, api } from '../api/client';
@@ -62,14 +64,15 @@ function buildWeek(completed: DriverEarning[]): { buckets: DayBucket[]; weekTota
 /** Sana + vaqt: "12-noyabr, 14:30". */
 function formatCompletedAt(item: DriverEarning): string {
   const done = completionDate(item);
-  if (!done) return 'Sana noma’lum';
-  return `${done.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' })}, ${done.toLocaleTimeString(
-    'uz-UZ',
+  if (!done) return t("Sana noma’lum");
+  return `${done.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' })}, ${done.toLocaleTimeString(
+    dateLocale(),
     { hour: '2-digit', minute: '2-digit' },
   )}`;
 }
 
 export function DriverEarningsPage() {
+  useLocale();
   const { cabinet } = useDriverCabinet();
   // Server allaqachon YAKUNLANGAN buyurtmalarni, yakunlanish sanasi bo'yicha
   // saralab beradi va har biriga komissiyani bog'laydi — bu yerda filtrlash/saralash
@@ -99,7 +102,7 @@ export function DriverEarningsPage() {
     listMyEarnings({ limit: EARNINGS_LIMIT })
       .then((rows) => { if (!cancelled) setEarnings(rows); })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Ma’lumot yuklanmadi');
+        if (!cancelled) setError(err instanceof ApiError ? err.message : t("Ma’lumot yuklanmadi"));
       });
     return () => { cancelled = true; };
   }, [earningsRevision]);
@@ -114,33 +117,32 @@ export function DriverEarningsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.title}>Daromad</div>
+        <div className={styles.title}>{t("Daromad")}</div>
 
-        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => setEarningsRevision((r) => r + 1)}>Qayta urinish</button></div>}
-        <section className={styles.summaryCard} aria-label="Safar xarajatlari">
-          <label>
-            Safar hisoboti{' '}
+        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => setEarningsRevision((r) => r + 1)}>{t("Qayta urinish")}</button></div>}
+        <section className={styles.summaryCard} aria-label={t("Safar xarajatlari")}>
+          <label>{t("Safar hisoboti")}{' '}
             <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
-              <option value={7}>Oxirgi 7 kun</option>
-              <option value={30}>Oxirgi 30 kun</option>
+              <option value={7}>{t("Oxirgi 7 kun")}</option>
+              <option value={30}>{t("Oxirgi 30 kun")}</option>
             </select>
           </label>
-          {summaryError && <div role="alert">Safar hisoboti yuklanmadi.<button type="button" className={styles.retryBtn} onClick={() => setSummaryRevision((r) => r + 1)}>Qayta urinish</button></div>}
-          {!summaryError && summary === null && <p role="status">Safar hisoboti yuklanmoqda…</p>}
-          {summary?.length === 0 && <p>Bu davrda yakunlangan safar yo‘q.</p>}
+          {summaryError && <div role="alert">{t("Safar hisoboti yuklanmadi.")}<button type="button" className={styles.retryBtn} onClick={() => setSummaryRevision((r) => r + 1)}>{t("Qayta urinish")}</button></div>}
+          {!summaryError && summary === null && <p role="status">{t("Safar hisoboti yuklanmoqda…")}</p>}
+          {summary?.length === 0 && <p>{t("Bu davrda yakunlangan safar yo‘q.")}</p>}
           {summary?.map((row) => (
             <div className={styles.payRow} key={row.currency}>
-              <div>Tushum {formatPrice(Number(row.net_amount))} {row.currency}</div>
-              <div>Xarajat {formatPrice(Number(row.expense_amount))} {row.currency}</div>
-              <strong>Sof natija {formatPrice(Number(row.profit_amount))} {row.currency}</strong>
-              <div>{row.order_count} ta safar · {row.orders_without_expenses} tasiga xarajat kiritilmagan</div>
+              <div>{t("Tushum")}{" "}{formatPrice(Number(row.net_amount))} {row.currency}</div>
+              <div>{t("Xarajat")}{" "}{formatPrice(Number(row.expense_amount))} {row.currency}</div>
+              <strong>{t("Sof natija")}{" "}{formatPrice(Number(row.profit_amount))} {row.currency}</strong>
+              <div>{row.order_count}{" "}{t("ta safar ·")}{" "}{row.orders_without_expenses}{" "}{t("tasiga xarajat kiritilmagan")}</div>
             </div>
           ))}
         </section>
 
         {/* Haftalik daromad grafigi (qora karta, yashil ustunlar) */}
         <div className={styles.chartCard}>
-          <div className={styles.chartHeaderLabel}>Oxirgi 7 kun</div>
+          <div className={styles.chartHeaderLabel}>{t("Oxirgi 7 kun")}</div>
           <div className={styles.chartTotal}>
             {earnings === null ? "—" : formatPrice(weekTotal)} <span className={styles.chartCurrency}>{cabinet.currency}</span>
           </div>
@@ -153,7 +155,7 @@ export function DriverEarningsPage() {
                     style={{ height: `${Math.max(4, (b.total / maxBucket) * 100)}%` }}
                   />
                 </div>
-                <span className={styles.barLabel}>{b.label}</span>
+                <span className={styles.barLabel}>{t(b.label)}</span>
               </div>
             ))}
           </div>
@@ -163,26 +165,26 @@ export function DriverEarningsPage() {
         <div className={styles.statsRow}>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{weekCount}</div>
-            <div className={styles.statLabel}>Oxirgi 7 kun safar</div>
+            <div className={styles.statLabel}>{t("Oxirgi 7 kun safar")}</div>
           </div>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{completed.length}</div>
-            <div className={styles.statLabel}>Jami yakunlangan</div>
+            <div className={styles.statLabel}>{t("Jami yakunlangan")}</div>
           </div>
           <div className={styles.statTile}>
             <div className={styles.statValueRating}>
               <StarIcon size={15} /> {cabinet.rating.toFixed(1)}
             </div>
-            <div className={styles.statLabel}>O'rtacha reyting</div>
+            <div className={styles.statLabel}>{t("O'rtacha reyting")}</div>
           </div>
         </div>
 
         {/* Oxirgi to'lovlar */}
-        <div className={styles.sectionTitle}>Oxirgi to'lovlar</div>
+        <div className={styles.sectionTitle}>{t("Oxirgi to'lovlar")}</div>
         {earnings === null ? (
           <div className={styles.spinner} />
         ) : recent.length === 0 ? (
-          <div className={styles.empty}>Hali yakunlangan buyurtma yo'q</div>
+          <div className={styles.empty}>{t("Hali yakunlangan buyurtma yo'q")}</div>
         ) : (
           <div className={styles.payList}>
             {recent.map((item) => (
@@ -211,17 +213,16 @@ export function DriverEarningsPage() {
                     (masalan tizim ishga tushishidan oldin yakunlangan buyurtmalar). */}
                 <div className={styles.payBreakdown}>
                   <span className={styles.payBreakdownItem}>
-                    Buyurtma: {formatPrice(item.gross_amount)}
+                    {t("Buyurtma:")} {formatPrice(item.gross_amount)}
                   </span>
                   {Number(item.commission_amount) > 0 && (
-                    <span className={styles.payCommission}>
-                      Komissiya: −{formatPrice(item.commission_amount)}
+                    <span className={styles.payCommission}>{t("Komissiya: −")}{formatPrice(item.commission_amount)}
                     </span>
                   )}
                 </div>
                 <div className={styles.payBreakdown}>
-                  <span>{item.expense_count ? `Xarajat ${formatPrice(item.expense_amount)} ${item.currency}` : 'Xarajat kiritilmagan'}</span>
-                  <strong>Sof natija {formatPrice(item.profit_amount)} {item.currency}</strong>
+                  <span>{item.expense_count ? `Xarajat ${formatPrice(item.expense_amount)} ${item.currency}` : t("Xarajat kiritilmagan")}</span>
+                  <strong>{t("Sof natija")}{" "}{formatPrice(item.profit_amount)} {item.currency}</strong>
                 </div>
                 <DriverOrderExpenses orderId={item.order_id} currency={item.currency} onChange={() => {
                   setSummaryRevision((value) => value + 1);

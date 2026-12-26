@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../../i18n/language";
 import { memo, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import styles from './Chat.module.css';
 import { formatBytes, formatDuration, linkify, mapUrl, timeLabel } from './mediaUtils';
@@ -29,6 +30,7 @@ function MessageBubbleInner({
   onQuoteClick,
   onMenu,
 }: Props) {
+  useLocale();
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressStart = useRef<{ x: number; y: number } | null>(null);
   const longPressed = useRef(false);
@@ -67,7 +69,7 @@ function MessageBubbleInner({
 
   const meta = (
     <span className={`${styles.meta} ${overlayMeta ? styles.metaOverlay : ''}`}>
-      {message.edited_at && !deleted && <span>tahrirlangan</span>}
+      {message.edited_at && !deleted && <span>{t("tahrirlangan")}</span>}
       <span>{timeLabel(message.created_at)}</span>
       {status === 'sending' && <span>🕓</span>}
       {status === 'failed' && <span className={styles.failed}>!</span>}
@@ -98,7 +100,7 @@ function MessageBubbleInner({
         onClick={handleClick}
       >
         {deleted ? (
-          <span className={styles.deleted}>🚫 Xabar o'chirildi {meta}</span>
+          <span className={styles.deleted}>{t("🚫 Xabar o'chirildi")}{" "}{meta}</span>
         ) : (
           <>
             {message.reply_to && (
@@ -112,7 +114,7 @@ function MessageBubbleInner({
               >
                 <span className={styles.quoteWho}>{nameOf(message.reply_to.sender_user_id)}</span>
                 <span className={styles.quoteText}>
-                  {message.reply_to.deleted ? "O'chirilgan xabar" : message.reply_to.preview || '…'}
+                  {message.reply_to.deleted ? t("O'chirilgan xabar") : message.reply_to.preview || '…'}
                 </span>
               </button>
             )}
@@ -140,6 +142,7 @@ function MessageBubbleInner({
 export const MessageBubble = memo(MessageBubbleInner);
 
 function RichText({ text }: { text: string }) {
+  useLocale();
   return (
     <>
       {linkify(text).map((part, i) =>
@@ -162,6 +165,7 @@ function RichText({ text }: { text: string }) {
 }
 
 function Body({ message, onOpenMedia }: { message: UiMessage; onOpenMedia: (m: UiMessage) => void }) {
+  useLocale();
   const media = message.media;
   const local = message.local;
 
@@ -230,10 +234,9 @@ function Body({ message, onOpenMedia }: { message: UiMessage; onOpenMedia: (m: U
         >
           <span className={`${styles.fileIcon} ${styles.locIcon}`}>📍</span>
           <span>
-            <div className={styles.fileName}>Joylashuv</div>
+            <div className={styles.fileName}>{t("Joylashuv")}</div>
             <div className={styles.fileSub}>
-              {message.lat.toFixed(5)}, {message.lon.toFixed(5)} · xaritada ochish
-            </div>
+              {message.lat.toFixed(5)}, {message.lon.toFixed(5)}{" "}{t("· xaritada ochish")}</div>
           </span>
         </a>
       );
@@ -247,6 +250,7 @@ function Body({ message, onOpenMedia }: { message: UiMessage; onOpenMedia: (m: U
 let currentAudio: HTMLAudioElement | null = null;
 
 function VoicePlayer({ src, duration }: { src: string | null; duration: number | null }) {
+  useLocale();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -287,7 +291,7 @@ function VoicePlayer({ src, duration }: { src: string | null; duration: number |
 
   return (
     <div className={styles.voice}>
-      <button type="button" className={styles.voicePlay} onClick={toggle} aria-label={playing ? 'Pauza' : 'Tinglash'}>
+      <button type="button" className={styles.voicePlay} onClick={toggle} aria-label={playing ? t("Pauza") : t("Tinglash")}>
         {playing ? '❚❚' : '▶'}
       </button>
       <div className={styles.voiceTrack}>

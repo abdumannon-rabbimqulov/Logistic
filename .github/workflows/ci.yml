@@ -63,6 +63,8 @@ jobs:
       - run: npm ci
       - name: Lint (oxlint)
         run: npm run lint
+      - name: Locale unit tests
+        run: npm run test:i18n
       - name: Typecheck + build
         run: npm run build
 

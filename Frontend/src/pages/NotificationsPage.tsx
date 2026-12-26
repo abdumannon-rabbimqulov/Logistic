@@ -1,3 +1,5 @@
+import { dateLocale } from '../i18n/language';
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -6,10 +8,11 @@ import { getUnreadSummary } from '../api/support';
 import { BackIcon, BellIcon, CheckIcon, ChevronRightIcon, MessagesNavIcon } from '../components/icons';
 import styles from './NotificationsPage.module.css';
 
-function errorText(err: unknown) { return err instanceof ApiError ? err.message : 'Bildirishnomalar yuklanmadi. Qayta urinib ko‘ring.'; }
-const stamp = new Intl.DateTimeFormat('uz-UZ', { dateStyle: 'medium', timeStyle: 'short' });
+function errorText(err: unknown) { return err instanceof ApiError ? err.message : t("Bildirishnomalar yuklanmadi. Qayta urinib ko‘ring."); }
+const stamp = () => new Intl.DateTimeFormat(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 
 export function NotificationsPage() {
+  useLocale();
   const navigate = useNavigate();
   const { state } = useLocation();
   const backPath = typeof state?.from === 'string' && /^\/(?:orders|profile|earnings|map)?$/.test(state.from) ? state.from : '/';
@@ -64,26 +67,26 @@ export function NotificationsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <button type="button" className={styles.icon} aria-label="Orqaga" onClick={() => navigate(backPath, { replace: true })}><BackIcon /></button>
-        <h1>Bildirishnomalar</h1>
-        <button type="button" className={styles.icon} title="Barchasini o‘qilgan deb belgilash" aria-label="Barchasini o‘qilgan deb belgilash" disabled={busy || !items.length} onClick={() => void readAll()}><CheckIcon /></button>
+        <button type="button" className={styles.icon} aria-label={t("Orqaga")} onClick={() => navigate(backPath, { replace: true })}><BackIcon /></button>
+        <h1>{t("Bildirishnomalar")}</h1>
+        <button type="button" className={styles.icon} title={t("Barchasini o‘qilgan deb belgilash")} aria-label={t("Barchasini o‘qilgan deb belgilash")} disabled={busy || !items.length} onClick={() => void readAll()}><CheckIcon /></button>
       </header>
       <button type="button" className={styles.support} onClick={() => navigate('/messages')}>
-        <span className={styles.symbol}><MessagesNavIcon /></span><span className={styles.supportText}><strong>Yordam chati</strong><small>{supportUnread ? `${supportUnread} ta o‘qilmagan javob` : 'Operator bilan yozishmalar'}</small></span><ChevronRightIcon />
+        <span className={styles.symbol}><MessagesNavIcon /></span><span className={styles.supportText}><strong>{t("Yordam chati")}</strong><small>{supportUnread ? f('{0} ta o‘qilmagan javob', supportUnread) : t("Operator bilan yozishmalar")}</small></span><ChevronRightIcon />
       </button>
-      <div className={styles.sectionTitle}>Admin xabarlari</div>
-      {error && <div role="alert" className={styles.error}>{error}<button type="button" onClick={() => void load()}>Qayta urinish</button></div>}
-      {loading && items.length === 0 && <p role="status" className={styles.empty}>Yuklanmoqda…</p>}
-      {!loading && !error && !items.length && <div className={styles.empty}><BellIcon size={32} /><strong>Hozircha bildirishnoma yo‘q</strong><span>Admin xabarlari shu yerda ko‘rinadi.</span></div>}
+      <div className={styles.sectionTitle}>{t("Admin xabarlari")}</div>
+      {error && <div role="alert" className={styles.error}>{error}<button type="button" onClick={() => void load()}>{t("Qayta urinish")}</button></div>}
+      {loading && items.length === 0 && <p role="status" className={styles.empty}>{t("Yuklanmoqda…")}</p>}
+      {!loading && !error && !items.length && <div className={styles.empty}><BellIcon size={32} /><strong>{t("Hozircha bildirishnoma yo‘q")}</strong><span>{t("Admin xabarlari shu yerda ko‘rinadi.")}</span></div>}
       <div className={styles.list}>
         {items.map((item) => <button key={item.id} type="button" className={item.read_at ? styles.item : styles.unreadItem}
           aria-expanded={expanded.has(item.id)} onClick={() => void open(item)}>
           <span className={styles.symbol}><BellIcon /></span>
-          <span className={styles.itemText}><span className={styles.itemTop}><strong>YUK · Admin</strong>{!item.read_at && <span className={styles.dot} aria-label="O‘qilmagan" />}</span><time dateTime={item.created_at}>{stamp.format(new Date(item.created_at))}</time><span className={expanded.has(item.id) ? styles.fullText : styles.preview}>{item.text}</span></span>
+          <span className={styles.itemText}><span className={styles.itemTop}><strong>{t("YUK · Admin")}</strong>{!item.read_at && <span className={styles.dot} aria-label={t("O‘qilmagan")} />}</span><time dateTime={item.created_at}>{stamp().format(new Date(item.created_at))}</time><span className={expanded.has(item.id) ? styles.fullText : styles.preview}>{item.text}</span></span>
           <ChevronRightIcon />
         </button>)}
       </div>
-      {more && <button type="button" className={styles.loadMore} disabled={loading} onClick={() => void load(items.at(-1)?.id)}>{loading ? 'Yuklanmoqda…' : 'Oldingi xabarlar'}</button>}
+      {more && <button type="button" className={styles.loadMore} disabled={loading} onClick={() => void load(items.at(-1)?.id)}>{loading ? t("Yuklanmoqda…") : t("Oldingi xabarlar")}</button>}
     </div>
   );
 }

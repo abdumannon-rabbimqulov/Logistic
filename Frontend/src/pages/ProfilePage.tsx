@@ -1,3 +1,6 @@
+import { dateLocale } from '../i18n/language';
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
+import { LanguageSelect } from '../components/LanguageSelect';
 import { SupportBellButton } from '../components/SupportBellButton';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +17,7 @@ import { PHONE_PLACEHOLDER } from '../utils/phone';
 import styles from './ProfilePage.module.css';
 
 export function ProfilePage() {
+  useLocale();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [orders, setOrders] = useState<OrderListItem[] | null>(null);
@@ -55,7 +59,7 @@ export function ProfilePage() {
 
   const initials = (profile?.full_name ?? '').trim().charAt(0).toUpperCase() || 'S';
   const memberSince = profile
-    ? new Date(profile.created_at).toLocaleDateString('uz-UZ', { month: 'long', year: 'numeric' })
+    ? new Date(profile.created_at).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
     : null;
 
   async function handleSave() {
@@ -68,7 +72,7 @@ export function ProfilePage() {
       setSaved(true);
       setEditing(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Saqlanmadi');
+      setError(err instanceof ApiError ? err.message : t("Saqlanmadi"));
     } finally {
       setSaving(false);
     }
@@ -77,24 +81,24 @@ export function ProfilePage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.titleRow}><div className={styles.title}>Profil</div><SupportBellButton /></div>
+        <div className={styles.titleRow}><div className={styles.title}>{t("Profil")}</div><SupportBellButton /></div>
 
         {(profileError || ordersError) && <div className={styles.loadError} role="alert">
-          {profileError ? 'Profil yuklanmadi.' : 'Buyurtmalar statistikasi yuklanmadi.'}
-          <button type="button" onClick={() => setRevision((r) => r + 1)}>Qayta urinish</button>
+          {profileError ? t("Profil yuklanmadi.") : t("Buyurtmalar statistikasi yuklanmadi.")}
+          <button type="button" onClick={() => setRevision((r) => r + 1)}>{t("Qayta urinish")}</button>
         </div>}
         {/* Bosh karta: avatar, ism, a'zolik sanasi */}
         <div className={styles.headerCard}>
           <div className={styles.avatar}>{initials}</div>
           <div className={styles.headerInfo}>
-            <div className={styles.name}>{profile?.full_name || 'Foydalanuvchi'}</div>
-            <div className={styles.memberSince}>{memberSince ? `${memberSince} dan beri` : '—'}</div>
+            <div className={styles.name}>{profile?.full_name || t("Foydalanuvchi")}</div>
+            <div className={styles.memberSince}>{memberSince ? f('{0} dan beri', memberSince) : '—'}</div>
           </div>
         </div>
 
         {/* Balans kartasi */}
         <div className={styles.balanceCard}>
-          <div className={styles.balanceLabel}>Balans</div>
+          <div className={styles.balanceLabel}>{t("Balans")}</div>
           <div className={styles.balanceValue}>{profile ? `${formatPrice(profile.balance)} UZS` : "—"}</div>
         </div>
 
@@ -102,40 +106,40 @@ export function ProfilePage() {
         <div className={styles.statsRow}>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{orders === null ? '—' : stats.total}</div>
-            <div className={styles.statLabel}>Jami buyurtma</div>
+            <div className={styles.statLabel}>{t("Jami buyurtma")}</div>
           </div>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{orders === null ? '—' : stats.completedCount}</div>
-            <div className={styles.statLabel}>Yakunlangan</div>
+            <div className={styles.statLabel}>{t("Yakunlangan")}</div>
           </div>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{orders === null ? '—' : formatPrice(stats.totalSpent)}</div>
-            <div className={styles.statLabel}>Jami sarflangan</div>
+            <div className={styles.statLabel}>{t("Jami sarflangan")}</div>
           </div>
         </div>
 
         {/* Shaxsiy ma'lumotlar */}
-        <div className={styles.sectionTitle}>Shaxsiy ma'lumotlar</div>
+        <div className={styles.sectionTitle}>{t("Shaxsiy ma'lumotlar")}</div>
         {!editing ? (
           <div className={styles.rows}>
             <div className={styles.row}>
               <span className={styles.rowIcon}><UserLineIcon /></span>
               <span className={styles.rowText}>
-                <span className={styles.rowTitle}>Ism familiya</span>
-                <span className={styles.rowSub}>{profile?.full_name || "Kiritilmagan"}</span>
+                <span className={styles.rowTitle}>{t("Ism familiya")}</span>
+                <span className={styles.rowSub}>{profile?.full_name || t("Kiritilmagan")}</span>
               </span>
             </div>
             <div className={styles.row}>
               <span className={styles.rowIcon}><PhoneIcon color="var(--color-gray-700)" /></span>
               <span className={styles.rowText}>
-                <span className={styles.rowTitle}>Telefon raqami</span>
-                <span className={styles.rowSub}>{profile?.phone_number || "Kiritilmagan"}</span>
+                <span className={styles.rowTitle}>{t("Telefon raqami")}</span>
+                <span className={styles.rowSub}>{profile?.phone_number || t("Kiritilmagan")}</span>
               </span>
             </div>
             <button className={styles.editRow} disabled={!profile} onClick={() => { setFullName(profile?.full_name ?? ""); setPhone(profile?.phone_number ?? ""); setError(null); setSaved(false); setEditing(true); }}>
               <span className={styles.rowIcon}><WalletIcon /></span>
               <span className={styles.rowText}>
-                <span className={styles.rowTitle}>Ma'lumotlarni tahrirlash</span>
+                <span className={styles.rowTitle}>{t("Ma'lumotlarni tahrirlash")}</span>
               </span>
               <ChevronRightIcon />
             </button>
@@ -143,25 +147,23 @@ export function ProfilePage() {
         ) : (
           <div className={styles.editCard}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="profile-name">Ism familiya</label>
+              <label className={styles.label} htmlFor="profile-name">{t("Ism familiya")}</label>
               <input id="profile-name" autoComplete="name" className={styles.input} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="profile-phone">Telefon raqami</label>
+              <label className={styles.label} htmlFor="profile-phone">{t("Telefon raqami")}</label>
               <input id="profile-phone" autoComplete="tel" className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_PLACEHOLDER} inputMode="tel" />
             </div>
             {error && <div className={styles.errorHint}>{error}</div>}
             <div className={styles.editActions}>
-              <button className={styles.cancelBtn} onClick={() => { setEditing(false); setError(null); }} disabled={saving}>
-                Bekor qilish
-              </button>
+              <button className={styles.cancelBtn} onClick={() => { setEditing(false); setError(null); }} disabled={saving}>{t("Bekor qilish")}</button>
               <button className={styles.saveBtn} disabled={saving} onClick={handleSave}>
-                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+                {saving ? t("Saqlanmoqda...") : t("Saqlash")}
               </button>
             </div>
           </div>
         )}
-        {saved && <div className={styles.savedHint}>Saqlandi</div>}
+        {saved && <div className={styles.savedHint}>{t("Saqlandi")}</div>}
 
         {/* Yordam chati — haydovchi profilidagi bilan bir xil band
             (`DriverProfilePage.tsx`). Asosiy kirish yuqoridagi qo'ng'iroq tugmasi,
@@ -170,13 +172,14 @@ export function ProfilePage() {
           <button className={styles.editRow} onClick={() => navigate('/messages')}>
             <span className={styles.rowIcon}><MessagesNavIcon size={20} /></span>
             <span className={styles.rowText}>
-              <span className={styles.rowTitle}>Yordam xizmati</span>
-              <span className={styles.rowSub}>Savol yoki muammo — operator bilan chat</span>
+              <span className={styles.rowTitle}>{t("Yordam xizmati")}</span>
+              <span className={styles.rowSub}>{t("Savol yoki muammo — operator bilan chat")}</span>
             </span>
             <ChevronRightIcon />
           </button>
         </div>
 
+        <LanguageSelect account />
         <AccountSettingsSection />
 
         <LogoutButton />

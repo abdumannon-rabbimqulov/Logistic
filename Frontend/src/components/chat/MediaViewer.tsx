@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../../i18n/language";
 import { useEffect } from 'react';
 import type { ChatMessage } from '../../api/chat';
 import styles from './Chat.module.css';
@@ -9,6 +10,7 @@ interface Props {
 
 /** Rasm/videoni to'liq ekranda ko'rsatadi. Telegram'ning "Orqaga" tugmasi ham yopadi. */
 export function MediaViewer({ message, onClose }: Props) {
+  useLocale();
   const media = message.media;
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function MediaViewer({ message, onClose }: Props) {
 
   return (
     <div className={styles.viewer} onClick={onClose} role="dialog" aria-modal="true">
-      <button type="button" className={styles.viewerClose} onClick={onClose} aria-label="Yopish">
+      <button type="button" className={styles.viewerClose} onClick={onClose} aria-label={t("Yopish")}>
         ✕
       </button>
       {message.kind === 'video' ? (

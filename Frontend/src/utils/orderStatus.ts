@@ -1,3 +1,4 @@
+import { translate as t } from '../i18n/language';
 import type { OrderStatus, WaypointStatus, WaypointType } from '../types/api';
 
 /** Rang guruhi — `components/OrderStatusBadge.module.css` dagi klasslar bilan mos. */
@@ -31,9 +32,8 @@ export const ORDER_STATUS_META: Record<OrderStatus, StatusMeta> = {
 };
 
 export function orderStatusMeta(status: string): StatusMeta {
-  return (
-    ORDER_STATUS_META[status as OrderStatus] ?? { label: status, short: status, hint: '', tone: 'planned' }
-  );
+  const meta = ORDER_STATUS_META[status as OrderStatus];
+  return meta ? { ...meta, label: t(meta.label), short: t(meta.short), hint: t(meta.hint) } : { label: status, short: status, hint: '', tone: 'planned' };
 }
 
 export const WAYPOINT_STATUS_LABEL: Record<WaypointStatus, string> = {
