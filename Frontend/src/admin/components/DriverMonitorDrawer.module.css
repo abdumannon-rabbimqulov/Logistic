@@ -1,5 +1,5 @@
 .drawer {
-  width: 340px;
+  width: min(340px, 100%);
   flex-shrink: 0;
   align-self: stretch;
   padding: 18px;

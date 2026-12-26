@@ -3,7 +3,7 @@ import styles from './BottomNav.module.css';
 import { EarningsNavIcon, HomeNavIcon, MapNavIcon, OrdersNavIcon, ProfileIcon } from './icons';
 
 const ITEMS = [
-  { to: '/', label: 'Bosh sahifa', Icon: HomeNavIcon },
+  { to: '/', label: 'Asosiy', Icon: HomeNavIcon },
   { to: '/orders', label: 'Buyurtmalar', Icon: OrdersNavIcon },
   { to: '/map', label: 'Xarita', Icon: MapNavIcon },
   { to: '/earnings', label: 'Daromad', Icon: EarningsNavIcon },
@@ -12,12 +12,12 @@ const ITEMS = [
 
 export function DriverBottomNav() {
   return (
-    <nav className={styles.nav}>
+    <nav className={styles.nav} aria-label="Asosiy menyu">
       {ITEMS.map(({ to, label, Icon }) => (
         <NavLink key={to} to={to} end={to === '/'} className={styles.item}>
           {({ isActive }) => (
             <>
-              <Icon color={isActive ? 'var(--color-accent)' : 'var(--color-gray-500)'} />
+              <Icon color={isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
               <span className={isActive ? styles.labelActive : styles.label}>{label}</span>
             </>
           )}

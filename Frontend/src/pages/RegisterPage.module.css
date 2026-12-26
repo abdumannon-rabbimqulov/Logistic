@@ -1,7 +1,7 @@
 .page {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 60px 20px 40px;
+  padding: calc(32px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
 }
 
 .title {
@@ -130,3 +130,11 @@
 .submitBtn:disabled {
   background: var(--color-gray-300);
 }
+
+.title { font-size: 28px; letter-spacing: -.03em; }
+.label { font-size: 14px; color: var(--color-text-primary); }
+.submitBtn { border-radius: 13px; background: var(--color-accent-cta); }
+.submitBtn:disabled { background: var(--color-gray-300); color: var(--color-text-primary); }
+
+.langBtn { min-height: 44px; }
+.roleCard { min-height: 72px; }

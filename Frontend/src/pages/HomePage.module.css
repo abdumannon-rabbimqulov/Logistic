@@ -1,379 +1,58 @@
-.page {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--color-bg);
-}
+.page { min-height: 100dvh; background: var(--color-bg-sunken); }
+.scroll { padding-bottom: calc(var(--bottom-nav-height) + 24px); }
+.topBar { display: flex; align-items: center; justify-content: space-between; padding: var(--page-top) 16px 8px; }
+.wordmark { font-size: 26px; font-weight: 800; letter-spacing: -.045em; color: var(--color-text-primary); border-left: 5px solid var(--color-accent); padding-left: 10px; line-height: 1; }
+.topActions { display: flex; align-items: center; gap: 8px; }
+.section { padding: 16px 16px 0; }
+.mainCta { width: 100%; display: flex; align-items: center; gap: 14px; background: var(--color-accent-cta); color: white; border-radius: 18px; padding: 19px 15px; text-align: left; }
+.mainCta:hover { background: var(--color-accent-cta-pressed); }
+.mainCta > svg { flex-shrink: 0; }
+.mainCtaIcon { width: 46px; height: 46px; border-radius: 13px; background: rgba(255,255,255,.16); display: grid; place-items: center; flex-shrink: 0; }
+.mainCtaText { flex: 1; min-width: 0; }
+.mainCtaTitle { font-size: 19px; font-weight: 750; color: white; line-height: 1.2; }
+.mainCtaSubtitle { font-size: 13px; color: #fff4ed; margin-top: 5px; line-height: 1.4; }
+.activeCard { width: 100%; background: var(--color-dark-card); color: white; border-radius: 18px; padding: 16px; text-align: left; }
+.activeTop { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.activeStatus { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #FFBD92; }
+.activeDot { width: 8px; height: 8px; border-radius: 50%; background: #FFBD92; flex-shrink: 0; }
+.activeMore { font-size: 12px; font-weight: 600; color: #E5E9ED; }
+.activeBody { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.activeIconBox { width: 48px; height: 48px; border-radius: 12px; background: #304253; display: grid; place-items: center; flex-shrink: 0; }
+.activeInfo { flex: 1; min-width: 0; }
+.activeRoute { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.activeMeta { font-size: 13px; color: #D1DCE5; margin-top: 4px; }
+.trackBtn { padding: 10px 11px; border-radius: 10px; background: #fff; color: var(--color-text-primary); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.sectionTitle { font-size: 16px; font-weight: 700; color: var(--color-text-primary); }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.seeAll { display: flex; align-items: center; gap: 3px; min-height: 44px; color: var(--color-accent-pressed); font-size: 13px; font-weight: 700; }
+.transportSection { padding-top: 22px; }
+.transportSection > .sectionTitle { padding: 0 16px; }
+.transportScroll { display: flex; gap: 8px; padding: 10px 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; }
+.transportItem { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; width: 96px; padding: 12px 6px; flex: 0 0 auto; background: white; border: 1px solid var(--color-border); border-radius: 14px; scroll-snap-align: start; }
+.transportIconBox { height: 42px; display: grid; place-items: center; }
+.transportLabel { font-size: 13px; color: var(--color-text-primary); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.addressRow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--color-border); background: white; border-radius: 12px; width: 100%; text-align: left; min-height: 56px; margin-top: 6px; }
+.addressIconBox { width: 38px; height: 38px; border-radius: 10px; background: var(--color-bg-sunken); display: grid; place-items: center; flex-shrink: 0; }
+.addressInfo { flex: 1; min-width: 0; }
+.addressLabel { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+.addressSub { font-size: 13px; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.recentList { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.recentCard { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: white; }
+.recentInfo { min-width: 0; }
+.recentRoute { font-size: 14px; font-weight: 650; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.recentMeta { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+.repeatBtn { padding: 10px 12px; min-height: 44px; border-radius: 10px; background: var(--color-bg-sunken); font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.emptyHint { font-size: 13px; color: var(--color-text-secondary); padding: 8px 0; }
+.inlineState, .inlineError { margin: 12px 16px 0; min-height: 44px; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+.inlineState { color: var(--color-text-secondary); background: white; }
+.inlineError { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--color-danger); background: var(--color-danger-tint); }
+.retryInline { min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--color-text-primary); background: white; font-size: 13px; font-weight: 700; }
+@media (max-width: 350px) { .activeIconBox { display: none; } .mainCta { padding: 15px 12px; } }
 
-.scroll {
-  padding-bottom: calc(var(--bottom-nav-height) + 12px);
-}
-
-.topBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 60px 20px 8px;
-}
-
-.wordmark {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: 0.02em;
-  color: var(--color-text-primary);
-}
-
-.topActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.iconCircle {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-bg-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.section {
-  padding: 14px 20px 0;
-}
-
-.mainCta {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--color-bg);
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: 18px;
-  box-shadow: var(--shadow-md);
-  text-align: left;
-}
-
-.mainCtaIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--color-accent-tint);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.mainCtaText {
-  flex: 1;
-  min-width: 0;
-}
-
-.mainCtaTitle {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
-  color: var(--color-text-primary);
-}
-
-.mainCtaSubtitle {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  margin-top: 2px;
-}
-
-.activeCard {
-  width: 100%;
-  background: var(--color-dark-card);
-  border-radius: var(--radius-xl);
-  padding: 18px;
-  color: #fff;
-  text-align: left;
-}
-
-.activeTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.activeStatus {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
-  text-transform: uppercase;
-}
-
-.activeDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  flex-shrink: 0;
-}
-
-.activeBody {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.activeIconBox {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.activeInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.activeRoute {
-  font-size: 14px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.activeMeta {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
-  margin-top: 2px;
-}
-
-.trackBtn {
-  padding: 10px 18px;
-  border-radius: 12px;
-  background: var(--color-accent-cta);
-  font-size: 13px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.sectionTitle {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--color-text-primary);
-  padding: 0 20px;
-}
-
-.transportScroll {
-  display: flex;
-  gap: 10px;
-  padding: 12px 20px;
-  overflow-x: auto;
-}
-
-.transportItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 66px;
-  flex-shrink: 0;
-}
-
-.transportIconBox {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--color-bg-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.transportLabel {
-  font-size: 12px;
-  color: var(--color-text-primary);
-  font-weight: 500;
-  max-width: 72px;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.addressRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-border);
-  width: 100%;
-  text-align: left;
-}
-
-.addressRow:last-child {
-  border-bottom: none;
-}
-
-.addressIconBox {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--color-bg-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.addressInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.addressLabel {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.addressSub {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recentList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.recentCard {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  text-align: left;
-  background: var(--color-bg);
-}
-
-.recentInfo {
-  min-width: 0;
-}
-
-.recentRoute {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recentMeta {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  margin-top: 2px;
-}
-
-.repeatBtn {
-  padding: 9px 16px;
-  border-radius: 10px;
-  background: var(--color-bg-sunken);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  flex-shrink: 0;
-}
-
-.banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--color-bg-sunken);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-}
-
-.bannerText {
-  font-size: 12.5px;
-  color: var(--color-text-primary);
-  line-height: 1.4;
-}
-
-.emptyHint {
-  font-size: 13px;
-  color: var(--color-text-tertiary);
-  padding: 4px 20px 0;
-}
-
-.activeMore {
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.inlineState,
-.inlineError {
-  margin: 12px 20px 0;
-  min-height: 40px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-}
-
-.inlineState {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-sunken);
-}
-
-.inlineError {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--color-danger);
-  background: var(--color-danger-tint);
-}
-
-.retryInline {
-  flex: 0 0 auto;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  color: var(--color-text-primary);
-  background: var(--color-bg);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.mainCta:hover,
-.repeatBtn:hover,
-.iconCircle:hover,
-.transportItem:hover .transportIconBox,
-.addressRow:hover .addressIconBox {
-  background-color: color-mix(in srgb, var(--color-accent-tint) 55%, var(--color-bg));
-}
-
-.activeCard:hover .trackBtn {
-  background: var(--color-accent-cta-pressed);
-}
+.savedAddressRow { display: flex; align-items: stretch; border: 1px solid var(--color-border); background: white; border-radius: 12px; margin-top: 6px; }
+.savedAddressRow .addressRow { flex: 1; min-width: 0; border: 0; margin: 0; }
+.removeAddress { width: 44px; flex: 0 0 44px; border-left: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 22px; }
+.saveAddressForm { display: grid; gap: 10px; }
+.saveAddressForm label { font-weight: 700; }
+.saveAddressForm input { min-height: 48px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-bg-sunken); }
+.saveAddressForm button { min-height: 48px; border-radius: 12px; background: var(--color-accent-cta); color: white; font-weight: 700; }

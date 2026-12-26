@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { reverseGeocode } from '../api/orders';
+import { getCurrentPositionOnce } from '../utils/currentPosition';
 import { getTelegramWebApp } from '../telegram';
 import { useMapLibreMap } from '../hooks/useMapLibreMap';
 import { BackIcon, LocationIcon, SearchIcon } from './icons';
@@ -58,6 +59,7 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
   const [address, setAddress] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
   const [addressFallback, setAddressFallback] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const seqRef = useRef(0);
 
@@ -127,25 +129,17 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
     };
   }, []);
 
-  function goToMyLocation() {
+  async function goToMyLocation() {
+    if (locating) return;
     setLocationError(null);
-    const focus = (lat: number, lon: number) => {
-      liveMapRef.current?.easeTo({ center: [lon, lat], zoom: POINT_ZOOM, duration: 300 });
-    };
-    if (myLocation) {
-      focus(myLocation.latitude, myLocation.longitude);
-    } else if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => focus(pos.coords.latitude, pos.coords.longitude),
-        (error) => setLocationError(error.code === 1
-          ? 'Joylashuvga ruxsat berilmagan. Telefon yoki brauzer sozlamalaridan lokatsiyani yoqing. Yoki xaritadan manzilni qo‘lda tanlang.'
-          : error.code === 3
-            ? 'Joylashuvni aniqlash vaqti tugadi. GPS va internetni tekshiring yoki xaritadan manzil tanlang.'
-            : 'Joylashuv aniqlanmadi. GPS/lokatsiyani yoqing yoki xaritadan manzilni qo‘lda tanlang.'),
-        { enableHighAccuracy: true, timeout: 8000 },
-      );
-    } else {
-      setLocationError('Qurilmangiz joylashuvni aniqlashni qo‘llab-quvvatlamaydi. Xaritadan manzilni qo‘lda tanlang.');
+    setLocating(true);
+    try {
+      const pos = await getCurrentPositionOnce();
+      liveMapRef.current?.easeTo({ center: [pos.longitude, pos.latitude], zoom: POINT_ZOOM, bearing: 0, duration: 250 });
+    } catch (err) {
+      setLocationError(err instanceof Error ? err.message : 'Joylashuv aniqlanmadi');
+    } finally {
+      setLocating(false);
     }
   }
 
@@ -181,6 +175,7 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown}>
+      <div className={styles.mapStage}>
       <div ref={containerRef} className={styles.map} />
 
       {/* Markazdagi pin: xarita surilayotganda yuqoriga ko'tariladi, soya qoladi. */}
@@ -201,7 +196,7 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
           type="button"
           className={styles.roundBtn}
           onClick={() => center && onSearch({ address: address ?? 'Xaritadagi tanlangan nuqta', latitude: center[0], longitude: center[1] })}
-          disabled={!mapReady || mapFailed || !center}
+          disabled={!center}
           aria-label="Manzil qidirish"
           title="Manzil qidirish"
         >
@@ -209,10 +204,11 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
         </button>
       </div>
 
-      <button type="button" className={styles.myLocationBtn} onClick={goToMyLocation} disabled={!mapReady || mapFailed} aria-label="Mening joylashuvim" title="Mening joylashuvim">
-        <LocationIcon />
+      <button type="button" className={styles.myLocationBtn} onClick={goToMyLocation} disabled={!mapReady || mapFailed || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
+        {locating ? "…" : <LocationIcon />}
       </button>
 
+      </div>
       <div className={styles.sheet}>
         <div className={styles.addressLabel}>{moving ? 'Xaritani suring…' : 'Manzil'}</div>
         <div className={styles.address} aria-live="polite">

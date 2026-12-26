@@ -91,15 +91,18 @@ export function DriverEarningsPage() {
   }, [days, summaryRevision]);
 
   const [error, setError] = useState<string | null>(null);
+  const [earningsRevision, setEarningsRevision] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setError(null);
     listMyEarnings({ limit: EARNINGS_LIMIT })
-      .then(setEarnings)
+      .then((rows) => { if (!cancelled) setEarnings(rows); })
       .catch((err) => {
-        setError(err instanceof ApiError ? err.message : 'Ma’lumot yuklanmadi');
-        setEarnings([]);
+        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Ma’lumot yuklanmadi');
       });
-  }, []);
+    return () => { cancelled = true; };
+  }, [earningsRevision]);
 
   // `earnings ?? []` to'g'ridan-to'g'ri yozilsa har renderda yangi massiv bo'lib,
   // quyidagi `useMemo` hech qachon keshdan foydalanmasdi.
@@ -113,8 +116,8 @@ export function DriverEarningsPage() {
       <div className={styles.scroll}>
         <div className={styles.title}>Daromad</div>
 
-        {error && <div className={styles.errorBanner}>{error}</div>}
-        <section aria-label="Safar xarajatlari">
+        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => setEarningsRevision((r) => r + 1)}>Qayta urinish</button></div>}
+        <section className={styles.summaryCard} aria-label="Safar xarajatlari">
           <label>
             Safar hisoboti{' '}
             <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
@@ -122,7 +125,8 @@ export function DriverEarningsPage() {
               <option value={30}>Oxirgi 30 kun</option>
             </select>
           </label>
-          {summaryError && <p role="alert">Safar hisoboti yuklanmadi.</p>}
+          {summaryError && <div role="alert">Safar hisoboti yuklanmadi.<button type="button" className={styles.retryBtn} onClick={() => setSummaryRevision((r) => r + 1)}>Qayta urinish</button></div>}
+          {!summaryError && summary === null && <p role="status">Safar hisoboti yuklanmoqda…</p>}
           {summary?.length === 0 && <p>Bu davrda yakunlangan safar yo‘q.</p>}
           {summary?.map((row) => (
             <div className={styles.payRow} key={row.currency}>
@@ -136,9 +140,9 @@ export function DriverEarningsPage() {
 
         {/* Haftalik daromad grafigi (qora karta, yashil ustunlar) */}
         <div className={styles.chartCard}>
-          <div className={styles.chartHeaderLabel}>Shu hafta</div>
+          <div className={styles.chartHeaderLabel}>Oxirgi 7 kun</div>
           <div className={styles.chartTotal}>
-            {formatPrice(weekTotal)} <span className={styles.chartCurrency}>{cabinet.currency}</span>
+            {earnings === null ? "—" : formatPrice(weekTotal)} <span className={styles.chartCurrency}>{cabinet.currency}</span>
           </div>
           <div className={styles.chart}>
             {buckets.map((b, i) => (
@@ -159,7 +163,7 @@ export function DriverEarningsPage() {
         <div className={styles.statsRow}>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{weekCount}</div>
-            <div className={styles.statLabel}>Shu hafta safar</div>
+            <div className={styles.statLabel}>Oxirgi 7 kun safar</div>
           </div>
           <div className={styles.statTile}>
             <div className={styles.statValue}>{completed.length}</div>

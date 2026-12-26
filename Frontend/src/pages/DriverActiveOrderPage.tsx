@@ -1,6 +1,6 @@
 import { DriverOrderExpenses } from '../components/DriverOrderExpenses';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, type ApiProblem } from '../api/client';
 import { getOrder, getOrderRoute, startOrderTrip, updateWaypoint } from '../api/orders';
 import { BackIcon, ClockIcon, PhoneIcon, RouteIcon, SendIcon, WeightIcon } from '../components/icons';
@@ -85,6 +85,8 @@ function navigationUrlFor(
 export function DriverActiveOrderPage() {
   const { orderId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnPath = location.state?.from === 'home' ? '/' : '/orders';
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -203,7 +205,7 @@ export function DriverActiveOrderPage() {
     return (
       <div className={styles.center}>
         <div className={styles.errorBanner}>{error ?? 'Buyurtma topilmadi'}</div>
-        <button className={styles.backLink} onClick={() => navigate('/')}>Bosh sahifaga</button>
+        <button className={styles.backLink} onClick={() => navigate(returnPath, { replace: true })}>Orqaga</button>
       </div>
     );
   }
@@ -232,7 +234,7 @@ export function DriverActiveOrderPage() {
     <div className={styles.page}>
       <div className={styles.scroll}>
         <div className={styles.topBar}>
-          <button className={styles.iconBtn} onClick={() => navigate('/')} aria-label="Orqaga">
+          <button className={styles.iconBtn} onClick={() => navigate(returnPath, { replace: true })} aria-label="Orqaga">
             <BackIcon />
           </button>
           {/* Buyurtma raqami — haydovchi qo'llab-quvvatlash xizmatiga yozganda yoki

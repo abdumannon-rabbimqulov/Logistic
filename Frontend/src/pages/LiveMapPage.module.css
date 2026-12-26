@@ -363,3 +363,23 @@
 .spinner { width: 19px; height: 19px; border: 2px solid var(--color-border); border-top-color: var(--color-accent); border-radius: 50%; animation: mapSpin .8s linear infinite; }
 @keyframes mapSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Filter and nav do not cover the country: MapLibre measures the true map viewport. */
+.page { display: flex; flex-direction: column; padding-bottom: var(--bottom-nav-height); }
+.expandedPage { padding-bottom: 0; }
+.topPanel { position: relative; flex-shrink: 0; padding: calc(8px + var(--safe-top)) 12px 8px; background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+.searchBox, .modes { box-shadow: none; background: var(--color-bg-sunken); }
+.searchBox button { width: 44px; height: 44px; flex-shrink: 0; }
+.mapStage { position: relative; flex: 1 1 0; min-height: 0; }
+.map, .map:global(.maplibregl-map) { inset: 0; }
+.mapActions { bottom: calc(35px + var(--safe-bottom)); right: 10px; }
+.counter { bottom: 60px; max-width: calc(100% - 76px); border: 1px solid var(--color-border); }
+.legend { bottom: 26px; max-width: calc(100% - 76px); border: 1px solid var(--color-border); }
+.card, .expandedPage .card { bottom: 22px; max-height: 62%; }
+.locationError, .expandedPage .locationError { bottom: 96px; right: 66px; }
+.locationError button { min-height: 44px; min-width: 44px; }
+.mapStatus { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; text-align: center; background: white; border: 1px solid var(--color-border); border-radius: 12px; min-width: 160px; }
+.mapStatus button { min-height: 44px; padding: 0 12px; color: var(--color-accent-pressed); font-weight: 700; }
+.truckImgEmpty { display: grid; place-items: center; }
+.expandedPage .mapActions { bottom: calc(32px + var(--safe-bottom)); }
+.expandedPage .mapStage { margin-top: var(--safe-top); }

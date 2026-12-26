@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { LogoutButton } from '../components/LogoutButton';
 import {
@@ -15,7 +16,7 @@ import {
 import styles from './AdminLayout.module.css';
 
 const NAV = [
-  { to: '/admin', label: 'Dashboard', Icon: DashboardIcon, end: true },
+  { to: '/admin', label: 'Boshqaruv', Icon: DashboardIcon, end: true },
   { to: '/admin/orders', label: 'Buyurtmalar', Icon: OrdersIcon, end: false },
   { to: '/admin/drivers', label: 'Haydovchilar', Icon: DriversIcon, end: false },
   { to: '/admin/users', label: 'Foydalanuvchilar', Icon: UsersIcon, end: false },
@@ -35,7 +36,7 @@ export function AdminLayout() {
           <span className={styles.brandSub}>Admin</span>
         </div>
 
-        <nav className={styles.nav}>
+        <nav className={styles.nav} aria-label="Boshqaruv menyusi">
           {NAV.map(({ to, label, Icon, end }) => (
             <NavLink
               key={to}
@@ -53,7 +54,7 @@ export function AdminLayout() {
       </aside>
 
       <main className={styles.content}>
-        <Outlet />
+        <Suspense fallback={<div className={styles.loading} role="status">Sahifa yuklanmoqda…</div>}><Outlet /></Suspense>
       </main>
     </div>
   );

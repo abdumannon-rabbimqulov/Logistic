@@ -4,19 +4,21 @@ import styles from './App.module.css';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { getAccessToken } from './api/client';
 import { useChatDeepLink } from './components/chat/useChatDeepLink';
-import { HomePage } from './pages/HomePage';
-import { LiveMapPage } from './pages/LiveMapPage';
-import { LocalLoginPage } from './pages/LocalLoginPage';
-import { OrderChatPage } from './pages/OrderChatPage';
-import { OrderPage } from './pages/OrderPage';
-import { SupportChatPage } from './pages/SupportChatPage';
-import { OrderTrackingPage } from './pages/OrderTrackingPage';
-import { OrdersListPage } from './pages/OrdersListPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { RegisterPage } from './pages/RegisterPage';
-import { PublicLandingPage } from './pages/PublicLandingPage';
+
 import { getInitData } from './telegram';
 import { LogoutButton } from './components/LogoutButton';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const LiveMapPage = lazy(() => import('./pages/LiveMapPage').then((module) => ({ default: module.LiveMapPage })));
+const LocalLoginPage = lazy(() => import('./pages/LocalLoginPage').then((module) => ({ default: module.LocalLoginPage })));
+const OrderChatPage = lazy(() => import('./pages/OrderChatPage').then((module) => ({ default: module.OrderChatPage })));
+const OrderPage = lazy(() => import('./pages/OrderPage').then((module) => ({ default: module.OrderPage })));
+const SupportChatPage = lazy(() => import('./pages/SupportChatPage').then((module) => ({ default: module.SupportChatPage })));
+const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage').then((module) => ({ default: module.OrderTrackingPage })));
+const OrdersListPage = lazy(() => import('./pages/OrdersListPage').then((module) => ({ default: module.OrdersListPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })));
+const PublicLandingPage = lazy(() => import('./pages/PublicLandingPage').then((module) => ({ default: module.PublicLandingPage })));
 
 const AdminApp = lazy(() => import('./admin/AdminApp').then(({ AdminApp }) => ({ default: AdminApp })));
 const ManagerApp = lazy(() => import('./manager/ManagerApp').then(({ ManagerApp }) => ({ default: ManagerApp })));
@@ -114,7 +116,7 @@ export default function App() {
   // Ommaviy bosh sahifa Telegram tashqarisida, login sessiyasi yo'q tashrifchiga
   // ko'rsatiladi. Telegram Mini App va mavjud sessiyali brauzer odatdagi oqimda qoladi.
   if (pathname === '/' && !getInitData() && !getAccessToken()) {
-    return <PublicLandingPage />;
+    return <Suspense fallback={<LoadingScreen />}><PublicLandingPage /></Suspense>;
   }
 
   return (

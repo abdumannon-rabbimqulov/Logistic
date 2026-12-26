@@ -267,3 +267,18 @@
   background: var(--color-bg);
   color: var(--color-text-secondary);
 }
+
+.mapLayer { inset: 0 0 var(--bottom-nav-height); }
+.topBar { padding-top: calc(10px + var(--safe-top)); align-items: center; flex-wrap: wrap; }
+.topInfo { padding-top: 0; min-width: 0; }
+.powerBtn { width: auto; min-height: 48px; height: auto; gap: 8px; padding: 9px 13px; border-radius: 14px; font-size: 13px; font-weight: 700; border: none; }
+.powerBtnOff { background: var(--color-dark-card); box-shadow: var(--shadow-sm); }
+.powerBtnOn { background: var(--color-success); box-shadow: var(--shadow-sm); }
+.powerBtnOn::after, .searchingPulse::after { animation: none; display: none; }
+.statusOnline { background: white; color: var(--color-success); }
+.statusOffline { color: var(--color-text-secondary); }
+.searchingPulse { background: var(--color-success); }
+.floatLayer { pointer-events: none; max-height: 45%; }
+.floatLayer > * { pointer-events: auto; }
+.activeCard { background: var(--color-dark-card); }
+.activeInfo { min-width: 0; overflow-wrap: anywhere; }

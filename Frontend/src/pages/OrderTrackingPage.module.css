@@ -591,5 +591,14 @@
   font-size: 13px;
 }
 
-.topBar { padding-top: calc(12px + env(safe-area-inset-top)); }
+.topBar { padding-top: calc(12px + var(--safe-top)); }
 .backBtn { width: 44px; height: 44px; }
+
+.page { position: relative; height: 100dvh; }
+.topBar { padding: calc(8px + var(--safe-top)) 12px 8px; pointer-events: none; }
+.topBar > * { pointer-events: auto; }
+.backBtn { border-radius: 12px; }
+.sectionTitle { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--color-text-primary); }
+.statusLabel { color: #FFBD92; }
+.statusCard { padding: 16px; }
+.statusHeadline { font-size: 19px; }

@@ -23,7 +23,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -136,3 +136,8 @@
   color: var(--color-text-tertiary);
   margin-top: 2px;
 }
+
+.headActions { flex-wrap: wrap; }
+.dl dd { overflow-wrap: anywhere; }
+.backLink { min-height: 44px; }
+@media(max-width:400px){ .dl { grid-template-columns: 1fr; gap: 4px; } .dl dd { margin-bottom: 8px; } }

@@ -110,14 +110,14 @@ export function BottomSheet({ children, initialSnap = 'half', header }: Props) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const height = dragHeight ?? heightFor(snap);
+  const height = dragHeight === null ? `${SNAP_RATIO[snap] * 100}dvh` : `${dragHeight}px`;
 
   return (
     <div
       ref={sheetRef}
       className={styles.sheet}
       style={{
-        height: `${height}px`,
+        height,
         // Sudrash paytida animatsiya o'chiriladi — aks holda panel barmoqdan orqada qolardi.
         transition: dragHeight === null ? undefined : 'none',
       }}
@@ -132,10 +132,16 @@ export function BottomSheet({ children, initialSnap = 'half', header }: Props) {
         tabIndex={0}
         aria-label="Panelni ko'tarish yoki tushirish"
         onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setSnap((prev) => ORDER[(ORDER.indexOf(prev) + 1) % ORDER.length]);
+          }
           if (e.key === 'ArrowUp') {
+            e.preventDefault();
             setSnap((prev) => ORDER[Math.min(ORDER.indexOf(prev) + 1, ORDER.length - 1)]);
           }
           if (e.key === 'ArrowDown') {
+            e.preventDefault();
             setSnap((prev) => ORDER[Math.max(ORDER.indexOf(prev) - 1, 0)]);
           }
         }}

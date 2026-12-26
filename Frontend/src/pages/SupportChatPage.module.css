@@ -187,7 +187,7 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(10px + var(--safe-bottom));
 }
 
 .hiddenInput {
@@ -433,5 +433,12 @@
   padding: 4px 12px;
 }
 
-.topBar { padding-top: calc(12px + env(safe-area-inset-top)); }
+.topBar { padding-top: calc(12px + var(--safe-top)); }
 .backBtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-bg-sunken); }
+
+.topBar { flex-shrink: 0; padding: calc(8px + var(--safe-top)) 12px 8px; }
+.backBtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--color-bg-sunken); }
+
+.page { overflow: hidden; }
+.thread { overscroll-behavior: contain; }
+.attachBtn, .sendBtn { min-height: 44px; min-width: 44px; }

@@ -139,7 +139,7 @@ export function DriverHomePage() {
     try {
       const order = await acceptDispatch(attempt.id);
       setAttempt(null);
-      navigate(`/active/${order.id}`);
+      navigate(`/active/${order.id}`, { state: { from: "home" } });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Qabul qilib bo'lmadi — taklif eskirgan bo'lishi mumkin");
       setAttempt(null);
@@ -210,14 +210,15 @@ export function DriverHomePage() {
           aria-label={cabinet.is_available ? 'Liniyadan chiqish' : 'Liniyaga chiqish'}
           title={onlineHint}
         >
-          <PowerIcon size={24} color="#fff" />
+          <PowerIcon size={21} color="#fff" />
+          <span>{toggling ? "Kuting…" : cabinet.is_available ? "Liniyadan chiqish" : "Liniyaga chiqish"}</span>
         </button>
         <div className={styles.topInfo}>
           <div className={cabinet.is_available ? styles.statusOnline : styles.statusOffline}>
             <span className={styles.statusDot} />
             {cabinet.is_available ? 'Liniyada' : 'Oflayn'}
           </div>
-          {!coords && <div className={styles.geoChip}>Joylashuv aniqlanmoqda...</div>}
+          {!coords && !geoError && <div className={styles.geoChip}>GPS aniqlanmoqda…</div>}
         </div>
       </div>
 
@@ -227,7 +228,7 @@ export function DriverHomePage() {
         {error && <div className={styles.errorBanner}>{error}</div>}
 
         {activeOrder && !attempt && (
-          <button className={styles.activeCard} onClick={() => navigate(`/active/${activeOrder.id}`)}>
+          <button className={styles.activeCard} onClick={() => navigate(`/active/${activeOrder.id}`, { state: { from: "home" } })}>
             <div className={styles.activeInfo}>
               <div className={styles.activeStatus}>
                 <span className={styles.activeDot} />
@@ -256,7 +257,7 @@ export function DriverHomePage() {
         )}
 
         {/* Holat matni — power tugmasi nima qilishini so'z bilan tushuntiradi. */}
-        {!cabinet.is_blocked && !attempt && <div className={styles.hintChip}>{onlineHint}</div>}
+        {!cabinet.is_blocked && !attempt && (!cabinet.is_available || isFutureAvailability) && <div className={styles.hintChip}>{onlineHint}</div>}
       </div>
 
       {/* Taklif — xaritani bosib qolmaslik uchun pastdan chiquvchi, tortiladigan sheet.

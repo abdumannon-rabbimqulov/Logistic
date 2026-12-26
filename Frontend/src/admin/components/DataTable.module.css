@@ -80,3 +80,11 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+.wrap { overscroll-behavior-x: contain; }
+.table tbody td { overflow-wrap: anywhere; }
+.table tbody tr:focus-within { background: var(--color-accent-tint); }
+@media (max-width: 600px) {
+  .table { min-width: 540px; }
+  .table thead th,.table tbody td { padding: 12px; }
+}

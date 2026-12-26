@@ -193,3 +193,7 @@
   color: var(--color-danger);
   background: transparent;
 }
+
+@media(max-width:520px){
+  .grid2, .grid3 { grid-template-columns: minmax(0,1fr); }
+}

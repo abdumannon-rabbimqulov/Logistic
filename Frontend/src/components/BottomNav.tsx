@@ -7,7 +7,7 @@ import { HomeNavIcon, MapNavIcon, OrdersNavIcon, ProfileIcon } from './icons';
 // haydovchi menyusi bilan ham bir xil bo'ladi — u yerda ham pastda "Xabarlar"
 // yo'q (`DriverBottomNav.tsx`), murojaatlar profil ichidan ochiladi.
 const ITEMS = [
-  { to: '/', label: 'Bosh sahifa', Icon: HomeNavIcon, exact: true },
+  { to: '/', label: 'Asosiy', Icon: HomeNavIcon, exact: true },
   { to: '/orders', label: 'Buyurtmalar', Icon: OrdersNavIcon, exact: false },
   { to: '/map', label: 'Xarita', Icon: MapNavIcon, exact: false },
   { to: '/profile', label: 'Profil', Icon: ProfileIcon, exact: false },
@@ -15,12 +15,12 @@ const ITEMS = [
 
 export function BottomNav() {
   return (
-    <nav className={styles.nav}>
+    <nav className={styles.nav} aria-label="Asosiy menyu">
       {ITEMS.map(({ to, label, Icon }) => (
         <NavLink key={to} to={to} end={to === '/'} className={styles.item}>
           {({ isActive }) => (
             <>
-              <Icon color={isActive ? 'var(--color-accent)' : 'var(--color-gray-500)'} />
+              <Icon color={isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)'} />
               <span className={isActive ? styles.labelActive : styles.label}>{label}</span>
             </>
           )}
