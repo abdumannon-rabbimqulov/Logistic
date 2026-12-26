@@ -88,7 +88,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
   pointer-events: none;
 }
 
@@ -152,7 +152,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + var(--safe-bottom));
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--color-bg);
   box-shadow: var(--shadow-lg);
@@ -215,3 +215,12 @@
 }
 
 .roundBtn { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+
+.overlay { display: flex; flex-direction: column; width: 100%; max-width: var(--app-width); left: 50%; right: auto; transform: translateX(-50%); overflow: hidden; }
+.mapStage { flex: 1 1 0; position: relative; min-height: min(180px, 35dvh); }
+.pinWrap { top: 50%; }
+.sheet { position: relative; flex: 0 1 auto; min-height: 0; max-height: 48%; overflow-y: auto; padding: 14px 16px calc(14px + var(--safe-bottom)); }
+.myLocationBtn { bottom: 30px; right: 12px; }
+.roundBtn, .myLocationBtn { border-radius: 12px; }
+.confirmBtn { flex-shrink: 0; background: var(--color-accent-cta); }
+.confirmBtn:not(:disabled):hover { background: var(--color-accent-cta-pressed); }

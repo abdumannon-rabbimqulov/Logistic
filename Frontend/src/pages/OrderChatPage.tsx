@@ -536,7 +536,7 @@ export function OrderChatPage() {
       <div className={styles.page}>
         <div className={styles.centered}>
           <div className={styles.errorText}>{fatal ?? 'Chat topilmadi'}</div>
-          <button className={styles.linkBtn} onClick={() => navigate(backPath)}>
+          <button className={styles.linkBtn} onClick={() => navigate(backPath, { replace: true })}>
             Buyurtmaga qaytish
           </button>
         </div>
@@ -566,7 +566,7 @@ export function OrderChatPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
-        <button className={styles.backBtn} onClick={() => navigate(backPath)} aria-label="Orqaga">
+        <button className={styles.backBtn} onClick={() => navigate(backPath, { replace: true })} aria-label="Orqaga">
           ←
         </button>
         <div className={styles.avatar}>{conv.my_role === 'driver' ? '📦' : '🚚'}</div>

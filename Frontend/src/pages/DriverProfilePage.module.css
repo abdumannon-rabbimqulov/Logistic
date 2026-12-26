@@ -5,7 +5,7 @@
 }
 
 .scroll {
-  padding: 54px 18px calc(var(--bottom-nav-height) + 24px);
+  padding: var(--page-top) var(--page-gutter) calc(var(--bottom-nav-height) + 24px);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -211,3 +211,11 @@
   margin-top: 6px;
   line-height: 1.4;
 }
+
+.title { letter-spacing: -.025em; font-size: 25px; }
+
+.name, .truckValue, .rowSub { overflow-wrap: anywhere; }
+.headerInfo { min-width: 0; }
+.sectionTitle { font-size: 15px; color: var(--color-text-primary); }
+.truckRow { gap: 12px; align-items: flex-start; }
+.truckValue { text-align: right; }

@@ -103,3 +103,8 @@
 .pickOnMap:hover {
   background: var(--color-accent-tint);
 }
+
+.clearButton { width: 44px; height: 44px; top: 1px; right: 2px; }
+.error button { min-height: 44px; }
+.item { min-height: 48px; }
+.itemText { overflow-wrap: anywhere; }

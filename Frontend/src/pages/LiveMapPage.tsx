@@ -9,7 +9,7 @@ import { getLiveMap } from '../api/orders';
 import { staticFileUrl } from '../api/truckTypes';
 import { BottomNav } from '../components/BottomNav';
 import { DriverBottomNav } from '../components/DriverBottomNav';
-import { CloseIcon, LocationIcon, RouteIcon, SearchIcon, WeightIcon } from '../components/icons';
+import { CloseIcon, LocationIcon, RouteIcon, SearchIcon, WeightIcon, truckIconFor } from '../components/icons';
 import type {
   LiveMapFilter,
   LiveMapItem,
@@ -88,7 +88,7 @@ export function LiveMapPage({ role }: Props) {
   const [now, setNow] = useState(Date.now());
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const { mapRef, moduleRef, ready: mapReady, failed: mapFailed } = useMapLibreMap(containerRef);
+  const { mapRef, moduleRef, ready: mapReady, failed: mapFailed, retry: retryMap } = useMapLibreMap(containerRef);
   const fittedRef = useRef(false);
   const overviewBoundsRef = useRef<[[number, number], [number, number]]>(UZ_BOUNDS);
 
@@ -186,10 +186,12 @@ export function LiveMapPage({ role }: Props) {
     type: 'Feature', id: item.marker_id, geometry: { type: 'Point', coordinates: [item.lon, item.lat] },
     properties: { markerId: item.marker_id, hasCargo: item.has_cargo, selected: item.marker_id === selectedId, stale: dataStale, truck: item.truck_type_name ?? 'Mashina' },
   })), [visibleItems, selectedId, dataStale]);
+  const previousSourceRef = useRef<GeoJSONSource | null>(null);
   const previousMarkersRef = useRef<Map<string, Feature<Point>>>(new Map());
   useEffect(() => {
     const source = mapRef.current?.getSource('live-markers') as GeoJSONSource | undefined;
     if (!source) return;
+    if (previousSourceRef.current !== source) { previousMarkersRef.current.clear(); previousSourceRef.current = source; }
     const current = new Map(markerFeatures.map((feature) => [String(feature.id), feature]));
     const previous = previousMarkersRef.current;
     const add = [...current].filter(([id]) => !previous.has(id)).map(([, feature]) => feature);
@@ -249,7 +251,7 @@ export function LiveMapPage({ role }: Props) {
   const fitUzbekistan = useCallback((duration = 250) => {
     const map = mapRef.current;
     if (!map) return;
-    fitUzbekistanOverview(map, overviewBoundsRef.current, duration, { maxZoom: 7 });
+    fitUzbekistanOverview(map, overviewBoundsRef.current, duration, { maxZoom: 7, padding: { top: 12, left: 12, right: 56, bottom: 30 } });
   }, [mapRef]);
 
   // Mamlakatning barcha chegaralarini telefon ekraniga aylantirilgan kamera bilan sig'dirish.
@@ -331,28 +333,9 @@ export function LiveMapPage({ role }: Props) {
     }
   }
 
-  const cargoCount = visibleItems.filter((i) => i.has_cargo).length;
-  const emptyCount = visibleItems.length - cargoCount;
 
   return (
     <div className={`${styles.page} ${expandedMap ? styles.expandedPage : ''}`}>
-      <div ref={containerRef} className={styles.map} />
-      {!mapReady && !mapFailed && <div className={styles.mapStatus}>Xarita yuklanmoqda…</div>}
-      {mapFailed && <div className={styles.mapStatus}>Xarita yuklanmadi</div>}
-
-      {!selected && <div className={styles.mapActions}>
-      <button type="button" className={styles.expandMapButton} onClick={() => setExpandedMap((prev) => !prev)} aria-label={expandedMap ? 'Oddiy xaritaga qaytish' : 'Xaritani kengaytirish'} title={expandedMap ? 'Oddiy ko‘rinish' : 'To‘liq xarita'}>
-        {expandedMap ? '↙' : '⛶'}
-      </button>
-      <button type="button" className={styles.resetMapButton} onClick={resetUzbekistanView} disabled={!mapReady} aria-label="O‘zbekiston xaritasiga qaytish" title="Standart O‘zbekiston xaritasi">
-        <span aria-hidden="true">🇺🇿</span>
-      </button>
-      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={!mapReady || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
-        {locating ? <span className={styles.spinner} aria-hidden="true" /> : <LocationIcon size={23} />}
-      </button>
-      </div>}
-      {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
-
       {!expandedMap && <div className={styles.topPanel}>
         <label className={styles.searchBox}>
           <SearchIcon size={18} />
@@ -369,31 +352,40 @@ export function LiveMapPage({ role }: Props) {
           ))}
         </div>
       </div>}
+      <div className={styles.mapStage}>
+      <div ref={containerRef} className={styles.map} />
+      {!mapReady && !mapFailed && <div className={styles.mapStatus}>Xarita yuklanmoqda…</div>}
+      {mapFailed && <div className={styles.mapStatus} role="alert">Xarita yuklanmadi<button type="button" onClick={retryMap}>Qayta urinish</button></div>}
 
-      {!expandedMap && !selected && <div className={styles.counter} aria-live="polite">
-        {dataStale
-          ? 'Yangilanish yo‘q — oxirgi ma’lumot eskirgan'
-          : loadError
-            ? 'Ma’lumot yuklanmadi — internetni tekshiring'
-          : data
-            ? [
-                filter.mode !== 'empty' ? `${cargoCount} ta yukli` : null,
-                filter.mode !== 'in_transit' ? `${emptyCount} ta bo'sh` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : 'Yuklanmoqda…'}
+      {!selected && <div className={styles.mapActions}>
+      <button type="button" className={styles.expandMapButton} onClick={() => setExpandedMap((prev) => !prev)} aria-label={expandedMap ? 'Oddiy xaritaga qaytish' : 'Xaritani kengaytirish'} title={expandedMap ? 'Oddiy ko‘rinish' : 'To‘liq xarita'}>
+        {expandedMap ? '↙' : '⛶'}
+      </button>
+      <button type="button" className={styles.resetMapButton} onClick={resetUzbekistanView} disabled={!mapReady} aria-label="O‘zbekiston xaritasiga qaytish" title="Standart O‘zbekiston xaritasi">
+        <span aria-hidden="true">🇺🇿</span>
+      </button>
+      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={!mapReady || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
+        {locating ? <span className={styles.spinner} aria-hidden="true" /> : <LocationIcon size={23} />}
+      </button>
       </div>}
+      {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
 
+
+
+      {!selected && (dataStale || loadError || !data) && <div className={styles.counter} role="status">
+        {dataStale ? 'GPS ma’lumotlari eskirgan' : loadError ? 'Aloqa yo‘q. Qayta ulanmoqda…' : 'GPS nuqtalari yuklanmoqda…'}
+      </div>}
       {!expandedMap && !selected && <div className={styles.legend}><span><i style={{ background: CARGO_COLOR }} /> Yukli</span><span><i style={{ background: EMPTY_COLOR }} /> Bo‘sh</span><span><i style={{ background: '#8A93A2' }} /> Eski GPS</span></div>}
       {selected && <SelectedCard item={selected} stale={dataStale} onClose={() => setSelectedId(null)} />}
 
+      </div>
       {!expandedMap && (role === 'driver' ? <DriverBottomNav /> : <BottomNav />)}
     </div>
   );
 }
 
 function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: boolean; onClose: () => void }) {
+  const TruckIcon = truckIconFor(item.truck_type_name ?? "");
   const load = item.load_percent != null ? Math.min(item.load_percent, 100) : null;
   return (
     <div className={styles.card} role="dialog" aria-label="Mashina ma'lumotlari">
@@ -403,9 +395,9 @@ function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: bool
 
       <div className={styles.cardHead}>
         {item.truck_type_image_url ? (
-          <img className={styles.truckImg} src={staticFileUrl(item.truck_type_image_url)} alt="" />
+          <img className={styles.truckImg} src={staticFileUrl(item.truck_type_image_url)} alt="" loading="lazy" decoding="async" />
         ) : (
-          <div className={styles.truckImgEmpty} />
+          <div className={styles.truckImgEmpty}><TruckIcon /></div>
         )}
         <div>
           <div className={styles.truckName}>{item.truck_type_name ?? 'Mashina'}</div>

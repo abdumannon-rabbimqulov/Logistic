@@ -2,7 +2,6 @@ import { LogoutButton } from '../components/LogoutButton';
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronRightIcon,
-  DocIcon,
   MessagesNavIcon,
   ShieldIcon,
   StarIcon,
@@ -38,7 +37,6 @@ export function DriverProfilePage() {
         </div>
 
         {/* Balans va harakatlar tarixi (ilgari bosh sahifada edi) */}
-        <div className={styles.sectionTitle}>Balans</div>
         <BalanceCard balance={cabinet.balance_amount} currency={cabinet.currency} />
 
         {/* Mashina kartasi */}
@@ -76,22 +74,13 @@ export function DriverProfilePage() {
 
         {/* Qatorlar (keyingi bosqich uchun) */}
         <div className={styles.rows}>
-          <button type="button" className={styles.row} disabled title="Bu bo‘lim hali mavjud emas">
-            <span className={styles.rowIcon}><DocIcon /></span>
-            <span className={styles.rowText}>
-              <span className={styles.rowTitle}>Hujjatlar</span>
-              <span className={styles.rowSub}>Prava, texpasport, sug'urta</span>
-            </span>
-            <ChevronRightIcon />
-          </button>
-          <button type="button" className={styles.row} disabled title="Bu bo‘lim hali mavjud emas">
+          <div className={styles.row}>
             <span className={styles.rowIcon}><UserLineIcon /></span>
             <span className={styles.rowText}>
-              <span className={styles.rowTitle}>Shaxsiy ma'lumotlar</span>
-              <span className={styles.rowSub}>{cabinet.phone_number ?? 'Telefon qo’shilmagan'}</span>
+              <span className={styles.rowTitle}>Telefon raqami</span>
+              <span className={styles.rowSub}>{cabinet.phone_number ?? "Telefon qo‘shilmagan"}</span>
             </span>
-            <ChevronRightIcon />
-          </button>
+          </div>
           {/* Haydovchi pastki menyusida "Xabarlar" yo'q (4 ta bo'lim to'la), shuning
               uchun yordam chatiga kirish shu yerdan beriladi. */}
           <button className={styles.row} onClick={() => navigate('/messages')}>
@@ -104,7 +93,6 @@ export function DriverProfilePage() {
           </button>
         </div>
 
-        <div className={styles.note}>Hujjatlar va shaxsiy ma'lumotlarni tahrirlash tez orada qo'shiladi.</div>
 
         <AccountSettingsSection />
         <LogoutButton />

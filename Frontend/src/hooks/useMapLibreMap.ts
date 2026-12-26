@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { LngLatBoundsLike, Map as MapLibreMapInstance, MapOptions } from 'maplibre-gl';
 
 export const UZ_CENTER: [number, number] = [64.585262, 41.377491];
@@ -10,15 +10,16 @@ export const MAP_STYLE_URL = import.meta.env.VITE_MAP_STYLE_URL || 'https://tile
 interface OverviewOptions {
   bearing?: number;
   maxZoom?: number;
+  padding?: number | { top: number; bottom: number; left: number; right: number };
 }
 
 export function fitUzbekistanOverview(
   map: MapLibreMapInstance,
   bounds: LngLatBoundsLike = UZ_BOUNDS,
   duration = 0,
-  { bearing = OVERVIEW_BEARING, maxZoom = 4 }: OverviewOptions = {},
+  { bearing = OVERVIEW_BEARING, maxZoom = 4, padding = 32 }: OverviewOptions = {},
 ) {
-  const camera = map.cameraForBounds(bounds, { bearing, padding: 32, maxZoom });
+  const camera = map.cameraForBounds(bounds, { bearing, padding, maxZoom });
   if (camera) map.easeTo({ ...camera, duration });
 }
 
@@ -32,12 +33,15 @@ export function useMapLibreMap(containerRef: RefObject<HTMLDivElement | null>, o
   const moduleRef = useRef<typeof import('../maps/mapLibreRuntime') | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const retry = useCallback(() => { setFailed(false); setReady(false); setRevision((r) => r + 1); }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
     let cancelled = false;
     let loaded = false;
     let map: MapLibreMapInstance | null = null;
+    let observer: ResizeObserver | null = null;
     const { styleUrl, overview, ...mapOptions } = options;
     void Promise.all([import('../maps/mapLibreRuntime'), import('maplibre-gl/dist/maplibre-gl.css')]).then(([module]) => {
       if (cancelled || !containerRef.current) return;
@@ -61,6 +65,11 @@ export function useMapLibreMap(containerRef: RefObject<HTMLDivElement | null>, o
           ...mapOptions,
         });
         mapRef.current = map;
+        // Viewport size changes when a bottom sheet or mobile keyboard opens.
+        if (typeof ResizeObserver !== 'undefined') {
+          observer = new ResizeObserver(() => map?.resize());
+          observer.observe(containerRef.current);
+        }
         if (!options.center && !options.bounds) fitUzbekistanOverview(map, UZ_BOUNDS, 0, overview);
         map.once('style.load', () => {
           loaded = true;
@@ -78,13 +87,14 @@ export function useMapLibreMap(containerRef: RefObject<HTMLDivElement | null>, o
     }).catch(() => setFailed(true));
     return () => {
       cancelled = true;
+      observer?.disconnect();
       map?.remove();
       mapRef.current = null;
       setReady(false);
     };
     // A map instance is created once per mounted surface; callers update its data through sources.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerRef]);
+  }, [containerRef, revision]);
 
-  return { mapRef, moduleRef, ready, failed };
+  return { mapRef, moduleRef, ready, failed, retry };
 }

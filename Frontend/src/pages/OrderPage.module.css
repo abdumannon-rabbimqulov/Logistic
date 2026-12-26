@@ -1,365 +1,48 @@
-.page {
-  position: relative;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  background: var(--color-gray-50);
-}
+/* The map and sheet occupy real layout space, not hidden overlapping layers. */
+.page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--color-bg-sunken); }
+.mapLayer { position: relative; flex: 1 1 0; min-height: min(180px, 36dvh); overflow: hidden; }
+.topBar { position: absolute; top: calc(8px + var(--safe-top)); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.topBar > * { pointer-events: auto; }
+.iconBtn { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; background: white; box-shadow: var(--shadow-md); display: grid; place-items: center; }
+.mapTitle { margin: 0; flex: 1; min-width: 0; min-height: 44px; display: grid; place-items: center; padding: 7px 9px; background: white; border-radius: 12px; box-shadow: var(--shadow-md); font-size: 16px; font-weight: 700; text-align: center; }
+.routeBadge { position: absolute; bottom: 30px; left: 12px; display: flex; align-items: center; gap: 8px; background: white; border-radius: 12px; padding: 9px 12px; box-shadow: var(--shadow-md); font-size: 13px; font-weight: 700; }
+.routeBadgePart { display: flex; align-items: center; gap: 5px; }
+.routeBadgeSep { width: 1px; height: 14px; background: var(--color-border); }
+.sheet { position: relative; flex: 0 1 auto; max-height: 65%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: white; border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg); padding: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.sheet > * { flex-shrink: 0; }
+.sheetHead { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; gap: 8px; }
+.sheetHead h2, .transportTitle { margin: 0; font-size: 16px; font-weight: 750; }
+.swapBtn { min-height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; color: var(--color-accent-pressed); }
+.addressBlock { display: grid; gap: 6px; padding: 0 16px; }
+.addressRow { min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 13px; width: 100%; text-align: left; background: var(--color-bg-sunken); }
+.originDot { width: 19px; height: 19px; border-radius: 50%; border: 2px solid var(--color-success); flex-shrink: 0; }
+.addressRow > svg { flex-shrink: 0; }
+.rowText { flex: 1; min-width: 0; }
+.rowLabel { font-size: 12px; color: var(--color-text-secondary); }
+.rowValue, .rowValuePlaceholder { font-size: 14px; line-height: 1.35; font-weight: 700; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.rowValuePlaceholder { font-weight: 600; color: var(--color-text-secondary); }
+.mapPill { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--color-accent-pressed); flex-shrink: 0; }
+.transportTitle { padding: 0 16px; }
+.truckRow { display: flex; gap: 8px; padding: 0 16px 6px; overflow-x: auto; scroll-snap-type: x proximity; }
+.truckCard { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--color-border); flex: 1 0 110px; min-width: 110px; scroll-snap-align: start; }
+.truckCardSelected { composes: truckCard; background: var(--color-accent-tint); border-color: var(--color-accent-pressed); box-shadow: inset 0 0 0 1px var(--color-accent-pressed); }
+.truckImg { width: 100%; max-width: 112px; height: 48px; object-fit: contain; }
+.truckDuration { font-size: 12px; color: var(--color-text-secondary); }
+.truckDurationSelected { composes: truckDuration; color: var(--color-accent-pressed); }
+.truckName { font-size: 13px; font-weight: 650; text-align: center; overflow-wrap: anywhere; }
+.truckNameSelected { composes: truckName; color: var(--color-accent-pressed); }
+.truckPrice { font-size: 14px; font-weight: 750; }
+.truckPriceSelected { composes: truckPrice; color: var(--color-accent-pressed); }
+.ctaRow { position: sticky; bottom: 0; z-index: 1; background: white; border-top: 1px solid var(--color-border); padding: 10px 16px calc(12px + var(--safe-bottom)); }
+.ctaMain { width: 100%; min-height: 50px; padding: 10px; border-radius: 13px; background: var(--color-accent-cta); color: white; font-size: 15px; font-weight: 750; }
+.ctaMain:disabled { background: var(--color-gray-200); color: var(--color-text-secondary); opacity: 1; }
+.errorBanner, .estimateStatus, .estimateError { margin: 0 16px; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+.estimateStatus { background: var(--color-bg-sunken); color: var(--color-text-secondary); }
+.errorBanner, .estimateError { background: var(--color-danger-tint); color: var(--color-danger); }
+.estimateError { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.estimateError button { min-height: 44px; font-weight: 700; text-decoration: underline; }
+@media (max-width: 350px) { .mapPill { font-size: 11px; } .addressRow { gap: 7px; padding: 9px; } }
 
-/* ===== Xarita qatlami — MapLibreMap komponenti shu ichida to'liq bo'yalib chiqadi ===== */
-.mapLayer {
-  position: absolute;
-  inset: 0;
-  background: var(--color-gray-50);
-  overflow: hidden;
-}
-
-.routeBadge {
-  position: absolute;
-  left: 16px;
-  top: 190px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--color-bg);
-  border-radius: var(--radius-pill);
-  padding: 8px 16px;
-  box-shadow: var(--shadow-md);
-  font: var(--text-label-sm);
-  color: var(--color-text-primary);
-  white-space: nowrap;
-}
-
-.routeBadgePart {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.routeBadgeSep {
-  width: 1px;
-  height: 14px;
-  background: var(--color-gray-200);
-}
-
-/* ===== Top bars ===== */
-.topBar {
-  position: absolute;
-  top: 64px;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  /* Faqat profil tugmasi qoldi — o'ng burchakda tursin. */
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.topBarSecondary {
-  composes: topBar;
-  top: 130px;
-  /* Orqaga (chapda) va almashtirish (o'ngda) — ikki chetga. */
-  justify-content: space-between;
-}
-
-.iconBtn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--color-bg);
-  box-shadow: var(--shadow-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* "Mening joylashuvim" tugmasi — o'ng chetdagi tugmalar ustuni davomida (profil, almashtirish, keyin bu). */
-.myLocationBtn {
-  composes: iconBtn;
-  position: absolute;
-  top: 186px;
-  right: 16px;
-}
-
-/* ===== Bottom sheet ===== */
-.sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-bg);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  box-shadow: var(--shadow-lg);
-  padding: 10px 0 max(20px, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.dragHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--color-gray-200);
-  align-self: center;
-}
-
-.addressBlock {
-  display: flex;
-  flex-direction: column;
-  padding: 0 18px;
-}
-
-.addressRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: var(--border-w) solid var(--color-border);
-  width: 100%;
-  text-align: left;
-}
-
-.addressRow:last-child {
-  border-bottom: none;
-}
-
-.originDot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid var(--color-accent-pressed);
-  flex-shrink: 0;
-}
-
-.rowText {
-  flex: 1;
-  min-width: 0;
-}
-
-.rowLabel {
-  font: var(--text-body-xs);
-  color: var(--color-text-tertiary);
-}
-
-.rowValue {
-  font: var(--text-body-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rowValuePlaceholder {
-  composes: rowValue;
-  color: var(--color-text-tertiary);
-  font-weight: 500;
-}
-
-.mapPill {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 13px;
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-sunken);
-  flex-shrink: 0;
-  font: var(--text-label-sm);
-  color: var(--color-text-secondary);
-}
-
-.addressRow:hover .mapPill {
-  background: var(--color-accent-tint);
-  color: var(--color-accent-pressed);
-}
-
-.addressRow:focus-visible .mapPill {
-  outline: 2px solid var(--color-accent-pressed);
-  outline-offset: 2px;
-}
-
-.addBtn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--color-bg-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.tabsRow {
-  display: flex;
-  gap: 20px;
-  padding: 0 18px 9px;
-  border-bottom: var(--border-w) solid var(--color-border);
-  overflow-x: auto;
-}
-
-.tab {
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-  font-family: inherit;
-  font: var(--text-label-sm);
-  color: var(--color-text-tertiary);
-  white-space: nowrap;
-  padding-bottom: 9px;
-  margin-bottom: -10px;
-}
-
-.tabActive {
-  composes: tab;
-  color: var(--color-gray-900);
-  font-weight: 700;
-  border-bottom: 2px solid var(--color-gray-900);
-}
-
-.truckRow {
-  display: flex;
-  gap: 8px;
-  padding: 0 18px;
-  overflow-x: auto;
-}
-
-.truckCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 12px 10px;
-  border-radius: var(--radius-md);
-  border: var(--border-w) solid var(--color-border);
-  flex: 1 0 96px;
-  min-width: 96px;
-}
-
-/* Transport turi rasmi (admin yuklagan). Yo'q yoki yuklanmasa — ikonka. */
-.truckImg {
-  width: 100%;
-  max-width: 128px;
-  height: 64px;
-  object-fit: contain;
-}
-
-.truckCardSelected {
-  composes: truckCard;
-  background: var(--color-accent-tint);
-  border: 1.5px solid var(--color-accent);
-}
-
-.truckDuration {
-  font: var(--text-body-xs);
-  color: var(--color-text-tertiary);
-}
-
-.truckDurationSelected {
-  composes: truckDuration;
-  color: var(--color-accent);
-}
-
-.truckName {
-  font: var(--text-label-sm);
-  color: var(--color-text-secondary);
-  text-align: center;
-}
-
-.truckNameSelected {
-  composes: truckName;
-  color: var(--color-accent-pressed);
-  font-weight: 700;
-}
-
-.truckPrice {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--color-text-primary);
-}
-
-.truckPriceSelected {
-  composes: truckPrice;
-  font-weight: 700;
-  color: var(--color-accent-pressed);
-}
-
-.ctaRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 18px 0;
-}
-
-.ctaSideBtn {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.ctaMain {
-  flex: 1;
-  height: 52px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-cta);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.ctaMain:not(:disabled):hover {
-  background: var(--color-accent-cta-pressed);
-}
-
-.ctaMain:disabled {
-  background: var(--color-gray-300);
-  color: var(--color-bg);
-}
-
-.errorBanner {
-  margin: 0 18px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-danger-tint);
-  color: var(--color-danger);
-  font-size: 12.5px;
-}
-
-.estimateStatus,
-.estimateError {
-  margin: 0 18px;
-  min-height: 40px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  font-size: 12.5px;
-}
-
-.estimateStatus {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-sunken);
-}
-
-.estimateError {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--color-danger);
-  background: var(--color-danger-tint);
-}
-
-.estimateError button {
-  flex: 0 0 auto;
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  font-weight: 600;
-}
-
-.topBar { top: calc(12px + env(safe-area-inset-top)); }
-.topBarSecondary { top: calc(12px + env(safe-area-inset-top)); right: 70px; }
-.iconBtn { width: 44px; height: 44px; flex-shrink: 0; }
+.addressMain { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 9px; text-align: left; }
+.addressMain > svg { flex-shrink: 0; }
+.mapPill { min-height: 44px; border-left: 1px solid var(--color-border); padding-left: 9px; }

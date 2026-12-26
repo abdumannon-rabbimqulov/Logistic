@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { LogoutButton } from '../components/LogoutButton';
 import { LogoutIcon, OrdersIcon, ProfileIconAdmin, TicketsIcon } from '../admin/icons';
@@ -19,7 +20,7 @@ export function ManagerLayout() {
           <span className={styles.brandSub}>Menejer</span>
         </div>
 
-        <nav className={styles.nav}>
+        <nav className={styles.nav} aria-label="Boshqaruv menyusi">
           {NAV.map(({ to, label, Icon, end }) => (
             <NavLink
               key={to}
@@ -37,7 +38,7 @@ export function ManagerLayout() {
       </aside>
 
       <main className={styles.content}>
-        <Outlet />
+        <Suspense fallback={<div className={styles.loading} role="status">Sahifa yuklanmoqda…</div>}><Outlet /></Suspense>
       </main>
     </div>
   );

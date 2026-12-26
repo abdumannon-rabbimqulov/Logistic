@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { getMyDriverCabinetOrNull } from '../api/drivers';
 import { useChatDeepLink } from '../components/chat/useChatDeepLink';
 import type { DriverCabinet } from '../types/api';
 import { CabinetContext } from './DriverCabinetContext';
-import { DriverActiveOrderPage } from './DriverActiveOrderPage';
-import { DriverEarningsPage } from './DriverEarningsPage';
-import { DriverHomePage } from './DriverHomePage';
-import { DriverOrdersPage } from './DriverOrdersPage';
-import { DriverProfilePage } from './DriverProfilePage';
-import { LiveMapPage } from './LiveMapPage';
-import { OrderChatPage } from './OrderChatPage';
-import { SupportChatPage } from './SupportChatPage';
+
+const DriverActiveOrderPage = lazy(() => import('./DriverActiveOrderPage').then((module) => ({ default: module.DriverActiveOrderPage })));
+const DriverEarningsPage = lazy(() => import('./DriverEarningsPage').then((module) => ({ default: module.DriverEarningsPage })));
+const DriverHomePage = lazy(() => import('./DriverHomePage').then((module) => ({ default: module.DriverHomePage })));
+const DriverOrdersPage = lazy(() => import('./DriverOrdersPage').then((module) => ({ default: module.DriverOrdersPage })));
+const DriverProfilePage = lazy(() => import('./DriverProfilePage').then((module) => ({ default: module.DriverProfilePage })));
+const LiveMapPage = lazy(() => import('./LiveMapPage').then((module) => ({ default: module.LiveMapPage })));
+const OrderChatPage = lazy(() => import('./OrderChatPage').then((module) => ({ default: module.OrderChatPage })));
+const SupportChatPage = lazy(() => import('./SupportChatPage').then((module) => ({ default: module.SupportChatPage })));
 
 interface Props {
   initialCabinet: DriverCabinet;

@@ -30,7 +30,7 @@ function markerElement(color: string, glyph?: string) {
 
 export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibreMap(props, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { mapRef, moduleRef, ready, failed } = useMapLibreMap(containerRef);
+  const { mapRef, moduleRef, ready, failed, retry } = useMapLibreMap(containerRef);
   const markersRef = useRef<Map<string, { marker: import('maplibre-gl').Marker; lat: number; lon: number; appearance: string }>>(new Map());
   const centeredOnUserRef = useRef(false);
   const mapInstanceRef = useRef<import('maplibre-gl').Map | null>(null);
@@ -117,6 +117,6 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
   return <div className={styles.wrap}>
     <div ref={containerRef} className={styles.map} />
     {!ready && !failed && <div className={styles.spinner} aria-label="Xarita yuklanmoqda" />}
-    {failed && <div className={styles.error}>Xarita yuklanmadi</div>}
+    {failed && <div className={styles.error} role="alert">Xarita yuklanmadi<button type="button" onClick={retry}>Qayta urinish</button></div>}
   </div>;
 });

@@ -7,7 +7,7 @@
   bottom: 0;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 480px;
+  max-width: var(--app-width);
   background: var(--color-bg);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: 0 -6px 24px rgba(15, 19, 25, 0.14);
@@ -53,5 +53,9 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 18px max(18px, env(safe-area-inset-bottom));
+  padding: 4px 18px max(18px, var(--safe-bottom));
 }
+
+.grabArea { min-height: 44px; }
+.body { overscroll-behavior: contain; }
+.header > * { min-width: 0; overflow-wrap: anywhere; }

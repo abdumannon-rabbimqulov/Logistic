@@ -7,15 +7,11 @@ import { type CargoDetails, CargoDetailsSheet } from '../components/CargoDetails
 import { MapLibreMap, type MapLibreMapHandle } from '../components/MapLibreMap';
 import {
   BackIcon,
-  CardIcon,
   ClockIcon,
   DestinationFlagIcon,
   LocationIcon,
   PinIcon,
-  PlusIcon,
-  ProfileIcon,
   RouteIcon,
-  SettingsIcon,
   SwapIcon,
   truckIconFor,
 } from '../components/icons';
@@ -24,6 +20,7 @@ import { staticFileUrl } from '../api/truckTypes';
 import { useGeolocation } from '../hooks/useGeolocation';
 import type { GeocodeSuggestion, OrderCreateInput, PriceEstimateOption } from '../types/api';
 import type { OrderPointPrefill, OrderPrefillState } from '../types/navigation';
+import { getCurrentPositionOnce } from '../utils/currentPosition';
 import { formatEta, formatPrice } from '../utils/format';
 import styles from './OrderPage.module.css';
 
@@ -55,6 +52,9 @@ export function OrderPage() {
   const [pickerDraft, setPickerDraft] = useState<OrderPointPrefill | null>(null);
   const [cargoSheetOpen, setCargoSheetOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [myMapPosition, setMyMapPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Yuk og'irligi (tonna) — narx og'irlikka ham bog'liq (truck type'ning 1 tonna-km narxi).
   // Kiritish paytida har harfda so'rov ketmasligi uchun 500 ms kechiktiriladi.
@@ -141,26 +141,29 @@ export function OrderPage() {
   function handleAddressSelected(suggestion: GeocodeSuggestion) {
     const target = addressSearchTarget;
     if (!target) return;
-    setPickerDraft({ address: suggestion.address, latitude: suggestion.latitude, longitude: suggestion.longitude });
+    const point = { address: suggestion.address, latitude: suggestion.latitude, longitude: suggestion.longitude };
+    if (target === 'origin') setOrigin(point);
+    else setDestination(point);
+    setPickerDraft(null);
     setAddressSearchTarget(null);
-    setPickerTarget(target);
+    setPickerTarget(null);
   }
 
   // "Mening joylashuvim" tugmasi — xaritani foydalanuvchi joylashuviga yaqinlashtiradi.
   // Avval useGeolocation aniqlagan koordinata ishlatiladi; hali aniqlanmagan bo'lsa
   // (yoki ruxsat endi berilgan bo'lsa) qaytadan so'raladi.
-  function handleMyLocation() {
-    const focus = (lat: number, lon: number) => mapRef.current?.focusLocation(lat, lon);
-    if (geolocation.coords) {
-      focus(geolocation.coords.latitude, geolocation.coords.longitude);
-    } else if (origin) {
-      focus(origin.latitude, origin.longitude);
-    } else if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => focus(pos.coords.latitude, pos.coords.longitude),
-        undefined,
-        { enableHighAccuracy: true, timeout: 8000 },
-      );
+  async function handleMyLocation() {
+    if (locating) return;
+    setLocationError(null);
+    setLocating(true);
+    try {
+      const pos = await getCurrentPositionOnce();
+      mapRef.current?.focusLocation(pos.latitude, pos.longitude);
+      setMyMapPosition({ latitude: pos.latitude, longitude: pos.longitude });
+    } catch (err) {
+      setLocationError(err instanceof Error ? err.message : 'Joylashuv aniqlanmadi');
+    } finally {
+      setLocating(false);
     }
   }
 
@@ -227,6 +230,7 @@ export function OrderPage() {
           origin={origin}
           destination={destination}
           route={routeGeometry}
+          userLocation={myMapPosition ?? geolocation.coords}
           onOriginClick={() => openPointPicker('origin')}
           onDestinationClick={() => openPointPicker('destination')}
           onOriginMove={(lat, lon) => handlePointMoved('origin', lat, lon)}
@@ -245,49 +249,37 @@ export function OrderPage() {
             </span>
           </div>
         )}
-        <button className={styles.myLocationBtn} onClick={handleMyLocation} aria-label="Mening joylashuvim">
-          <LocationIcon />
-        </button>
-      </div>
-
-      <div className={styles.topBar}>
-        <button className={styles.iconBtn} onClick={() => navigate('/profile')} aria-label="Profil">
-          <ProfileIcon color="var(--color-gray-800)" strokeWidth={1.9} />
-        </button>
-      </div>
-      <div className={styles.topBarSecondary}>
-        <button className={styles.iconBtn} onClick={() => navigate('/', { replace: true })} aria-label="Orqaga">
-          <BackIcon />
-        </button>
-        <button className={styles.iconBtn} onClick={handleSwap} aria-label="Manzillarni almashtirish">
-          <SwapIcon />
-        </button>
+        <div className={styles.topBar}>
+          <button type="button" className={styles.iconBtn} onClick={() => navigate('/', { replace: true })} aria-label="Orqaga"><BackIcon /></button>
+          <h1 className={styles.mapTitle}>Yangi buyurtma</h1>
+          <button type="button" className={styles.iconBtn} onClick={() => void handleMyLocation()} disabled={locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">{locating ? "…" : <LocationIcon />}</button>
+        </div>
       </div>
 
       <div className={styles.sheet}>
-        <div className={styles.dragHandle} />
-
+        <div className={styles.sheetHead}><h2>Manzillar</h2><button type="button" className={styles.swapBtn} onClick={handleSwap} aria-label="Manzillarni almashtirish"><SwapIcon /> Almashtirish</button></div>
+        {locationError && <div className={styles.errorBanner} role="alert">{locationError}</div>}
         <div className={styles.addressBlock}>
-          <button className={styles.addressRow} onClick={() => openPointPicker('origin')}>
+          <div className={styles.addressRow}>
+          <button type="button" className={styles.addressMain} onClick={() => { setPickerDraft(null); setAddressSearchTarget('origin'); }}>
             <span className={styles.originDot} />
             <div className={styles.rowText}>
-              <div className={styles.rowLabel}>{origin ? "Qayerdan" : "Joriy manzil aniqlanmoqda..."}</div>
+              <div className={styles.rowLabel}>Yuk olish joyi</div>
               {origin ? (
                 <div className={styles.rowValue}>{origin.address}</div>
               ) : (
                 <div className={styles.rowValuePlaceholder}>Manzil tanlang</div>
               )}
             </div>
-            <span className={styles.mapPill}>
-              <PinIcon size={14} />
-              Xaritadan
-            </span>
           </button>
+            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('origin')} aria-label="Yuk olish joyini xaritadan tanlash"><PinIcon size={17} /> Xarita</button>
+          </div>
 
-          <button className={styles.addressRow} onClick={() => openPointPicker('destination')}>
+          <div className={styles.addressRow}>
+          <button type="button" className={styles.addressMain} onClick={() => { setPickerDraft(null); setAddressSearchTarget('destination'); }}>
             <DestinationFlagIcon />
             <div className={styles.rowText}>
-              <div className={styles.rowLabel}>Qayerga</div>
+              <div className={styles.rowLabel}>Yetkazish joyi</div>
               {destination ? (
                 <div className={styles.rowValue}>
                   {destination.address}
@@ -297,34 +289,14 @@ export function OrderPage() {
                 <div className={styles.rowValuePlaceholder}>Manzil tanlang</div>
               )}
             </div>
-            <span className={styles.addBtn}>
-              <PlusIcon />
-            </span>
           </button>
+            <button type="button" className={styles.mapPill} onClick={() => openPointPicker('destination')} aria-label="Yetkazish joyini xaritadan tanlash"><PinIcon size={17} /> Xarita</button>
+          </div>
         </div>
 
         {options.length > 0 && (
           <>
-            <div className={styles.tabsRow} role="group" aria-label="Transport turini tanlang">
-              <button
-                type="button"
-                className={selectedTruckTypeId === null ? styles.tabActive : styles.tab}
-                aria-pressed={selectedTruckTypeId === null}
-                onClick={() => setSelectedTruckTypeId(null)}
-              >Hammasi</button>
-              {options.map((opt) => (
-                <button
-                  type="button"
-                  key={opt.truck_type_id}
-                  className={opt.truck_type_id === selectedTruckTypeId ? styles.tabActive : styles.tab}
-                  aria-pressed={opt.truck_type_id === selectedTruckTypeId}
-                  onClick={() => setSelectedTruckTypeId(opt.truck_type_id)}
-                >
-                  {opt.name}
-                </button>
-              ))}
-            </div>
-
+            <h2 className={styles.transportTitle}>Transport turini tanlang</h2>
             <div className={styles.truckRow}>
               {options.map((opt) => {
                 const Icon = truckIconFor(opt.name);
@@ -333,6 +305,8 @@ export function OrderPage() {
                   <button
                     key={opt.truck_type_id}
                     className={selected ? styles.truckCardSelected : styles.truckCard}
+                    type="button"
+                    aria-pressed={selected}
                     onClick={() => setSelectedTruckTypeId(opt.truck_type_id)}
                   >
                     {opt.image_url && !failedImages.has(opt.truck_type_id) ? (
@@ -370,15 +344,9 @@ export function OrderPage() {
         {submitError && <div className={styles.errorBanner}>{submitError}</div>}
 
         <div className={styles.ctaRow}>
-          <span className={styles.ctaSideBtn}>
-            <CardIcon />
-          </span>
           <button className={styles.ctaMain} disabled={!canSubmit || submitting} onClick={() => setCargoSheetOpen(true)}>
-            {selectedOption ? `Buyurtma berish · ${formatPrice(selectedOption.price)}` : 'Buyurtma berish'}
+            {selectedOption ? `Davom etish · ${formatPrice(selectedOption.price)}` : !origin || !destination ? 'Manzillarni tanlang' : 'Transport turini tanlang'}
           </button>
-          <span className={styles.ctaSideBtn}>
-            <SettingsIcon />
-          </span>
         </div>
       </div>
 
@@ -386,7 +354,7 @@ export function OrderPage() {
         <AddressSearchSheet
           title={addressSearchTarget === 'origin' ? 'Yuk olish joyini qidirish' : 'Yetkazish manzilini qidirish'}
           onSelect={handleAddressSelected}
-          onClose={returnToMapPicker}
+          onClose={() => { setAddressSearchTarget(null); setPickerDraft(null); }}
           onPickOnMap={returnToMapPicker}
         />
       )}

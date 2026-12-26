@@ -315,7 +315,7 @@
 .sheet {
   width: 100%;
   max-width: 520px;
-  padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+  padding: 8px 8px calc(12px + var(--safe-bottom));
   border-radius: 20px 20px 0 0;
   background: var(--color-bg);
   animation: slideUp 0.18s ease-out;
@@ -369,7 +369,7 @@
   position: relative;
   border-top: 1px solid var(--color-border);
   background: var(--color-bg);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
 }
 
 .composer {
@@ -428,7 +428,7 @@
 }
 
 .blocked {
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 14px 16px calc(14px + var(--safe-bottom));
   border-top: 1px solid var(--color-border);
   background: var(--color-gray-100);
   font: var(--text-body-sm);
@@ -537,7 +537,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(12px + env(safe-area-inset-top)) 12px 12px;
+  padding: calc(12px + var(--safe-top)) 12px 12px;
   color: #fff;
   font: var(--text-label-sm);
 }
@@ -577,7 +577,7 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 10px calc(10px + var(--safe-bottom));
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -617,7 +617,7 @@
 
 .viewerClose {
   position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--safe-top));
   right: 12px;
   z-index: 1;
   width: 40px;
@@ -635,7 +635,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + var(--safe-bottom));
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
   color: #fff;
   font: var(--text-body-md);

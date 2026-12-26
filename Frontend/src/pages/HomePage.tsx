@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listMyOrders } from '../api/orders';
 import { listTruckTypes } from '../api/truckTypes';
+import { AddressSearchSheet } from '../components/AddressSearchSheet';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { BottomNav } from '../components/BottomNav';
-import { ChevronRightIcon, HomeAddressIcon, InfoIcon, PinIcon, PlusIcon, ProfileIcon, WorkAddressIcon, truckIconFor } from '../components/icons';
+import { ChevronRightIcon, HomeAddressIcon, PinIcon, PlusIcon, WorkAddressIcon, truckIconFor } from '../components/icons';
 import { SupportBellButton } from '../components/SupportBellButton';
 import { useSavedAddresses } from '../hooks/useSavedAddresses';
-import type { OrderListItem, TruckType } from '../types/api';
+import type { GeocodeSuggestion, OrderListItem, TruckType } from '../types/api';
 import type { OrderPrefillState } from '../types/navigation';
 import { formatPrice, formatRelativeDate, routeLabel } from '../utils/format';
 import { orderStatusMeta } from '../utils/orderStatus';
@@ -19,7 +21,16 @@ const PAST_STATUSES = new Set(['COMPLETED', 'CANCELLED']);
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { addresses } = useSavedAddresses();
+  const { addresses, add, remove } = useSavedAddresses();
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [addressDraft, setAddressDraft] = useState<GeocodeSuggestion | null>(null);
+  const [addressLabel, setAddressLabel] = useState('');
+  function saveAddress() {
+    if (!addressDraft || !addressLabel.trim()) return;
+    add({ label: addressLabel.trim(), address: addressDraft.address, latitude: addressDraft.latitude, longitude: addressDraft.longitude });
+    setAddressDraft(null);
+    setAddressLabel('');
+  }
   const [truckTypes, setTruckTypes] = useState<TruckType[]>([]);
   const [activeOrder, setActiveOrder] = useState<OrderListItem | null>(null);
   const [activeCount, setActiveCount] = useState(0);
@@ -85,22 +96,19 @@ export function HomePage() {
           <div className={styles.wordmark}>YUK</div>
           <div className={styles.topActions}>
             <SupportBellButton />
-            <button className={styles.iconCircle} onClick={() => navigate('/profile')} aria-label="Profil">
-              <ProfileIcon />
-            </button>
           </div>
         </div>
 
         <div className={styles.section}>
           <button className={styles.mainCta} onClick={() => goToOrderScreen()}>
             <div className={styles.mainCtaIcon}>
-              <PinIcon />
+              <PinIcon color="#fff" />
             </div>
             <div className={styles.mainCtaText}>
-              <div className={styles.mainCtaTitle}>Qayerga yuk jo'natasiz?</div>
-              <div className={styles.mainCtaSubtitle}>Manzilni kiriting va bir necha soniyada narxni bilib oling</div>
+              <div className={styles.mainCtaTitle}>Yangi buyurtma</div>
+              <div className={styles.mainCtaSubtitle}>Yuk olish va yetkazish manzilini tanlang</div>
             </div>
-            <ChevronRightIcon />
+            <ChevronRightIcon color="#fff" />
           </button>
         </div>
 
@@ -150,7 +158,7 @@ export function HomePage() {
           </div>
         )}
         {truckTypes.length > 0 && (
-          <div style={{ paddingTop: 22 }}>
+          <div className={styles.transportSection}>
             <div className={styles.sectionTitle}>Transport turini tanlang</div>
             <div className={styles.transportScroll}>
               {truckTypes.map((t) => {
@@ -179,8 +187,8 @@ export function HomePage() {
           <div style={{ marginTop: 8 }}>
             {addresses.length === 0 && <div className={styles.emptyHint}>Hali saqlangan manzil yo'q</div>}
             {addresses.map((a) => (
+              <div key={a.id} className={styles.savedAddressRow}>
               <button
-                key={a.id}
                 className={styles.addressRow}
                 onClick={() =>
                   goToOrderScreen({
@@ -196,8 +204,10 @@ export function HomePage() {
                   <div className={styles.addressSub}>{a.address}</div>
                 </div>
               </button>
+              <button type="button" className={styles.removeAddress} aria-label={`${a.label} manzilini o‘chirish`} onClick={() => remove(a.id)}>×</button>
+              </div>
             ))}
-            <button className={styles.addressRow} onClick={() => navigate('/order/new', { state: { openSaveAddress: true } })}>
+            <button className={styles.addressRow} onClick={() => setSavingAddress(true)}>
               <div className={styles.addressIconBox}>
                 <PlusIcon color="var(--color-text-primary)" />
               </div>
@@ -217,9 +227,7 @@ export function HomePage() {
 
         {recentOrders.length > 0 && (
           <div className={styles.section}>
-            <div className={styles.sectionTitle} style={{ padding: 0 }}>
-              Oxirgi buyurtmalar
-            </div>
+            <div className={styles.sectionHead}><div className={styles.sectionTitle}>Oxirgi buyurtmalar</div><button type="button" className={styles.seeAll} onClick={() => navigate("/orders")}>Barchasi <ChevronRightIcon size={14} /></button></div>
             <div className={styles.recentList}>
               {recentOrders.map((order) => {
                 const truckType = truckTypes.find((t) => t.id === order.required_truck_type_id);
@@ -259,15 +267,17 @@ export function HomePage() {
             </div>
           </div>
         )}
-
-        <div className={styles.section} style={{ paddingBottom: 24 }}>
-          <div className={styles.banner}>
-            <InfoIcon />
-            <div className={styles.bannerText}>Yangi haydovchilar uchun tekshiruv kuchaytirildi — yukingiz xavfsiz qo'lda.</div>
-          </div>
-        </div>
       </div>
 
+      {savingAddress && <AddressSearchSheet title="Saqlanadigan manzilni qidiring" onClose={() => setSavingAddress(false)} onSelect={(point) => { setSavingAddress(false); setAddressDraft(point); setAddressLabel(''); }} />}
+      {addressDraft && <BottomSheetModal title="Manzilni saqlash" onClose={() => setAddressDraft(null)}>
+        <form className={styles.saveAddressForm} onSubmit={(event) => { event.preventDefault(); saveAddress(); }}>
+          <div className={styles.addressSub}>{addressDraft.address}</div>
+          <label htmlFor="saved-address-name">Manzil nomi</label>
+          <input id="saved-address-name" data-autofocus value={addressLabel} onChange={(event) => setAddressLabel(event.target.value)} placeholder="Uy, ish yoki ombor" maxLength={40} />
+          <button type="submit" disabled={!addressLabel.trim()}>Saqlash</button>
+        </form>
+      </BottomSheetModal>}
       <BottomNav />
     </div>
   );

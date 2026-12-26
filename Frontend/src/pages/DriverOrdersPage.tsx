@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { listAvailableOrders, listMyOrders } from '../api/orders';
 import { DriverBottomNav } from '../components/DriverBottomNav';
 import { ChevronRightIcon } from '../components/icons';
 import type { OrderListItem, OrderStatus } from '../types/api';
-import { formatPrice, formatRelativeDate, statusLabel } from '../utils/format';
+import { formatPrice, formatRelativeDate, routeLabel, statusLabel } from '../utils/format';
 import styles from './DriverOrdersPage.module.css';
 
 const ACTIVE_STATUSES = new Set<OrderStatus>(['SCHEDULED', 'ACCEPTED', 'IN_PROGRESS']);
@@ -27,12 +27,16 @@ export function DriverOrdersPage() {
   const [orders, setOrders] = useState<OrderListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const request = useRef(0);
   const load = useCallback(async (which: Tab) => {
+    const id = ++request.current;
     setOrders(null);
     setError(null);
     try {
-      setOrders(which === 'mine' ? await listMyOrders() : await listAvailableOrders());
+      const result = which === 'mine' ? await listMyOrders() : await listAvailableOrders();
+      if (id === request.current) setOrders(result);
     } catch (err) {
+      if (id !== request.current) return;
       setError(err instanceof ApiError ? err.message : 'Buyurtmalar yuklanmadi');
       setOrders([]);
     }
@@ -40,6 +44,7 @@ export function DriverOrdersPage() {
 
   useEffect(() => {
     void load(tab);
+    return () => { request.current += 1; };
   }, [tab, load]);
 
   const isMine = tab === 'mine';
@@ -50,20 +55,20 @@ export function DriverOrdersPage() {
         <div className={styles.title}>Buyurtmalar</div>
 
         <div className={styles.tabs}>
-          <button className={isMine ? styles.tabActive : styles.tab} onClick={() => setTab('mine')}>
+          <button className={isMine ? styles.tabActive : styles.tab} aria-pressed={isMine} onClick={() => setTab('mine')}>
             Mening buyurtmalarim
           </button>
           <button
             className={!isMine ? styles.tabActive : styles.tab}
-            onClick={() => setTab('available')}
+            aria-pressed={!isMine} onClick={() => setTab('available')}
           >
             Mavjud
           </button>
         </div>
 
-        {error && <div className={styles.errorBanner}>{error}</div>}
+        {error && <div className={styles.errorBanner} role="alert">{error}<button type="button" className={styles.retryBtn} onClick={() => void load(tab)}>Qayta urinish</button></div>}
 
-        {orders === null && <div className={styles.spinner} />}
+        {orders === null && <div className={styles.spinner} role="status" aria-label="Buyurtmalar yuklanmoqda" />}
 
         {orders && orders.length === 0 && !error && (
           <div className={styles.empty}>
@@ -101,6 +106,7 @@ export function DriverOrdersPage() {
                   <span className={styles.cargo}>{order.cargo_name}</span>
                   <span className={statusClass(order.status)}>{statusLabel(order.status)}</span>
                 </div>
+                <div className={styles.route}>{routeLabel(order.origin?.address, order.destination?.address)}</div>
                 <div className={styles.rowMeta}>
                   {formatRelativeDate(order.created_at)} · {order.weight} t
                 </div>

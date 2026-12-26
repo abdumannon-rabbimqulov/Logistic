@@ -1,17 +1,18 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import './admin-global.css';
 import { AdminLayout } from './AdminLayout';
 import { ToastProvider } from './components/Toast';
-import { AdminDashboard } from './pages/AdminDashboard';
-import { AdminDrivers } from './pages/AdminDrivers';
-import { AdminMonitoring } from './pages/AdminMonitoring';
-import { AdminOrders } from './pages/AdminOrders';
-import { AdminProfile } from './pages/AdminProfile';
-import { AdminSettings } from './pages/AdminSettings';
-import { AdminTickets } from './pages/AdminTickets';
-import { AdminTruckTypes } from './pages/AdminTruckTypes';
-import { AdminUsers } from './pages/AdminUsers';
+
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then((module) => ({ default: module.AdminDashboard })));
+const AdminDrivers = lazy(() => import('./pages/AdminDrivers').then((module) => ({ default: module.AdminDrivers })));
+const AdminMonitoring = lazy(() => import('./pages/AdminMonitoring').then((module) => ({ default: module.AdminMonitoring })));
+const AdminOrders = lazy(() => import('./pages/AdminOrders').then((module) => ({ default: module.AdminOrders })));
+const AdminProfile = lazy(() => import('./pages/AdminProfile').then((module) => ({ default: module.AdminProfile })));
+const AdminSettings = lazy(() => import('./pages/AdminSettings').then((module) => ({ default: module.AdminSettings })));
+const AdminTickets = lazy(() => import('./pages/AdminTickets').then((module) => ({ default: module.AdminTickets })));
+const AdminTruckTypes = lazy(() => import('./pages/AdminTruckTypes').then((module) => ({ default: module.AdminTruckTypes })));
+const AdminUsers = lazy(() => import('./pages/AdminUsers').then((module) => ({ default: module.AdminUsers })));
 
 export function AdminApp() {
   // Admin — desktop panel: index.css dagi #root 480px cheklovini ochish uchun belgi qo'yamiz.

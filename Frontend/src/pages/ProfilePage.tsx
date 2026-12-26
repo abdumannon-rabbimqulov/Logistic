@@ -23,21 +23,27 @@ export function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
+  const [revision, setRevision] = useState(0);
+  const [profileError, setProfileError] = useState(false);
+  const [ordersError, setOrdersError] = useState(false);
   useEffect(() => {
+    let cancelled = false;
+    setProfileError(false);
+    setOrdersError(false);
     getMe()
       .then((p) => {
+        if (cancelled) return;
         setProfile(p);
         setFullName(p.full_name ?? '');
         setPhone(p.phone_number ?? '');
       })
-      .catch(() => {
-        // profil yuklanmasa forma bo'sh qoladi, saqlash tugmasi baribir mavjud
-      });
+      .catch(() => { if (!cancelled) setProfileError(true); });
 
     listMyOrders()
-      .then(setOrders)
-      .catch(() => setOrders([]));
-  }, []);
+      .then((result) => { if (!cancelled) setOrders(result); })
+      .catch(() => { if (!cancelled) setOrdersError(true); });
+    return () => { cancelled = true; };
+  }, [revision]);
 
   const stats = useMemo(() => {
     const list = orders ?? [];
@@ -72,6 +78,10 @@ export function ProfilePage() {
       <div className={styles.scroll}>
         <div className={styles.title}>Profil</div>
 
+        {(profileError || ordersError) && <div className={styles.loadError} role="alert">
+          {profileError ? 'Profil yuklanmadi.' : 'Buyurtmalar statistikasi yuklanmadi.'}
+          <button type="button" onClick={() => setRevision((r) => r + 1)}>Qayta urinish</button>
+        </div>}
         {/* Bosh karta: avatar, ism, a'zolik sanasi */}
         <div className={styles.headerCard}>
           <div className={styles.avatar}>{initials}</div>
@@ -84,7 +94,7 @@ export function ProfilePage() {
         {/* Balans kartasi */}
         <div className={styles.balanceCard}>
           <div className={styles.balanceLabel}>Balans</div>
-          <div className={styles.balanceValue}>{formatPrice(profile?.balance ?? 0)} UZS</div>
+          <div className={styles.balanceValue}>{profile ? `${formatPrice(profile.balance)} UZS` : "—"}</div>
         </div>
 
         {/* Statistika plitkalari */}
@@ -121,7 +131,7 @@ export function ProfilePage() {
                 <span className={styles.rowSub}>{profile?.phone_number || "Kiritilmagan"}</span>
               </span>
             </div>
-            <button className={styles.editRow} onClick={() => setEditing(true)}>
+            <button className={styles.editRow} disabled={!profile} onClick={() => { setFullName(profile?.full_name ?? ""); setPhone(profile?.phone_number ?? ""); setError(null); setSaved(false); setEditing(true); }}>
               <span className={styles.rowIcon}><WalletIcon /></span>
               <span className={styles.rowText}>
                 <span className={styles.rowTitle}>Ma'lumotlarni tahrirlash</span>
@@ -132,16 +142,16 @@ export function ProfilePage() {
         ) : (
           <div className={styles.editCard}>
             <div className={styles.field}>
-              <label className={styles.label}>Ism familiya</label>
-              <input className={styles.input} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <label className={styles.label} htmlFor="profile-name">Ism familiya</label>
+              <input id="profile-name" autoComplete="name" className={styles.input} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Telefon raqami</label>
-              <input className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_PLACEHOLDER} inputMode="tel" />
+              <label className={styles.label} htmlFor="profile-phone">Telefon raqami</label>
+              <input id="profile-phone" autoComplete="tel" className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_PLACEHOLDER} inputMode="tel" />
             </div>
             {error && <div className={styles.errorHint}>{error}</div>}
             <div className={styles.editActions}>
-              <button className={styles.cancelBtn} onClick={() => setEditing(false)} disabled={saving}>
+              <button className={styles.cancelBtn} onClick={() => { setEditing(false); setError(null); }} disabled={saving}>
                 Bekor qilish
               </button>
               <button className={styles.saveBtn} disabled={saving} onClick={handleSave}>

@@ -1,13 +1,13 @@
 .page {
-  --ink: #11151b;
-  --muted: #6f7782;
-  --accent: #c7470d;
-  --paper: #f8f8f6;
+  --ink: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --accent: var(--color-accent-cta);
+  --paper: var(--color-bg-sunken);
   width: 100%;
   overflow: clip;
   background: var(--paper);
   color: var(--ink);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
 }
 
 .page :where(a, button) { -webkit-tap-highlight-color: transparent; }
@@ -97,7 +97,7 @@
 .status i { width: 6px; height: 6px; display: block; border-radius: 50%; background: #56c78e; }
 .routeArt { position: absolute; inset: 0; width: 100%; height: 100%; color: white; }
 .mapLabel { fill: white; font: 600 13px Inter, sans-serif; }
-.routeCard { position: absolute; z-index: 2; left: 26px; bottom: 27px; right: 26px; min-height: 83px; display: flex; align-items: center; gap: 13px; padding: 15px 17px; background: rgba(35,40,47,.94); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.17); backdrop-filter: blur(10px); }
+.routeCard { position: absolute; z-index: 2; left: 26px; bottom: 27px; right: 26px; min-height: 83px; display: flex; align-items: center; gap: 13px; padding: 15px 17px; background: rgba(35,40,47,.94); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.17);  }
 .routeIcon { width: 35px; height: 35px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: #44332d; }
 .routeIcon span { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #ea5a15; }
 .routeIcon span::after { position: absolute; content: ""; inset: -5px; border: 1px solid #ea5a15; border-radius: 50%; }

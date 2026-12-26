@@ -7,7 +7,7 @@ import { DriverProfileSetupPage } from './DriverProfileSetupPage';
 
 /** role === 'driver' bo'lganda: profil hali yo'q bo'lsa setup forma, bo'lsa kabinet. */
 export function DriverGate() {
-  const [cabinet, setCabinet] = useState<DriverCabinet | null | 'loading'>('loading');
+  const [cabinet, setCabinet] = useState<DriverCabinet | null | 'loading' | 'error'>('loading');
 
   useEffect(() => {
     void load();
@@ -19,7 +19,7 @@ export function DriverGate() {
       const result = await getMyDriverCabinetOrNull();
       setCabinet(result);
     } catch {
-      setCabinet(null);
+      setCabinet('error');
     }
   }
 
@@ -29,6 +29,10 @@ export function DriverGate() {
         <div className={styles.spinner} />
       </div>
     );
+  }
+
+  if (cabinet === 'error') {
+    return <div className={styles.centerScreen}><div className={styles.message} role="alert">Haydovchi profili yuklanmadi. Internetni tekshiring.</div><button className={styles.retryBtn} onClick={() => void load()}>Qayta urinish</button></div>;
   }
 
   if (cabinet === null) {

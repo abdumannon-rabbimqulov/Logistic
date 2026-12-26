@@ -5,7 +5,7 @@
 }
 
 .scroll {
-  padding: 54px 18px calc(var(--bottom-nav-height) + 24px);
+  padding: var(--page-top) var(--page-gutter) calc(var(--bottom-nav-height) + 24px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -247,3 +247,17 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.title { letter-spacing: -.025em; font-size: 25px; }
+
+.summaryCard { display: grid; gap: 10px; padding: 14px; background: white; border: 1px solid var(--color-border); border-radius: 16px; }
+.summaryCard label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; font-weight: 700; gap: 8px; }
+.summaryCard select { border: 1px solid var(--color-border); border-radius: 10px; padding: 8px; min-height: 44px; background: var(--color-bg-sunken); max-width: 100%; }
+.summaryCard .payRow { padding: 12px; background: var(--color-bg-sunken); box-shadow: none; }
+.retryBtn { display: block; min-height: 44px; text-decoration: underline; font-weight: 700; }
+.statsRow { flex-wrap: wrap; }
+.statTile { min-width: 120px; }
+.payHead { flex-wrap: wrap; }
+.payCargo,.payRoute { white-space: normal; overflow-wrap: anywhere; }
+.payAmount { white-space: normal; }
+.chartHeaderLabel,.barLabel { color: #D1DCE5; }
