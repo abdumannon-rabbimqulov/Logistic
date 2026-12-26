@@ -71,6 +71,7 @@ export interface LoginResponse {
   refresh_token: string;
   role: UserRole;
   user_id: number;
+  language?: string;
   status?: 'need_driver_profile';
   message?: string;
 }

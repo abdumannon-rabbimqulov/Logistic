@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import type { Feature, LineString } from 'geojson';
 import { useMapLibreMap } from '../hooks/useMapLibreMap';
@@ -22,13 +23,14 @@ interface Props {
 function markerElement(color: string, glyph?: string) {
   const el = document.createElement('button');
   el.type = 'button';
-  el.setAttribute('aria-label', glyph ? `${glyph} xarita belgisi` : 'Xarita belgisi');
+  el.setAttribute('aria-label', glyph ? f('{0} xarita belgisi', glyph) : t("Xarita belgisi"));
   el.style.cssText = `width:30px;height:30px;border:3px solid #fff;border-radius:50%;background:${color};box-shadow:0 2px 8px #0f172a55;color:white;font-size:13px;font-weight:700;display:grid;place-items:center;cursor:pointer`;
   if (glyph) el.textContent = glyph;
   return el;
 }
 
 export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibreMap(props, ref) {
+  useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const { mapRef, moduleRef, ready, failed, retry } = useMapLibreMap(containerRef);
   const markersRef = useRef<Map<string, { marker: import('maplibre-gl').Marker; lat: number; lon: number; appearance: string }>>(new Map());
@@ -95,7 +97,7 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
       old?.marker.remove();
       const el = markerElement(item.color, item.glyph);
       if (item.draggable) {
-        el.title = item.key === 'origin' ? 'Yuklash nuqtasini suring' : 'Yetkazish nuqtasini suring';
+        el.title = item.key === 'origin' ? t("Yuklash nuqtasini suring") : t("Yetkazish nuqtasini suring");
       }
       const marker = new Marker({ element: el, draggable: Boolean(item.draggable), anchor: 'bottom' })
         .setLngLat([point.longitude, point.latitude]).addTo(map);
@@ -133,7 +135,7 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
 
   return <div className={styles.wrap}>
     <div ref={containerRef} className={styles.map} />
-    {!ready && !failed && <div className={styles.spinner} aria-label="Xarita yuklanmoqda" />}
-    {failed && <div className={styles.error} role="alert">Xarita yuklanmadi<button type="button" onClick={retry}>Qayta urinish</button></div>}
+    {!ready && !failed && <div className={styles.spinner} aria-label={t("Xarita yuklanmoqda")} />}
+    {failed && <div className={styles.error} role="alert">{t("Xarita yuklanmadi")}<button type="button" onClick={retry}>{t("Qayta urinish")}</button></div>}
   </div>;
 });

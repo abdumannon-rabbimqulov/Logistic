@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useVisiblePolling } from '../hooks/useVisiblePolling';
 import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
 import { openTelegramLocationSettings } from '../utils/telegramLocation';
@@ -73,6 +74,7 @@ function shortRegion(name: string | null | undefined): string {
  * Ko'rsatilMAYDI: haydovchi ismi, davlat raqami, telefon (backend ham qaytarmaydi).
  */
 export function LiveMapPage({ role }: Props) {
+  useLocale();
   const [filter, setFilter] = useState<LiveMapFilter>(readStoredFilter);
   const [data, setData] = useState<LiveMapResponse | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -186,7 +188,7 @@ export function LiveMapPage({ role }: Props) {
 
   const markerFeatures: Feature<Point>[] = useMemo(() => visibleItems.map((item) => ({
     type: 'Feature', id: item.marker_id, geometry: { type: 'Point', coordinates: [item.lon, item.lat] },
-    properties: { markerId: item.marker_id, hasCargo: item.has_cargo, selected: item.marker_id === selectedId, stale: dataStale, truck: item.truck_type_name ?? 'Mashina' },
+    properties: { markerId: item.marker_id, hasCargo: item.has_cargo, selected: item.marker_id === selectedId, stale: dataStale, truck: item.truck_type_name ?? t("Mashina") },
   })), [visibleItems, selectedId, dataStale]);
   const previousSourceRef = useRef<GeoJSONSource | null>(null);
   const previousMarkersRef = useRef<Map<string, Feature<Point>>>(new Map());
@@ -324,15 +326,6 @@ export function LiveMapPage({ role }: Props) {
     pendingFocusRef.current = null;
   }, [mapReady, mapRef, myPosition]);
 
-  function resetUzbekistanView() {
-    setSelectedId(null);
-    pendingFocusRef.current = null;
-    userFocusedRef.current = false;
-    setLocationError(null);
-    fittedRef.current = true;
-    showUzbekistanOverview();
-  }
-
   async function focusMyLocation() {
     if (locating) return;
     setLocationError(null);
@@ -340,7 +333,7 @@ export function LiveMapPage({ role }: Props) {
     setLocating(true);
     try {
       const position = await getCurrentPositionOnce();
-      if (!Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) throw new PositionError('Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring.');
+      if (!Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) throw new PositionError(t("Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring."));
       fittedRef.current = true;
       userFocusedRef.current = true;
       setSelectedId(null);
@@ -349,7 +342,7 @@ export function LiveMapPage({ role }: Props) {
       if (mapReady && mapRef.current) mapRef.current.easeTo({ center, zoom: 15, bearing: 0, duration: 300 });
       else pendingFocusRef.current = center;
     } catch (error) {
-      setLocationError(error instanceof Error ? error.message : 'Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring.');
+      setLocationError(error instanceof Error ? error.message : t("Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring."));
       setCanOpenLocationSettings(error instanceof PositionError && error.canOpenSettings);
     } finally {
       setLocating(false);
@@ -362,43 +355,40 @@ export function LiveMapPage({ role }: Props) {
       {!expandedMap && <div className={styles.topPanel}>
         <label className={styles.searchBox}>
           <SearchIcon size={18} />
-          <input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Mashina, yuk yoki hudud" aria-label="Mavjud mashinalarni filtrlash" />
-          {searchText && <button type="button" onClick={() => setSearchText('')} aria-label="Qidiruvni tozalash">×</button>}
+          <input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder={t("Mashina, yuk yoki hudud")} aria-label={t("Mavjud mashinalarni filtrlash")} />
+          {searchText && <button type="button" onClick={() => setSearchText('')} aria-label={t("Qidiruvni tozalash")}>×</button>}
         </label>
-        <div className={styles.modes} role="tablist" aria-label="Mashinalar holati">
+        <div className={styles.modes} role="tablist" aria-label={t("Mashinalar holati")}>
           {MODES.map((m) => (
             <button key={m.value} role="tab" aria-selected={filter.mode === m.value}
               className={filter.mode === m.value ? styles.modeActive : styles.mode}
               onClick={() => updateFilter({ mode: m.value, fromRegion: null, toRegion: null, truckTypeId: null })}>
-              {m.label}
+              {t(m.label)}
             </button>
           ))}
         </div>
       </div>}
       <div className={styles.mapStage}>
       <div ref={containerRef} className={styles.map} />
-      {!mapReady && !mapFailed && <div className={styles.mapStatus}>Xarita yuklanmoqda…</div>}
-      {mapFailed && <div className={styles.mapStatus} role="alert">Xarita yuklanmadi<button type="button" onClick={retryMap}>Qayta urinish</button></div>}
+      {!mapReady && !mapFailed && <div className={styles.mapStatus}>{t("Xarita yuklanmoqda…")}</div>}
+      {mapFailed && <div className={styles.mapStatus} role="alert">{t("Xarita yuklanmadi")}<button type="button" onClick={retryMap}>{t("Qayta urinish")}</button></div>}
 
       {!selected && <div className={styles.mapActions}>
-      <button type="button" className={styles.expandMapButton} onClick={() => setExpandedMap((prev) => !prev)} aria-label={expandedMap ? 'Oddiy xaritaga qaytish' : 'Xaritani kengaytirish'} title={expandedMap ? 'Oddiy ko‘rinish' : 'To‘liq xarita'}>
+      <button type="button" className={styles.expandMapButton} onClick={() => setExpandedMap((prev) => !prev)} aria-label={expandedMap ? t("Oddiy xaritaga qaytish") : t("Xaritani kengaytirish")} title={expandedMap ? t("Oddiy ko‘rinish") : t("To‘liq xarita")}>
         {expandedMap ? '↙' : '⛶'}
       </button>
-      <button type="button" className={styles.resetMapButton} onClick={resetUzbekistanView} disabled={!mapReady} aria-label="O‘zbekiston xaritasiga qaytish" title="Standart O‘zbekiston xaritasi">
-        <span aria-hidden="true">🇺🇿</span>
-      </button>
-      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
+      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={locating} aria-label={t("Mening joylashuvim")} title={t("Mening joylashuvim")}>
         {locating ? <span className={styles.spinner} aria-hidden="true" /> : <LocationIcon size={23} />}
       </button>
       </div>}
-      {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={() => setLocationError(null)} aria-label="Xabarni yopish"><CloseIcon size={15} /></button></div>}
+      {locationError && <div className={styles.locationError} role="alert">{locationError}{canOpenLocationSettings && <button type="button" onClick={openTelegramLocationSettings}>{t("Sozlamalar")}</button>}<button type="button" onClick={() => setLocationError(null)} aria-label={t("Xabarni yopish")}><CloseIcon size={15} /></button></div>}
 
 
 
       {!selected && (dataStale || loadError || !data) && <div className={styles.counter} role="status">
-        {dataStale ? 'GPS ma’lumotlari eskirgan' : loadError ? 'Aloqa yo‘q. Qayta ulanmoqda…' : 'GPS nuqtalari yuklanmoqda…'}
+        {dataStale ? t("GPS ma’lumotlari eskirgan") : loadError ? t("Aloqa yo‘q. Qayta ulanmoqda…") : t("GPS nuqtalari yuklanmoqda…")}
       </div>}
-      {!expandedMap && !selected && <div className={styles.legend}><span><i style={{ background: CARGO_COLOR }} /> Yukli</span><span><i style={{ background: EMPTY_COLOR }} /> Bo‘sh</span><span><i style={{ background: '#8A93A2' }} /> Eski GPS</span></div>}
+      {!expandedMap && !selected && <div className={styles.legend}><span><i style={{ background: CARGO_COLOR }} />{" "}{t("Yukli")}</span><span><i style={{ background: EMPTY_COLOR }} />{" "}{t("Bo‘sh")}</span><span><i style={{ background: '#8A93A2' }} />{" "}{t("Eski GPS")}</span></div>}
       {selected && <SelectedCard item={selected} stale={dataStale} onClose={() => setSelectedId(null)} />}
 
       </div>
@@ -408,11 +398,12 @@ export function LiveMapPage({ role }: Props) {
 }
 
 function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: boolean; onClose: () => void }) {
+  useLocale();
   const TruckIcon = truckIconFor(item.truck_type_name ?? "");
   const load = item.load_percent != null ? Math.min(item.load_percent, 100) : null;
   return (
-    <div className={styles.card} role="dialog" aria-label="Mashina ma'lumotlari">
-      <button className={styles.cardClose} onClick={onClose} aria-label="Yopish">
+    <div className={styles.card} role="dialog" aria-label={t("Mashina ma'lumotlari")}>
+      <button className={styles.cardClose} onClick={onClose} aria-label={t("Yopish")}>
         <CloseIcon size={16} />
       </button>
 
@@ -423,10 +414,10 @@ function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: bool
           <div className={styles.truckImgEmpty}><TruckIcon /></div>
         )}
         <div>
-          <div className={styles.truckName}>{item.truck_type_name ?? 'Mashina'}</div>
+          <div className={styles.truckName}>{item.truck_type_name ?? t("Mashina")}</div>
           <div className={styles.muted}>
-            {stale ? 'Ma’lumot eskirgan' : item.has_cargo ? 'Yuk bilan yo‘lda' : 'Bo‘sh'}
-            {item.current_region && ` · hozir: ${shortRegion(item.current_region)}`}
+            {stale ? t("Ma’lumot eskirgan") : item.has_cargo ? t("Yuk bilan yo‘lda") : t("Bo‘sh")}
+            {item.current_region && f('· hozir: {0}', shortRegion(item.current_region))}
           </div>
         </div>
       </div>
@@ -436,13 +427,13 @@ function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: bool
           <div className={styles.loadRow}>
             <WeightIcon />
             <span>
-              Yuklangan: <strong>{tons(item.weight)}</strong>
+              {t("Yuklangan:")} <strong>{tons(item.weight)}</strong>
               {item.truck_max_weight != null && <> / {tons(item.truck_max_weight)}</>}
             </span>
             {item.cargo_name && <span className={styles.muted}>· {item.cargo_name}</span>}
           </div>
           {load != null && (
-            <div className={styles.loadBar} aria-label={`Sig'im ${item.load_percent}% to'lgan`}>
+            <div className={styles.loadBar} aria-label={f("Sig'im {0}% to'lgan", item.load_percent ?? 0)}>
               <div
                 className={styles.loadFill}
                 style={{ width: `${load}%`, background: (item.load_percent ?? 0) > 100 ? 'var(--color-danger)' : undefined }}
@@ -454,14 +445,14 @@ function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: bool
             <div className={styles.routePoint}>
               <span className={styles.dotA}>A</span>
               <div>
-                <div className={styles.region}>{item.pickup_region ?? 'Yuk olish'}</div>
+                <div className={styles.region}>{item.pickup_region ?? t("Yuk olish")}</div>
                 <div className={styles.address}>{shortAddress(item.pickup_address) || '—'}</div>
               </div>
             </div>
             <div className={styles.routePoint}>
               <span className={styles.dotB}>B</span>
               <div>
-                <div className={styles.region}>{item.delivery_region ?? 'Yuk tushirish'}</div>
+                <div className={styles.region}>{item.delivery_region ?? t("Yuk tushirish")}</div>
                 <div className={styles.address}>{shortAddress(item.delivery_address) || '—'}</div>
               </div>
             </div>
@@ -470,23 +461,22 @@ function SelectedCard({ item, stale, onClose }: { item: LiveMapItem; stale: bool
           <div className={styles.facts}>
             <div>
               <div className={styles.factLabel}>
-                <RouteIcon size={12} /> Masofa
-              </div>
+                <RouteIcon size={12} />{" "}{t("Masofa")}</div>
               <div className={styles.factValue}>{item.distance_km != null ? `${Math.round(Number(item.distance_km))} km` : '—'}</div>
             </div>
             <div>
-              <div className={styles.factLabel}>Narx</div>
-              <div className={styles.factValue}>{item.price != null ? `${formatPrice(Number(item.price))} so'm` : '—'}</div>
+              <div className={styles.factLabel}>{t("Narx")}</div>
+              <div className={styles.factValue}>{item.price != null ? `${formatPrice(Number(item.price))} ${t("so'm")}` : '—'}</div>
             </div>
             <div>
-              <div className={styles.factLabel}>1 tonna</div>
+              <div className={styles.factLabel}>{t("1 tonna")}</div>
               <div className={styles.factValue}>{item.price_per_ton != null ? formatPrice(Number(item.price_per_ton)) : '—'}</div>
             </div>
           </div>
         </>
       ) : (
         <div className={styles.muted}>
-          Sig'im: {tons(item.truck_max_weight)}. Bu mashina hozir yuksiz.
+          {t("Sig'im:")} {tons(item.truck_max_weight)}. {t('Bu mashina hozir yuksiz.')}
         </div>
       )}
     </div>

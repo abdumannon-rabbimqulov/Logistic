@@ -1,3 +1,5 @@
+import { dateLocale } from '../i18n/language';
+import { translate as t, useLocale } from "../i18n/language";
 import { DriverOrderExpenses } from '../components/DriverOrderExpenses';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -25,14 +27,14 @@ import styles from './DriverActiveOrderPage.module.css';
 function nextStep(
   waypoint: OrderWaypoint,
 ): { label: string; status: WaypointStatus } | null {
-  if (waypoint.status === 'PENDING') return { label: 'Yetib keldim', status: 'ARRIVED' };
+  if (waypoint.status === 'PENDING') return { label: t("Yetib keldim"), status: 'ARRIVED' };
   if (waypoint.status === 'ARRIVED') {
     const label =
       waypoint.type === 'PICKUP'
-        ? 'Yukni ortdim'
+        ? t("Yukni ortdim")
         : waypoint.type === 'DELIVERY'
-          ? 'Yukni topshirdim'
-          : 'Nuqtani yakunladim';
+          ? t("Yukni topshirdim")
+          : t("Nuqtani yakunladim");
     return { label, status: 'COMPLETED' };
   }
   return null;
@@ -83,6 +85,7 @@ function navigationUrlFor(
 }
 
 export function DriverActiveOrderPage() {
+  useLocale();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -125,7 +128,7 @@ export function DriverActiveOrderPage() {
       const detail = await getOrder(Number(orderId));
       setOrder(detail);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Buyurtma yuklanmadi');
+      setError(err instanceof ApiError ? err.message : t("Buyurtma yuklanmadi"));
     } finally {
       setLoading(false);
     }
@@ -150,7 +153,7 @@ export function DriverActiveOrderPage() {
         // eski klient
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Boshlab bo'lmadi, qayta urinib ko'ring");
+      setError(err instanceof ApiError ? err.message : t("Boshlab bo'lmadi, qayta urinib ko'ring"));
     } finally {
       setStarting(false);
     }
@@ -187,7 +190,7 @@ export function DriverActiveOrderPage() {
         // Joylashuv aniqlanmagan bo'lsa — sozlamalar tugmasi ham foydali bo'ladi.
         setShowLocationSettingsHint(err.problems.some((p) => p.code === 'LOCATION_UNKNOWN'));
       } else {
-        setError("Qadamni belgilab bo'lmadi");
+        setError(t("Qadamni belgilab bo'lmadi"));
       }
     } finally {
       setUpdating(false);
@@ -205,8 +208,8 @@ export function DriverActiveOrderPage() {
   if (!order) {
     return (
       <div className={styles.center}>
-        <div className={styles.errorBanner}>{error ?? 'Buyurtma topilmadi'}</div>
-        <button className={styles.backLink} onClick={() => navigate(returnPath, { replace: true })}>Orqaga</button>
+        <div className={styles.errorBanner}>{error ?? t("Buyurtma topilmadi")}</div>
+        <button className={styles.backLink} onClick={() => navigate(returnPath, { replace: true })}>{t("Orqaga")}</button>
       </div>
     );
   }
@@ -235,12 +238,12 @@ export function DriverActiveOrderPage() {
     <div className={styles.page}>
       <div className={styles.scroll}>
         <div className={styles.topBar}>
-          <button className={styles.iconBtn} onClick={() => navigate(returnPath, { replace: true })} aria-label="Orqaga">
+          <button className={styles.iconBtn} onClick={() => navigate(returnPath, { replace: true })} aria-label={t("Orqaga")}>
             <BackIcon />
           </button>
           {/* Buyurtma raqami — haydovchi qo'llab-quvvatlash xizmatiga yozganda yoki
               nizo bo'lganda aynan shu raqamni aytadi. Ilgari ekranda umuman yo'q edi. */}
-          <div className={styles.topTitle}>Buyurtma #{order.id}</div>
+          <div className={styles.topTitle}>{t("Buyurtma #")}{order.id}</div>
           <div className={styles.statusPill}>{statusLabel(order.status)}</div>
         </div>
 
@@ -251,20 +254,17 @@ export function DriverActiveOrderPage() {
             adminlarga ham xabar yuboradi (services/location_watch.py). */}
         {isTracking && gpsLost && (
           <div className={styles.gpsBanner} role="alert">
-            <div className={styles.gpsBannerTitle}>Joylashuv o'chdi — yoqing</div>
+            <div className={styles.gpsBannerTitle}>{t("Joylashuv o'chdi — yoqing")}</div>
             <div className={styles.gpsBannerText}>
-              {locationError ?? "Joylashuv aniqlanmayapti."} Sender yukingizni xaritada kuzatib turibdi.
-            </div>
+              {locationError ?? t("Joylashuv aniqlanmayapti.")}{" "}{t("Sender yukingizni xaritada kuzatib turibdi.")}</div>
             <ul className={styles.gpsBannerSteps}>
-              <li>Telefonda GPS (Joylashuv) yoqilganini tekshiring.</li>
-              <li>Telegram uchun joylashuv ruxsati "Har doim" yoki "Ilova ishlaganda" bo'lsin.</li>
-              <li>Ilovani yopmang — joylashuv faqat ilova ochiq paytda yuboriladi.</li>
+              <li>{t("Telefonda GPS (Joylashuv) yoqilganini tekshiring.")}</li>
+              <li>{t("Telegram uchun joylashuv ruxsati \"Har doim\" yoki \"Ilova ishlaganda\" bo'lsin.")}</li>
+              <li>{t("Ilovani yopmang — joylashuv faqat ilova ochiq paytda yuboriladi.")}</li>
             </ul>
-            <button className={styles.gpsBannerBtn} onClick={retryGps}>GPSni qayta aniqlash</button>
+            <button className={styles.gpsBannerBtn} onClick={retryGps}>{t("GPSni qayta aniqlash")}</button>
             {canOpenSettings && (
-              <button className={styles.gpsBannerBtn} onClick={() => openTelegramLocationSettings()}>
-                Sozlamalarni ochish
-              </button>
+              <button className={styles.gpsBannerBtn} onClick={() => openTelegramLocationSettings()}>{t("Sozlamalarni ochish")}</button>
             )}
           </div>
         )}
@@ -316,7 +316,7 @@ export function DriverActiveOrderPage() {
               yozuv bir qarashda tushunarli. */}
           <div className={styles.timeRow}>
             <ClockIcon size={15} color="var(--color-accent-pressed)" />
-            <span className={styles.timeLabel}>Yuk ortish</span>
+            <span className={styles.timeLabel}>{t("Yuk ortish")}</span>
             <span className={styles.timeValue}>
               {describePickupAt(new Date(order.pickup_at))}
             </span>
@@ -327,7 +327,7 @@ export function DriverActiveOrderPage() {
           {order.departure_at && order.departure_at !== order.pickup_at && (
             <div className={styles.timeRow}>
               <RouteIcon size={15} color="var(--color-text-secondary)" />
-              <span className={styles.timeLabel}>Jo'nash</span>
+              <span className={styles.timeLabel}>{t("Jo'nash")}</span>
               <span className={styles.timeValue}>
                 {describePickupAt(new Date(order.departure_at))}
               </span>
@@ -335,12 +335,12 @@ export function DriverActiveOrderPage() {
           )}
 
           <div className={styles.priceRow}>
-            <span className={styles.priceLabel}>To'lov</span>
+            <span className={styles.priceLabel}>{t("To'lov")}</span>
             <span className={styles.price}>{formatPrice(order.price)} {order.currency}</span>
           </div>
         </div>
 
-        <div className={styles.sectionTitle}>Marshrut</div>
+        <div className={styles.sectionTitle}>{t("Marshrut")}</div>
         <div className={styles.route}>
           {order.waypoints.map((wp, idx) => {
             const isLast = idx === order.waypoints.length - 1;
@@ -353,12 +353,12 @@ export function DriverActiveOrderPage() {
                 </div>
                 <div className={styles.checkpointBody}>
                   <div className={styles.checkpointType}>
-                    {WAYPOINT_TYPE_LABEL[wp.type]}
+                    {t(WAYPOINT_TYPE_LABEL[wp.type])}
                     {isCurrent && !isDone && !isCancelled && (
-                      <span className={styles.currentTag}>Joriy nuqta</span>
+                      <span className={styles.currentTag}>{t("Joriy nuqta")}</span>
                     )}
                   </div>
-                  <div className={styles.checkpointAddress}>{shortAddress(wp.address) || 'Manzil ko’rsatilmagan'}</div>
+                  <div className={styles.checkpointAddress}>{shortAddress(wp.address) || t("Manzil ko’rsatilmagan")}</div>
 
                   <div className={styles.checkpointActions}>
                     {wp.contact_phone && (
@@ -379,8 +379,7 @@ export function DriverActiveOrderPage() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          <RouteIcon size={13} color="var(--color-accent-pressed)" /> Yo'l ko'rsat
-                        </a>
+                          <RouteIcon size={13} color="var(--color-accent-pressed)" />{" "}{t("Yo'l ko'rsat")}</a>
                       );
                     })()}
                   </div>
@@ -389,12 +388,12 @@ export function DriverActiveOrderPage() {
                       haydovchi uchun ham, nizo holatida admin uchun ham ochiq ma'lumot. */}
                   {wp.completed_at && (
                     <div className={styles.checkpointProof}>
-                      {new Date(wp.completed_at).toLocaleTimeString('uz-UZ', {
+                      {new Date(wp.completed_at).toLocaleTimeString(dateLocale(), {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
                       {wp.confirmed_distance_m != null && ` · nuqtadan ${wp.confirmed_distance_m} m`}
-                      {wp.override_reason && ' · admin tasdiqlagan'}
+                      {wp.override_reason && t(" · admin tasdiqlagan")}
                     </div>
                   )}
                 </div>
@@ -405,7 +404,7 @@ export function DriverActiveOrderPage() {
 
         {order.sender_contact && (
           <>
-            <div className={styles.sectionTitle}>Buyurtmachi</div>
+            <div className={styles.sectionTitle}>{t("Buyurtmachi")}</div>
             <div className={styles.customerCard}>
               <div className={styles.customerInfo}>
                 <div className={styles.customerName}>{order.sender_contact.full_name}</div>
@@ -420,7 +419,7 @@ export function DriverActiveOrderPage() {
                     {order.sender_contact.phone_number}
                   </a>
                 ) : (
-                  <div className={styles.customerPhone}>Telefon ko’rsatilmagan</div>
+                  <div className={styles.customerPhone}>{t("Telefon ko’rsatilmagan")}</div>
                 )}
                 {/* Telegram username — ilgari faqat ikonka bor edi, ya'ni haydovchi
                     kimga yozayotganini ko'rmasdi. */}
@@ -433,7 +432,7 @@ export function DriverActiveOrderPage() {
                   <a
                     className={styles.callBtn}
                     href={`tel:${order.sender_contact.phone_number}`}
-                    aria-label="Buyurtmachiga qo'ng'iroq qilish"
+                    aria-label={t("Buyurtmachiga qo'ng'iroq qilish")}
                   >
                     <PhoneIcon />
                   </a>
@@ -444,7 +443,7 @@ export function DriverActiveOrderPage() {
                     href={order.sender_contact.telegram_url}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Buyurtmachiga Telegram orqali yozish"
+                    aria-label={t("Buyurtmachiga Telegram orqali yozish")}
                   >
                     <SendIcon />
                   </a>
@@ -458,14 +457,14 @@ export function DriverActiveOrderPage() {
             masalan ombor xodimi) — buyurtmachidan alohida, chunki boshqa odam bo'lishi mumkin. */}
         {contact && (
           <>
-            <div className={styles.sectionTitle}>Manzildagi aloqa</div>
+            <div className={styles.sectionTitle}>{t("Manzildagi aloqa")}</div>
             <div className={styles.customerCard}>
               <div className={styles.customerInfo}>
-                <div className={styles.customerName}>{contact.contact_name ?? 'Mijoz'}</div>
-                <div className={styles.customerPhone}>{contact.contact_phone ?? 'Telefon ko’rsatilmagan'}</div>
+                <div className={styles.customerName}>{contact.contact_name ?? t("Mijoz")}</div>
+                <div className={styles.customerPhone}>{contact.contact_phone ?? t("Telefon ko’rsatilmagan")}</div>
               </div>
               {contact.contact_phone && (
-                <a className={styles.callBtn} href={`tel:${contact.contact_phone}`} aria-label="Qo'ng'iroq qilish">
+                <a className={styles.callBtn} href={`tel:${contact.contact_phone}`} aria-label={t("Qo'ng'iroq qilish")}>
                   <PhoneIcon />
                 </a>
               )}
@@ -492,9 +491,7 @@ export function DriverActiveOrderPage() {
                 type="button"
                 className={styles.settingsLink}
                 onClick={() => openTelegramLocationSettings()}
-              >
-                Sozlamalarni ochish
-              </button>
+              >{t("Sozlamalarni ochish")}</button>
             )}
           </div>
         )}
@@ -502,18 +499,18 @@ export function DriverActiveOrderPage() {
 
       <div className={styles.footer}>
         {isDone ? (
-          <div className={styles.doneNote}>Buyurtma yakunlandi ✅</div>
+          <div className={styles.doneNote}>{t("Buyurtma yakunlandi ✅")}</div>
         ) : isCancelled ? (
-          <div className={styles.doneNote}>Buyurtma bekor qilingan</div>
+          <div className={styles.doneNote}>{t("Buyurtma bekor qilingan")}</div>
         ) : needsStart ? (
           <>
             <div className={styles.stepHint}>
               {order.departure_at
                 ? `Yo'lga chiqish vaqti: ${describePickupAt(new Date(order.departure_at))}. Chiqayotganda bosing.`
-                : "Yuk olish joyiga yo'lga chiqayotganda bosing."}
+                : t("Yuk olish joyiga yo'lga chiqayotganda bosing.")}
             </div>
             <button className={styles.startBtn} onClick={handleStart} disabled={starting}>
-              {starting ? 'Boshlanmoqda...' : "▶ Start — yo'lga chiqdim"}
+              {starting ? 'Boshlanmoqda...' : t("▶ Start — yo'lga chiqdim")}
             </button>
           </>
         ) : step && currentWaypoint ? (
@@ -521,14 +518,13 @@ export function DriverActiveOrderPage() {
             {/* Qadam nuqtaga borib bosilishi kerakligi oldindan aytiladi — haydovchi
                 422 xatosini ko'rgandan keyin emas, oldin biladi. */}
             <div className={styles.stepHint}>
-              {shortAddress(currentWaypoint.address) || 'Manzil ko’rsatilmagan'} — joylashuvingiz tekshiriladi
-            </div>
+              {shortAddress(currentWaypoint.address) || t("Manzil ko’rsatilmagan")}{" "}{t("— joylashuvingiz tekshiriladi")}</div>
             <button className={styles.advanceBtn} onClick={handleAdvance} disabled={updating}>
-              {updating ? 'Joylashuv tekshirilmoqda...' : step.label}
+              {updating ? t("Joylashuv tekshirilmoqda...") : t(step.label)}
             </button>
           </>
         ) : (
-          <div className={styles.doneNote}>Barcha nuqtalar yakunlangan</div>
+          <div className={styles.doneNote}>{t("Barcha nuqtalar yakunlangan")}</div>
         )}
       </div>
     </div>

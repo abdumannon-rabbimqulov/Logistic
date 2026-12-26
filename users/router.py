@@ -252,6 +252,7 @@ async def login(
                 "refresh_token": create_refresh_token(token_payload_for(user)),
                 "role": user.role,
                 "user_id": user.id,
+                "language": user.language,
                 "status": "need_driver_profile",
                 "message": "Haydovchi rolini tanlagansiz, lekin profil ma'lumotlaringiz to'liq emas.",
             }
@@ -263,6 +264,7 @@ async def login(
         "refresh_token": create_refresh_token(token_payload),
         "role": user.role,
         "user_id": user.id,
+        "language": user.language,
     }
 
 

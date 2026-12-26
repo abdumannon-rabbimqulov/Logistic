@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listMyOrders } from '../api/orders';
@@ -20,6 +21,7 @@ const ACTIVE_STATUSES = new Set(['PENDING', 'SCHEDULED', 'ACCEPTED', 'IN_PROGRES
 const PAST_STATUSES = new Set(['COMPLETED', 'CANCELLED']);
 
 export function HomePage() {
+  const locale = useLocale();
   const navigate = useNavigate();
   const { addresses, add, remove } = useSavedAddresses();
   const [savingAddress, setSavingAddress] = useState(false);
@@ -66,8 +68,8 @@ export function HomePage() {
     }
   }, []);
 
+  useEffect(() => { document.title = t("Bosh sahifa · YUK"); }, [locale]);
   useEffect(() => {
-    document.title = 'Bosh sahifa · YUK';
     void load();
     // Ilovaga qaytilganda faol buyurtma holati yangilanadi.
     const onVisible = () => {
@@ -105,18 +107,18 @@ export function HomePage() {
               <PinIcon color="#fff" />
             </div>
             <div className={styles.mainCtaText}>
-              <div className={styles.mainCtaTitle}>Yangi buyurtma</div>
-              <div className={styles.mainCtaSubtitle}>Yuk olish va yetkazish manzilini tanlang</div>
+              <div className={styles.mainCtaTitle}>{t("Yangi buyurtma")}</div>
+              <div className={styles.mainCtaSubtitle}>{t("Yuk olish va yetkazish manzilini tanlang")}</div>
             </div>
             <ChevronRightIcon color="#fff" />
           </button>
         </div>
 
-        {ordersState === 'loading' && <div className={styles.inlineState} role="status">Buyurtmalar yuklanmoqda…</div>}
+        {ordersState === 'loading' && <div className={styles.inlineState} role="status">{t("Buyurtmalar yuklanmoqda…")}</div>}
         {ordersState === 'error' && (
           <div className={styles.inlineError} role="alert">
-            <span>Buyurtmalar yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.</span>
-            <button type="button" className={styles.retryInline} onClick={() => void load()}>Qayta urinish</button>
+            <span>{t("Buyurtmalar yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.")}</span>
+            <button type="button" className={styles.retryInline} onClick={() => void load()}>{t("Qayta urinish")}</button>
           </div>
         )}
 
@@ -130,8 +132,7 @@ export function HomePage() {
                 </div>
                 {activeCount > 1 && (
                   <span className={styles.activeMore}>
-                    yana {activeCount - 1} ta faol
-                  </span>
+                    {t("yana")} {activeCount - 1}{" "}{t("ta faol")}</span>
                 )}
               </div>
               <div className={styles.activeBody}>
@@ -144,22 +145,22 @@ export function HomePage() {
                   </div>
                   <div className={styles.activeMeta}>{formatPrice(activeOrder.price)} {activeOrder.currency}</div>
                 </div>
-                <span className={styles.trackBtn}>Kuzatish</span>
+                <span className={styles.trackBtn}>{t("Kuzatish")}</span>
               </div>
             </button>
           </div>
         )}
 
-        {truckTypesState === 'loading' && <div className={styles.inlineState} role="status">Transport turlari yuklanmoqda…</div>}
+        {truckTypesState === 'loading' && <div className={styles.inlineState} role="status">{t("Transport turlari yuklanmoqda…")}</div>}
         {truckTypesState === 'error' && (
           <div className={styles.inlineError} role="alert">
-            <span>Transport turlari yuklanmadi.</span>
-            <button type="button" className={styles.retryInline} onClick={() => void load()}>Qayta urinish</button>
+            <span>{t("Transport turlari yuklanmadi.")}</span>
+            <button type="button" className={styles.retryInline} onClick={() => void load()}>{t("Qayta urinish")}</button>
           </div>
         )}
         {truckTypes.length > 0 && (
           <div className={styles.transportSection}>
-            <div className={styles.sectionTitle}>Transport turini tanlang</div>
+            <div className={styles.sectionTitle}>{t("Transport turini tanlang")}</div>
             <div className={styles.transportScroll}>
               {truckTypes.map((t) => {
                 const Icon = truckIconFor(t.name);
@@ -181,11 +182,9 @@ export function HomePage() {
         )}
 
         <div className={styles.section}>
-          <div className={styles.sectionTitle} style={{ padding: 0 }}>
-            Saqlangan manzillar
-          </div>
+          <div className={styles.sectionTitle} style={{ padding: 0 }}>{t("Saqlangan manzillar")}</div>
           <div style={{ marginTop: 8 }}>
-            {addresses.length === 0 && <div className={styles.emptyHint}>Hali saqlangan manzil yo'q</div>}
+            {addresses.length === 0 && <div className={styles.emptyHint}>{t("Hali saqlangan manzil yo'q")}</div>}
             {addresses.map((a) => (
               <div key={a.id} className={styles.savedAddressRow}>
               <button
@@ -204,7 +203,7 @@ export function HomePage() {
                   <div className={styles.addressSub}>{a.address}</div>
                 </div>
               </button>
-              <button type="button" className={styles.removeAddress} aria-label={`${a.label} manzilini o‘chirish`} onClick={() => remove(a.id)}>×</button>
+              <button type="button" className={styles.removeAddress} aria-label={f('{0} manzilini o‘chirish', a.label)} onClick={() => remove(a.id)}>×</button>
               </div>
             ))}
             <button className={styles.addressRow} onClick={() => setSavingAddress(true)}>
@@ -212,7 +211,7 @@ export function HomePage() {
                 <PlusIcon color="var(--color-text-primary)" />
               </div>
               <div className={styles.addressInfo}>
-                <div className={styles.addressLabel}>Manzil qo'shish</div>
+                <div className={styles.addressLabel}>{t("Manzil qo'shish")}</div>
               </div>
             </button>
           </div>
@@ -220,14 +219,14 @@ export function HomePage() {
 
         {ordersState === 'loaded' && recentOrders.length === 0 && (
           <div className={styles.section}>
-            <div className={styles.sectionTitle} style={{ padding: 0 }}>Oxirgi buyurtmalar</div>
-            <div className={styles.emptyHint}>Yakunlangan buyurtmalar hozircha yo‘q.</div>
+            <div className={styles.sectionTitle} style={{ padding: 0 }}>{t("Oxirgi buyurtmalar")}</div>
+            <div className={styles.emptyHint}>{t("Yakunlangan buyurtmalar hozircha yo‘q.")}</div>
           </div>
         )}
 
         {recentOrders.length > 0 && (
           <div className={styles.section}>
-            <div className={styles.sectionHead}><div className={styles.sectionTitle}>Oxirgi buyurtmalar</div><button type="button" className={styles.seeAll} onClick={() => navigate("/orders")}>Barchasi <ChevronRightIcon size={14} /></button></div>
+            <div className={styles.sectionHead}><div className={styles.sectionTitle}>{t("Oxirgi buyurtmalar")}</div><button type="button" className={styles.seeAll} onClick={() => navigate("/orders")}>{t("Barchasi")}{" "}<ChevronRightIcon size={14} /></button></div>
             <div className={styles.recentList}>
               {recentOrders.map((order) => {
                 const truckType = truckTypes.find((t) => t.id === order.required_truck_type_id);
@@ -258,9 +257,7 @@ export function HomePage() {
                             : undefined,
                         })
                       }
-                    >
-                      Takrorlash
-                    </button>
+                    >{t("Takrorlash")}</button>
                   </div>
                 );
               })}
@@ -269,13 +266,13 @@ export function HomePage() {
         )}
       </div>
 
-      {savingAddress && <AddressSearchSheet title="Saqlanadigan manzilni qidiring" onClose={() => setSavingAddress(false)} onSelect={(point) => { setSavingAddress(false); setAddressDraft(point); setAddressLabel(''); }} />}
-      {addressDraft && <BottomSheetModal title="Manzilni saqlash" onClose={() => setAddressDraft(null)}>
+      {savingAddress && <AddressSearchSheet title={t("Saqlanadigan manzilni qidiring")} onClose={() => setSavingAddress(false)} onSelect={(point) => { setSavingAddress(false); setAddressDraft(point); setAddressLabel(''); }} />}
+      {addressDraft && <BottomSheetModal title={t("Manzilni saqlash")} onClose={() => setAddressDraft(null)}>
         <form className={styles.saveAddressForm} onSubmit={(event) => { event.preventDefault(); saveAddress(); }}>
           <div className={styles.addressSub}>{addressDraft.address}</div>
-          <label htmlFor="saved-address-name">Manzil nomi</label>
-          <input id="saved-address-name" data-autofocus value={addressLabel} onChange={(event) => setAddressLabel(event.target.value)} placeholder="Uy, ish yoki ombor" maxLength={40} />
-          <button type="submit" disabled={!addressLabel.trim()}>Saqlash</button>
+          <label htmlFor="saved-address-name">{t("Manzil nomi")}</label>
+          <input id="saved-address-name" data-autofocus value={addressLabel} onChange={(event) => setAddressLabel(event.target.value)} placeholder={t("Uy, ish yoki ombor")} maxLength={40} />
+          <button type="submit" disabled={!addressLabel.trim()}>{t("Saqlash")}</button>
         </form>
       </BottomSheetModal>}
       <BottomNav />

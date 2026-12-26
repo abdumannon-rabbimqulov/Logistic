@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -76,6 +77,7 @@ function mergeMessages(current: UiMessage[], incoming: ChatMessage[]): UiMessage
 }
 
 export function OrderChatPage() {
+  useLocale();
   const { orderId: rawId } = useParams<{ orderId: string }>();
   const orderId = Number(rawId);
   const navigate = useNavigate();
@@ -116,7 +118,7 @@ export function OrderChatPage() {
   convRef.current = conv;
 
   const isDriver = role === 'driver' || conv?.my_role === 'driver';
-  const peerLabel = conv?.my_role === 'driver' ? 'Yuk egasi' : 'Haydovchi';
+  const peerLabel = conv?.my_role === 'driver' ? t("Yuk egasi") : t("Haydovchi");
   const backPath = isDriver ? `/active/${orderId}` : `/orders/${orderId}`;
   const blockedReason = conv?.write_blocked_reason ?? null;
 
@@ -127,7 +129,7 @@ export function OrderChatPage() {
   }, []);
 
   const nameOf = useCallback(
-    (uid: number) => (uid === userId ? 'Siz' : peerLabel),
+    (uid: number) => (uid === userId ? t("Siz") : peerLabel),
     [userId, peerLabel],
   );
 
@@ -160,7 +162,7 @@ export function OrderChatPage() {
         if (!res.has_more) break;
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setFatal('Chat topilmadi yoki sizga ochiq emas');
+      if (err instanceof ApiError && err.status === 404) setFatal(t("Chat topilmadi yoki sizga ochiq emas"));
     } finally {
       syncingRef.current = false;
     }
@@ -168,7 +170,7 @@ export function OrderChatPage() {
 
   useEffect(() => {
     if (!Number.isFinite(orderId)) {
-      setFatal('Buyurtma raqami noto‘g‘ri');
+      setFatal(t("Buyurtma raqami noto‘g‘ri"));
       setLoading(false);
       return;
     }
@@ -191,10 +193,10 @@ export function OrderChatPage() {
         if (cancelled) return;
         setFatal(
           err instanceof ApiError && err.status === 404
-            ? "Chat hali ochilmagan. U haydovchi buyurtmani qabul qilgach paydo bo'ladi."
+            ? t("Chat hali ochilmagan. U haydovchi buyurtmani qabul qilgach paydo bo'ladi.")
             : err instanceof ApiError
               ? err.message
-              : 'Chat yuklanmadi. Internetni tekshiring.',
+              : t("Chat yuklanmadi. Internetni tekshiring."),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -242,7 +244,7 @@ export function OrderChatPage() {
           void getChatConversation(orderId)
             .then(setConv)
             .catch((err) => {
-              if (err instanceof ApiError && err.status === 404) setFatal('Chat sizga endi ochiq emas');
+              if (err instanceof ApiError && err.status === 404) setFatal(t("Chat sizga endi ochiq emas"));
             });
           break;
       }
@@ -296,7 +298,7 @@ export function OrderChatPage() {
       setHasMore(page.has_more);
       applyIncoming(page.messages);
     } catch {
-      showToast('Eski xabarlar yuklanmadi');
+      showToast(t("Eski xabarlar yuklanmadi"));
     } finally {
       setLoadingOlder(false);
     }
@@ -370,7 +372,7 @@ export function OrderChatPage() {
           applyIncoming([saved]);
         })
         .catch((err) => {
-          const msg = err instanceof ApiError ? err.message : 'Xabar yuborilmadi';
+          const msg = err instanceof ApiError ? err.message : t("Xabar yuborilmadi");
           patchLocal(clientId, { status: 'failed', error: msg });
           showToast(msg);
           if (err instanceof ApiError && err.status === 409) void doSync();
@@ -449,7 +451,7 @@ export function OrderChatPage() {
       setReply(null);
       enqueue(local, () => sendChatMessage(orderId, input));
     } catch (err) {
-      showToast(err instanceof PositionError ? err.message : 'Joylashuv aniqlanmadi');
+      showToast(err instanceof PositionError ? err.message : t("Joylashuv aniqlanmadi"));
     }
   };
 
@@ -458,7 +460,7 @@ export function OrderChatPage() {
     try {
       applyIncoming([await editChatMessage(orderId, id, text)]);
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Tahrirlanmadi');
+      showToast(err instanceof ApiError ? err.message : t("Tahrirlanmadi"));
     }
   };
 
@@ -482,7 +484,7 @@ export function OrderChatPage() {
   const jumpTo = (id: number) => {
     const el = listRef.current?.querySelector(`[data-mid="${id}"]`);
     if (!el) {
-      showToast('Xabar yuqoriroqda — eski xabarlarni yuklang');
+      showToast(t("Xabar yuqoriroqda — eski xabarlarni yuklang"));
       return;
     }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -535,10 +537,8 @@ export function OrderChatPage() {
     return (
       <div className={styles.page}>
         <div className={styles.centered}>
-          <div className={styles.errorText}>{fatal ?? 'Chat topilmadi'}</div>
-          <button className={styles.linkBtn} onClick={() => navigate(backPath, { replace: true })}>
-            Buyurtmaga qaytish
-          </button>
+          <div className={styles.errorText}>{fatal ?? t("Chat topilmadi")}</div>
+          <button className={styles.linkBtn} onClick={() => navigate(backPath, { replace: true })}>{t("Buyurtmaga qaytish")}</button>
         </div>
       </div>
     );
@@ -549,7 +549,7 @@ export function OrderChatPage() {
     : !connected
       ? 'ulanmoqda…'
       : conv.status === 'readonly'
-        ? 'chat yopilgan'
+        ? t("chat yopilgan")
         : peerLabel;
 
   const menuMsg = menuFor;
@@ -566,12 +566,12 @@ export function OrderChatPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
-        <button className={styles.backBtn} onClick={() => navigate(backPath, { replace: true })} aria-label="Orqaga">
+        <button className={styles.backBtn} onClick={() => navigate(backPath, { replace: true })} aria-label={t("Orqaga")}>
           ←
         </button>
         <div className={styles.avatar}>{conv.my_role === 'driver' ? '📦' : '🚚'}</div>
         <div className={styles.headText}>
-          <div className={styles.title}>Buyurtma #{orderId}</div>
+          <div className={styles.title}>{t("Buyurtma #")}{orderId}</div>
           <div className={`${styles.subtitle} ${peerTyping ? styles.subtitleTyping : ''}`}>{subtitle}</div>
         </div>
       </div>
@@ -580,22 +580,17 @@ export function OrderChatPage() {
         {toast && <div className={styles.toast}>{toast}</div>}
         <div className={styles.list} ref={listRef} onScroll={onScroll}>
           <div className={styles.spacer} />
-          {hasMore && <div className={styles.olderLoader}>{loadingOlder ? 'Yuklanmoqda…' : ' '}</div>}
+          {hasMore && <div className={styles.olderLoader}>{loadingOlder ? t("Yuklanmoqda…") : ' '}</div>}
           {messages.length === 0 && (
-            <div className={styles.emptyHint}>
-              Hali xabar yo'q. {peerLabel}ga birinchi bo'lib yozing — manzil, vaqt yoki yuk haqida
-              aniqlashtiring.
-            </div>
+            <div className={styles.emptyHint}>{t("Hali xabar yo'q.")}{" "}{peerLabel}{t("ga birinchi bo'lib yozing — manzil, vaqt yoki yuk haqida aniqlashtiring.")}</div>
           )}
           {feed.map((item) =>
             item.node === 'day' ? (
               <div key={item.key} className={styles.day}>
-                {item.label}
+                {item.label ? t(item.label) : null}
               </div>
             ) : item.node === 'unread' ? (
-              <div key={item.key} className={styles.unreadDivider}>
-                O'qilmagan xabarlar
-              </div>
+              <div key={item.key} className={styles.unreadDivider}>{t("O'qilmagan xabarlar")}</div>
             ) : (
               <Fragment key={item.key}>
                 <MessageBubble
@@ -620,7 +615,7 @@ export function OrderChatPage() {
               setNewBelow(0);
               scrollToBottom(true);
             }}
-            aria-label="Pastga"
+            aria-label={t("Pastga")}
           >
             ↓{newBelow > 0 && <span className={styles.toBottomBadge}>{newBelow}</span>}
           </button>
@@ -650,27 +645,27 @@ export function OrderChatPage() {
                 {menuMsg.local.status === 'failed' && (
                   <SheetItem
                     icon="↻"
-                    label="Qayta yuborish"
+                    label={t("Qayta yuborish")}
                     onClick={() => {
                       setMenuFor(null);
                       if (menuMsg.client_id) retryRef.current.get(menuMsg.client_id)?.();
                     }}
                   />
                 )}
-                <SheetItem icon="🗑" label="Bekor qilish" danger onClick={() => discardLocal(menuMsg)} />
+                <SheetItem icon="🗑" label={t("Bekor qilish")} danger onClick={() => discardLocal(menuMsg)} />
               </>
             ) : confirmDelete ? (
               <>
-                <div className={chatStyles.sheetTitle}>Xabar ikkala tomondan ham o'chiriladi.</div>
-                <SheetItem icon="🗑" label="Ha, o'chirish" danger onClick={() => void doDelete(menuMsg)} />
-                <SheetItem icon="✕" label="Bekor qilish" onClick={() => setMenuFor(null)} />
+                <div className={chatStyles.sheetTitle}>{t("Xabar ikkala tomondan ham o'chiriladi.")}</div>
+                <SheetItem icon="🗑" label={t("Ha, o'chirish")} danger onClick={() => void doDelete(menuMsg)} />
+                <SheetItem icon="✕" label={t("Bekor qilish")} onClick={() => setMenuFor(null)} />
               </>
             ) : (
               <>
                 {!menuMsg.deleted_at && !blockedReason && (
                   <SheetItem
                     icon="↩"
-                    label="Javob berish"
+                    label={t("Javob berish")}
                     onClick={() => {
                       setEditing(null);
                       setReply(menuMsg);
@@ -681,11 +676,11 @@ export function OrderChatPage() {
                 {menuMsg.text && !menuMsg.deleted_at && (
                   <SheetItem
                     icon="⧉"
-                    label="Nusxa olish"
+                    label={t("Nusxa olish")}
                     onClick={() => {
                       void navigator.clipboard?.writeText(menuMsg.text ?? '').then(
-                        () => showToast('Nusxa olindi'),
-                        () => showToast("Nusxa olib bo'lmadi"),
+                        () => showToast(t("Nusxa olindi")),
+                        () => showToast(t("Nusxa olib bo'lmadi")),
                       );
                       setMenuFor(null);
                     }}
@@ -694,7 +689,7 @@ export function OrderChatPage() {
                 {canEditMenu && (
                   <SheetItem
                     icon="✎"
-                    label={menuMsg.kind === 'text' ? 'Tahrirlash' : 'Izohni tahrirlash'}
+                    label={menuMsg.kind === 'text' ? t("Tahrirlash") : t("Izohni tahrirlash")}
                     onClick={() => {
                       setReply(null);
                       setEditing(menuMsg);
@@ -705,7 +700,7 @@ export function OrderChatPage() {
                 {menuMine && !menuMsg.deleted_at && !blockedReason && (
                   <SheetItem icon="🗑" label="O'chirish" danger onClick={() => setConfirmDelete(true)} />
                 )}
-                {menuMsg.deleted_at && <div className={chatStyles.sheetTitle}>Bu xabar o'chirilgan</div>}
+                {menuMsg.deleted_at && <div className={chatStyles.sheetTitle}>{t("Bu xabar o'chirilgan")}</div>}
               </>
             )}
           </div>
@@ -720,15 +715,15 @@ export function OrderChatPage() {
 function kindLabel(kind: UiMessage['kind']): string {
   switch (kind) {
     case 'photo':
-      return '📷 Rasm';
+      return t("📷 Rasm");
     case 'video':
-      return '🎬 Video';
+      return t("🎬 Video");
     case 'voice':
-      return '🎤 Ovozli xabar';
+      return t("🎤 Ovozli xabar");
     case 'document':
-      return '📄 Hujjat';
+      return t("📄 Hujjat");
     case 'location':
-      return '📍 Joylashuv';
+      return t("📍 Joylashuv");
     default:
       return '';
   }

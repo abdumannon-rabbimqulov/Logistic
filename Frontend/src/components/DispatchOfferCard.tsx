@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DispatchAttemptResponse } from '../types/api';
 import { formatPrice } from '../utils/format';
@@ -22,6 +23,7 @@ const TAP_SLOP_PX = 6;
  *  "bottom sheet" ko'rinishida. Haydovchi kartani pastga tortib (yoki sarlavhasiga bosib)
  *  kichraytirishi va xaritadagi marshrutni to'liq ko'rishi mumkin; tepaga tortsa qaytadi. */
 export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy }: Props) {
+  useLocale();
   const expiresAt = new Date(attempt.expires_at).getTime();
   const sentAt = new Date(attempt.sent_at).getTime();
   // Umumiy oyna (odatda ~60s) — halqa ulushini hisoblash uchun; buzuq sana holatida 60s.
@@ -136,12 +138,12 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
   const dashOffset = RING_CIRCUMFERENCE * (1 - fraction);
 
   const order = attempt.order;
-  const matchLabel = attempt.match_type === 'gps' ? 'Sizga eng yaqin' : 'Sizning hududingizda';
+  const matchLabel = attempt.match_type === 'gps' ? t("Sizga eng yaqin") : t("Sizning hududingizda");
 
   const offset = dragOffset ?? (collapsed ? collapsedOffset : 0);
 
   return (
-    <div className={styles.sheet} role="dialog" aria-label="Yangi buyurtma taklifi">
+    <div className={styles.sheet} role="dialog" aria-label={t("Yangi buyurtma taklifi")}>
       {/* Doim ko'rinadigan qism: tortish dastagi + qisqa xulosa. Yig'ilganda faqat shu qoladi. */}
       <div
         className={styles.peek}
@@ -152,7 +154,7 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
         role="button"
         tabIndex={0}
         aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Buyurtma kartasini ochish' : 'Buyurtma kartasini yig‘ish'}
+        aria-label={collapsed ? t("Buyurtma kartasini ochish") : t("Buyurtma kartasini yig‘ish")}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -163,10 +165,10 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
         <span className={styles.dragHandle} />
         <div className={styles.header}>
           <div className={styles.headerText}>
-            <div className={styles.kicker}>Yangi buyurtma</div>
-            <div className={styles.match}>{collapsed ? (order?.cargo_name ?? 'Yuk') : matchLabel}</div>
+            <div className={styles.kicker}>{t("Yangi buyurtma")}</div>
+            <div className={styles.match}>{collapsed ? (order?.cargo_name ?? t("Yuk")) : matchLabel}</div>
           </div>
-          <div className={styles.ring} role="timer" aria-label={`${secondsLeft} soniya qoldi`}>
+          <div className={styles.ring} role="timer" aria-label={f('{0} soniya qoldi', secondsLeft)}>
             <svg width="52" height="52" viewBox="0 0 52 52">
               <circle cx="26" cy="26" r={RING_RADIUS} className={styles.ringTrack} />
               <circle
@@ -199,12 +201,12 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
           <div className={styles.route}>
             <div className={styles.routeLine}>
               <span className={styles.dotOrigin} />
-              <span className={styles.routeText}>{order?.origin_address ?? 'Yuk ortish nuqtasi'}</span>
+              <span className={styles.routeText}>{order?.origin_address ?? t("Yuk ortish nuqtasi")}</span>
             </div>
             <span className={styles.routeConnector} />
             <div className={styles.routeLine}>
               <span className={styles.dotDest} />
-              <span className={styles.routeText}>{order?.destination_address ?? 'Yetkazish nuqtasi'}</span>
+              <span className={styles.routeText}>{order?.destination_address ?? t("Yetkazish nuqtasi")}</span>
             </div>
           </div>
 
@@ -223,13 +225,13 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
             {/* Haydovchidan yuk ortish nuqtasigacha — yuqoridagi marshrut masofasidan
                 farqlanishi uchun "Sizgacha" deb aniq belgilanadi. */}
             {attempt.distance_km != null && (
-              <span className={styles.metaChip}>Sizgacha ≈ {Math.round(attempt.distance_km)} km</span>
+              <span className={styles.metaChip}>{t("Sizgacha ≈")}{" "}{Math.round(attempt.distance_km)} km</span>
             )}
-            <span className={styles.metaChip}>Navbat #{attempt.round_number}</span>
+            <span className={styles.metaChip}>{t("Navbat #")}{attempt.round_number}</span>
           </div>
 
           <div className={styles.priceRow}>
-            <span className={styles.priceLabel}>{order?.cargo_name ?? 'Yuk'}</span>
+            <span className={styles.priceLabel}>{order?.cargo_name ?? t("Yuk")}</span>
             {order && (
               <span className={styles.price}>
                 {formatPrice(order.price)} <span className={styles.currency}>{order.currency}</span>
@@ -240,11 +242,11 @@ export function DispatchOfferCard({ attempt, onAccept, onReject, onExpire, busy 
           <div className={styles.actions}>
             <button className={styles.rejectBtn} onClick={onReject} disabled={Boolean(busy)}>
               <CloseIcon color="var(--color-gray-700)" />
-              {busy === 'reject' ? '...' : 'Rad etish'}
+              {busy === 'reject' ? '...' : t("Rad etish")}
             </button>
             <button className={styles.acceptBtn} onClick={onAccept} disabled={Boolean(busy)}>
               <CheckIcon color="#fff" />
-              {busy === 'accept' ? 'Qabul qilinmoqda...' : 'Qabul qilish'}
+              {busy === 'accept' ? t("Qabul qilinmoqda...") : t("Qabul qilish")}
             </button>
           </div>
         </div>

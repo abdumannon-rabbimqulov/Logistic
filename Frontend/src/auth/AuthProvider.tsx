@@ -1,3 +1,4 @@
+import { isLanguage, setLanguage } from '../i18n/language';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getMe, loginWithInitData, loginWithPassword, logout as logoutRequest } from '../api/auth';
 import {
@@ -106,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (cancelled) return;
           setTokens(login.access_token, login.refresh_token);
           setTokenOwner(telegramUserId);
+          if (login.role !== "guest" && isLanguage(login.language)) setLanguage(login.language);
           setRole(login.role);
           setUserId(login.user_id);
           setStatus(statusForRole(login.role));
@@ -116,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // uchun profilni so'raymiz (rol bot orqali o'zgargan bo'lishi ham mumkin).
         const me = await getMe();
         if (cancelled) return;
+        if (me.role !== "guest" && isLanguage(me.language)) setLanguage(me.language);
         setRole(me.role as UserRole);
         setUserId(me.id);
         setStatus(statusForRole(me.role as UserRole));
@@ -141,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Register/rol tanlashdan keyin qayta so'ramasdan holatni yangilash uchun.
   const refreshRole = useCallback(async () => {
     const me = await getMe();
+    if (me.role !== "guest" && isLanguage(me.language)) setLanguage(me.language);
     setRole(me.role as UserRole);
     setUserId(me.id);
     setStatus(statusForRole(me.role as UserRole));
@@ -152,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const login = await loginWithPassword(phone, password);
     setTokens(login.access_token, login.refresh_token);
     setTokenOwner(null);
+    if (login.role !== "guest" && isLanguage(login.language)) setLanguage(login.language);
     setRole(login.role);
     setUserId(login.user_id);
     setStatus(statusForRole(login.role));

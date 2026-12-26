@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useEffect, useRef, useState } from 'react';
 import { searchAddress } from '../api/orders';
 import type { GeocodeSuggestion } from '../types/api';
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function AddressSearchSheet({ title, onSelect, onClose, onPickOnMap }: Props) {
+  useLocale();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GeocodeSuggestion[]>([]);
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -70,32 +72,30 @@ export function AddressSearchSheet({ title, onSelect, onClose, onPickOnMap }: Pr
           ref={inputRef}
           data-autofocus
           className={styles.input}
-          aria-label="Manzilni qidirish"
-          placeholder="Manzilni kiriting..."
+          aria-label={t("Manzilni qidirish")}
+          placeholder={t("Manzilni kiriting...")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
         />
         {query.length > 0 && (
-          <button type="button" className={styles.clearButton} onClick={clearSearch} aria-label="Qidiruvni tozalash">×</button>
+          <button type="button" className={styles.clearButton} onClick={clearSearch} aria-label={t("Qidiruvni tozalash")}>×</button>
         )}
       </div>
       {onPickOnMap && (
         <button className={styles.pickOnMap} onClick={onPickOnMap}>
           <PinIcon />
-          <span>Xaritadan tanlash</span>
+          <span>{t("Xaritadan tanlash")}</span>
         </button>
       )}
-      {query.trim().length < 3 && <div className={styles.hint} role="status">Kamida 3 ta belgi kiriting</div>}
-      {searchState === 'loading' && <div className={styles.hint} role="status">Manzillar qidirilmoqda…</div>}
+      {query.trim().length < 3 && <div className={styles.hint} role="status">{t("Kamida 3 ta belgi kiriting")}</div>}
+      {searchState === 'loading' && <div className={styles.hint} role="status">{t("Manzillar qidirilmoqda…")}</div>}
       {searchState === 'error' && (
-        <div className={styles.error} role="alert">
-          Manzillar yuklanmadi.
-          <button type="button" onClick={() => { immediateSearch.current = true; setRetrySequence((value) => value + 1); }}>Qayta urinish</button>
+        <div className={styles.error} role="alert">{t("Manzillar yuklanmadi.")}<button type="button" onClick={() => { immediateSearch.current = true; setRetrySequence((value) => value + 1); }}>{t("Qayta urinish")}</button>
         </div>
       )}
-      {searchState === 'success' && results.length === 0 && <div className={styles.hint}>Mos manzil topilmadi. Yozuvni tekshirib ko‘ring.</div>}
+      {searchState === 'success' && results.length === 0 && <div className={styles.hint}>{t("Mos manzil topilmadi. Yozuvni tekshirib ko‘ring.")}</div>}
       <div className={styles.list}>
         {results.map((r, i) => (
           <button key={`${r.latitude}-${r.longitude}-${i}`} className={styles.item} onClick={() => onSelect(r)}>

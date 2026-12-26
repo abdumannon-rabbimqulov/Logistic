@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import type { OrderDetail, OrderWaypoint } from '../types/api';
 import styles from './OrderStepper.module.css';
 import { formatShortDateTime } from '../utils/format';
@@ -24,15 +25,15 @@ function computeOrderSteps(order: OrderDetail): { steps: Step[]; current: number
   const lastDelivery = [...order.waypoints].reverse().find((w) => w.type === 'DELIVERY');
 
   const steps: Step[] = [
-    { key: 'created', label: 'Buyurtma berildi', time: formatShortDateTime(order.created_at) },
-    { key: 'search', label: 'Haydovchi qidirilmoqda' },
-    { key: 'found', label: 'Haydovchi topildi' },
-    { key: 'started', label: "Haydovchi yo'lga chiqdi", time: formatShortDateTime(order.started_at) },
-    { key: 'loading', label: 'Yuk ortilmoqda', time: formatShortDateTime(pickup?.arrived_at) },
-    { key: 'transit', label: "Yo'lda", time: formatShortDateTime(pickup?.completed_at) },
+    { key: 'created', label: t("Buyurtma berildi"), time: formatShortDateTime(order.created_at) },
+    { key: 'search', label: t("Haydovchi qidirilmoqda") },
+    { key: 'found', label: t("Haydovchi topildi") },
+    { key: 'started', label: t("Haydovchi yo'lga chiqdi"), time: formatShortDateTime(order.started_at) },
+    { key: 'loading', label: t("Yuk ortilmoqda"), time: formatShortDateTime(pickup?.arrived_at) },
+    { key: 'transit', label: t("Yo'lda"), time: formatShortDateTime(pickup?.completed_at) },
     {
       key: 'delivered',
-      label: 'Yetkazildi',
+      label: t("Yetkazildi"),
       time: formatShortDateTime(order.completed_at ?? lastDelivery?.completed_at),
     },
   ];
@@ -53,13 +54,14 @@ interface Props {
 }
 
 export function OrderStepper({ order }: Props) {
+  useLocale();
   const { steps, current } = computeOrderSteps(order);
   const cancelled = order.status === 'CANCELLED';
   // Bekor qilinganda erishilgan bosqichlar ko'rsatiladi va oxiriga qizil yakun qo'shiladi.
   const visible = cancelled ? steps.slice(0, Math.max(1, current)) : steps;
 
   return (
-    <ol className={styles.stepper} aria-label="Buyurtma bosqichlari">
+    <ol className={styles.stepper} aria-label={t("Buyurtma bosqichlari")}>
       {visible.map((step, i) => {
         const state = i < current ? 'done' : i === current && !cancelled ? 'current' : 'todo';
         return (
@@ -70,7 +72,7 @@ export function OrderStepper({ order }: Props) {
             <div className={styles.body}>
               <span className={styles.label}>
                 {step.label}
-                {state === 'current' && <span className={styles.srOnly}> (hozirgi bosqich)</span>}
+                {state === 'current' && <span className={styles.srOnly}>{" "}{t("(hozirgi bosqich)")}</span>}
               </span>
               {step.time && state === 'done' && <span className={styles.time}>{step.time}</span>}
             </div>
@@ -83,7 +85,7 @@ export function OrderStepper({ order }: Props) {
             ✕
           </span>
           <div className={styles.body}>
-            <span className={styles.label}>Bekor qilindi</span>
+            <span className={styles.label}>{t("Bekor qilindi")}</span>
             {order.cancelled_at && <span className={styles.time}>{formatShortDateTime(order.cancelled_at)}</span>}
           </div>
         </li>

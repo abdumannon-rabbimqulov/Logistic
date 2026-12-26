@@ -1,3 +1,5 @@
+import { dateLocale } from '../i18n/language';
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -24,10 +26,11 @@ const DISPATCH_SAFETY_POLL_MS = 30_000;
 const ACTIVE_STATUSES = new Set(['SCHEDULED', 'ACCEPTED', 'IN_PROGRESS']);
 
 function formatAvailableFrom(dateIso: string): string {
-  return new Date(dateIso).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
+  return new Date(dateIso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
 }
 
 export function DriverHomePage() {
+  useLocale();
   const navigate = useNavigate();
   const { cabinet, setCabinet } = useDriverCabinet();
 
@@ -115,7 +118,7 @@ export function DriverHomePage() {
       setCabinet(updated);
       setSheetOpen(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "O'zgartirib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("O'zgartirib bo'lmadi"));
     } finally {
       setToggling(false);
     }
@@ -128,7 +131,7 @@ export function DriverHomePage() {
       const updated = await updateDriverAvailability({ is_available: false, available_from_date: null });
       setCabinet(updated);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "O'zgartirib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("O'zgartirib bo'lmadi"));
     } finally {
       setToggling(false);
     }
@@ -145,7 +148,7 @@ export function DriverHomePage() {
       setTripActive(true);
       navigate(`/active/${order.id}`, { state: { from: "home" } });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Qabul qilib bo'lmadi — taklif eskirgan bo'lishi mumkin");
+      setError(err instanceof ApiError ? err.message : t("Qabul qilib bo'lmadi — taklif eskirgan bo'lishi mumkin"));
       setAttempt(null);
     } finally {
       busyRef.current = false;
@@ -161,7 +164,7 @@ export function DriverHomePage() {
     try {
       await rejectDispatch(attempt.id);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Rad etib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("Rad etib bo'lmadi"));
     } finally {
       setAttempt(null);
       busyRef.current = false;
@@ -173,10 +176,10 @@ export function DriverHomePage() {
     Boolean(cabinet.available_from_date) && new Date(cabinet.available_from_date!) > new Date();
 
   const onlineHint = !cabinet.is_available
-    ? "O'chirilgan — buyurtma takliflari kelmaydi"
+    ? t("O'chirilgan — buyurtma takliflari kelmaydi")
     : isFutureAvailability
-      ? `${formatAvailableFrom(cabinet.available_from_date!)} dan yuk qabul qilasiz`
-      : 'Yoqilgan — takliflarni qabul qilyapsiz';
+      ? f('{0} dan yuk qabul qilasiz', formatAvailableFrom(cabinet.available_from_date!))
+      : t("Yoqilgan — takliflarni qabul qilyapsiz");
 
   // Taklif kelganda xaritada A/B nuqtalari va OSRM marshrut chizig'i ko'rsatiladi —
   // haydovchi qabul qilishdan oldin yo'nalishni ko'z bilan baholay olishi uchun.
@@ -211,26 +214,26 @@ export function DriverHomePage() {
           onClick={() => (cabinet.is_available ? handleGoOffline() : setSheetOpen(true))}
           disabled={toggling || cabinet.is_blocked}
           aria-pressed={cabinet.is_available}
-          aria-label={cabinet.is_available ? 'Liniyadan chiqish' : 'Liniyaga chiqish'}
+          aria-label={cabinet.is_available ? t("Liniyadan chiqish") : t("Liniyaga chiqish")}
           title={onlineHint}
         >
           <PowerIcon size={21} color="#fff" />
-          <span>{toggling ? "Kuting…" : cabinet.is_available ? "Liniyadan chiqish" : "Liniyaga chiqish"}</span>
+          <span>{toggling ? t("Kuting…") : cabinet.is_available ? t("Liniyadan chiqish") : t("Liniyaga chiqish")}</span>
         </button>
         <div className={styles.topInfo}>
           <div className={cabinet.is_available ? styles.statusOnline : styles.statusOffline}>
             <span className={styles.statusDot} />
-            {cabinet.is_available ? 'Liniyada' : 'Oflayn'}
+            {cabinet.is_available ? t("Liniyada") : t("Oflayn")}
           </div>
-          {!coords && !geoError && gpsLoading && <div className={styles.geoChip}>GPS aniqlanmoqda…</div>}
-          {coords && <div className={styles.geoChip}>GPS faol</div>}
+          {!coords && !geoError && gpsLoading && <div className={styles.geoChip}>{t("GPS aniqlanmoqda…")}</div>}
+          {coords && <div className={styles.geoChip}>{t("GPS faol")}</div>}
         </div>
         <div className={styles.bell}><SupportBellButton /></div>
       </div>
 
       {/* Pastki suzuvchi qatlam: taklif / faol buyurtma / liniyaga chiqish */}
       <div className={styles.floatLayer}>
-        {geoError && <div className={styles.geoWarn} role="alert">{geoError}<div className={styles.gpsActions}>{canOpenSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={retryGps}>GPSni qayta aniqlash</button></div></div>}
+        {geoError && <div className={styles.geoWarn} role="alert">{geoError}<div className={styles.gpsActions}>{canOpenSettings && <button type="button" onClick={openTelegramLocationSettings}>{t("Sozlamalar")}</button>}<button type="button" onClick={retryGps}>{t("GPSni qayta aniqlash")}</button></div></div>}
         {error && <div className={styles.errorBanner}>{error}</div>}
 
         {activeOrder && !attempt && (
@@ -251,15 +254,11 @@ export function DriverHomePage() {
 
         {!attempt && cabinet.is_available && !activeOrder && (
           <div className={styles.searching}>
-            <span className={styles.searchingPulse} />
-            Buyurtma qidirilmoqda...
-          </div>
+            <span className={styles.searchingPulse} />{t("Buyurtma qidirilmoqda...")}</div>
         )}
 
         {cabinet.is_blocked && (
-          <div className={styles.blockedBanner}>
-            Siz bloklangansiz — liniyaga chiqa olmaysiz. Sabab uchun administratsiyaga murojaat qiling.
-          </div>
+          <div className={styles.blockedBanner}>{t("Siz bloklangansiz — liniyaga chiqa olmaysiz. Sabab uchun administratsiyaga murojaat qiling.")}</div>
         )}
 
         {/* Holat matni — power tugmasi nima qilishini so'z bilan tushuntiradi. */}

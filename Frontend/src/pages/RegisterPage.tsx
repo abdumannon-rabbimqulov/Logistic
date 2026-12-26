@@ -1,3 +1,5 @@
+import { translate as t } from "../i18n/language";
+import { LANGUAGES, setLanguage, useLocale } from '../i18n/language';
 import { LogoutButton } from '../components/LogoutButton';
 import { useState } from 'react';
 import { selectRole, updateMe } from '../api/auth';
@@ -6,12 +8,6 @@ import { useAuth } from '../auth/AuthProvider';
 import { getTelegramUser } from '../telegram';
 import { PHONE_PLACEHOLDER } from '../utils/phone';
 import styles from './RegisterPage.module.css';
-
-const LANGUAGES: { code: string; label: string }[] = [
-  { code: 'uz', label: "O'zbekcha" },
-  { code: 'uz_cyrl', label: 'Ўзбекча' },
-  { code: 'ru', label: 'Русский' },
-];
 
 type RoleChoice = 'sender' | 'driver';
 
@@ -26,22 +22,22 @@ export function RegisterPage() {
     tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '',
   );
   const [phone, setPhone] = useState('');
-  const [language, setLanguage] = useState(tgUser?.language_code === 'ru' ? 'ru' : 'uz');
+  const language = useLocale();
   const [role, setRole] = useState<RoleChoice | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit() {
     if (!fullName.trim()) {
-      setError('Ism familiyangizni kiriting');
+      setError(t("Ism familiyangizni kiriting"));
       return;
     }
     if (!phone.trim()) {
-      setError('Telefon raqamingizni kiriting');
+      setError(t("Telefon raqamingizni kiriting"));
       return;
     }
     if (!role) {
-      setError('Rolni tanlang');
+      setError(t("Rolni tanlang"));
       return;
     }
     setSubmitting(true);
@@ -51,7 +47,7 @@ export function RegisterPage() {
       await selectRole(role);
       await refreshRole();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Ro'yxatdan o'tishda xato yuz berdi");
+      setError(err instanceof ApiError ? err.message : t("Ro'yxatdan o'tishda xato yuz berdi"));
     } finally {
       setSubmitting(false);
     }
@@ -59,16 +55,16 @@ export function RegisterPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.title}>Ro'yxatdan o'tish</div>
-      <div className={styles.subtitle}>Davom etish uchun ma'lumotlaringizni to'ldiring</div>
+      <div className={styles.title}>{t("Ro'yxatdan o'tish")}</div>
+      <div className={styles.subtitle}>{t("Davom etish uchun ma'lumotlaringizni to'ldiring")}</div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Ism familiya</label>
+        <label className={styles.label}>{t("Ism familiya")}</label>
         <input className={styles.input} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Telefon raqami</label>
+        <label className={styles.label}>{t("Telefon raqami")}</label>
         <input
           className={styles.input}
           value={phone}
@@ -79,7 +75,7 @@ export function RegisterPage() {
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Til</label>
+        <label className={styles.label}>{t("Til")}</label>
         <div className={styles.langRow}>
           {LANGUAGES.map((l) => (
             <button
@@ -94,20 +90,20 @@ export function RegisterPage() {
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Kim sifatida davom etasiz?</label>
+        <label className={styles.label}>{t("Kim sifatida davom etasiz?")}</label>
         <div className={styles.roleRow}>
           <button className={role === 'sender' ? styles.roleCardActive : styles.roleCard} onClick={() => setRole('sender')}>
             <span className={styles.roleEmoji}>📦</span>
             <div>
-              <div className={styles.roleTitle}>Yuk beruvchi</div>
-              <div className={styles.roleHint}>Yuk jo'natish uchun buyurtma beraman</div>
+              <div className={styles.roleTitle}>{t("Yuk beruvchi")}</div>
+              <div className={styles.roleHint}>{t("Yuk jo'natish uchun buyurtma beraman")}</div>
             </div>
           </button>
           <button className={role === 'driver' ? styles.roleCardActive : styles.roleCard} onClick={() => setRole('driver')}>
             <span className={styles.roleEmoji}>🚛</span>
             <div>
-              <div className={styles.roleTitle}>Haydovchi</div>
-              <div className={styles.roleHint}>Yuk tashib pul topaman</div>
+              <div className={styles.roleTitle}>{t("Haydovchi")}</div>
+              <div className={styles.roleHint}>{t("Yuk tashib pul topaman")}</div>
             </div>
           </button>
         </div>
@@ -116,7 +112,7 @@ export function RegisterPage() {
       {error && <div className={styles.error}>{error}</div>}
 
       <button className={styles.submitBtn} disabled={submitting} onClick={handleSubmit}>
-        {submitting ? 'Yuborilmoqda...' : 'Davom etish'}
+        {submitting ? t("Yuborilmoqda...") : t("Davom etish")}
       </button>
       <LogoutButton />
     </div>

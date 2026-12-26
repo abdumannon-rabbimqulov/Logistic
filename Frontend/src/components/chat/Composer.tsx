@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../../i18n/language";
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { CHAT_LIMITS, type ChatMediaKind } from '../../api/chat';
 import styles from './Chat.module.css';
@@ -48,6 +49,7 @@ export function Composer({
   onTyping,
   onError,
 }: Props) {
+  useLocale();
   const [text, setText] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -124,12 +126,12 @@ export function Composer({
     try {
       if (kind === 'photo') {
         if (!file.type.startsWith('image/') || file.type === 'image/gif') {
-          onError('Faqat rasm (JPEG, PNG, WEBP) yuborish mumkin');
+          onError(t("Faqat rasm (JPEG, PNG, WEBP) yuborish mumkin"));
           return;
         }
         const { blob, width, height } = await compressImage(file);
         if (blob.size > CHAT_LIMITS.photoBytes) {
-          onError('Rasm juda katta (10 MB gacha)');
+          onError(t("Rasm juda katta (10 MB gacha)"));
           return;
         }
         setDraft({
@@ -156,11 +158,11 @@ export function Composer({
         });
       } else if (kind === 'document') {
         if (file.type && file.type !== 'application/pdf') {
-          onError('Faqat PDF hujjat yuborish mumkin');
+          onError(t("Faqat PDF hujjat yuborish mumkin"));
           return;
         }
         if (file.size > CHAT_LIMITS.documentBytes) {
-          onError('Hujjat juda katta (20 MB gacha)');
+          onError(t("Hujjat juda katta (20 MB gacha)"));
           return;
         }
         setDraft({ kind, file, fileName: file.name || 'hujjat.pdf', previewUrl: null });
@@ -187,7 +189,7 @@ export function Composer({
   return (
     <div className={styles.composerWrap}>
       {editing ? (
-        <ReplyPreview title="Tahrirlash" text={editing.text} onClose={onCancelEdit} />
+        <ReplyPreview title={t("Tahrirlash")} text={editing.text} onClose={onCancelEdit} />
       ) : (
         reply && <ReplyPreview title={reply.title} text={reply.text} onClose={onCancelReply} />
       )}
@@ -201,7 +203,7 @@ export function Composer({
                 className={styles.iconBtn}
                 onClick={() => setMenuOpen(true)}
                 disabled={preparing}
-                aria-label="Fayl biriktirish"
+                aria-label={t("Fayl biriktirish")}
               >
                 {preparing ? '…' : '📎'}
               </button>
@@ -212,7 +214,7 @@ export function Composer({
               value={text}
               rows={1}
               maxLength={4096}
-              placeholder="Xabar"
+              placeholder={t("Xabar")}
               onChange={(e) => {
                 setText(e.target.value);
                 if (e.target.value) onTyping();
@@ -227,7 +229,7 @@ export function Composer({
             className={`${styles.iconBtn} ${styles.sendBtn}`}
             onClick={submit}
             disabled={!hasText}
-            aria-label={editing ? 'Saqlash' : 'Yuborish'}
+            aria-label={editing ? t("Saqlash") : t("Yuborish")}
           >
             {editing ? '✓' : '➤'}
           </button>
@@ -290,13 +292,13 @@ export function Composer({
       {menuOpen && (
         <div className={styles.backdrop} onClick={() => setMenuOpen(false)}>
           <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
-            <SheetItem icon="📷" label="Kamera" onClick={() => openPicker('camera')} />
-            <SheetItem icon="🖼" label="Galereyadan rasm" onClick={() => openPicker('gallery')} />
-            <SheetItem icon="🎬" label="Video (50 MB gacha)" onClick={() => openPicker('video')} />
-            <SheetItem icon="📄" label="Hujjat (PDF)" onClick={() => openPicker('document')} />
+            <SheetItem icon="📷" label={t("Kamera")} onClick={() => openPicker('camera')} />
+            <SheetItem icon="🖼" label={t("Galereyadan rasm")} onClick={() => openPicker('gallery')} />
+            <SheetItem icon="🎬" label={t("Video (50 MB gacha)")} onClick={() => openPicker('video')} />
+            <SheetItem icon="📄" label={t("Hujjat (PDF)")} onClick={() => openPicker('document')} />
             <SheetItem
               icon="📍"
-              label="Joylashuvni yuborish"
+              label={t("Joylashuvni yuborish")}
               onClick={() => {
                 setMenuOpen(false);
                 onSendLocation();
@@ -312,6 +314,7 @@ export function Composer({
 }
 
 function SheetItem({ icon, label, onClick, danger }: { icon: string; label: string; onClick: () => void; danger?: boolean }) {
+  useLocale();
   return (
     <button type="button" className={`${styles.sheetItem} ${danger ? styles.sheetItemDanger : ''}`} onClick={onClick}>
       <span className={styles.sheetIcon}>{icon}</span>
@@ -332,14 +335,15 @@ function DraftPreview({
   onCancel: () => void;
   onSend: (caption: string) => void;
 }) {
+  useLocale();
   const [caption, setCaption] = useState('');
   const title =
-    draft.kind === 'photo' ? 'Rasm' : draft.kind === 'video' ? 'Video' : 'Hujjat';
+    draft.kind === 'photo' ? t("Rasm") : draft.kind === 'video' ? t("Video") : t("Hujjat");
 
   return (
     <div className={styles.draft} role="dialog" aria-modal="true">
       <div className={styles.draftHead}>
-        <button type="button" className={styles.closeBtn} onClick={onCancel} aria-label="Bekor qilish">
+        <button type="button" className={styles.closeBtn} onClick={onCancel} aria-label={t("Bekor qilish")}>
           ✕
         </button>
         <span>
@@ -367,7 +371,7 @@ function DraftPreview({
           className={styles.input}
           rows={1}
           maxLength={1024}
-          placeholder="Izoh qo'shing…"
+          placeholder={t("Izoh qo'shing…")}
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
         />
@@ -375,7 +379,7 @@ function DraftPreview({
           type="button"
           className={`${styles.iconBtn} ${styles.sendBtn}`}
           onClick={() => onSend(caption)}
-          aria-label="Yuborish"
+          aria-label={t("Yuborish")}
         >
           ➤
         </button>
