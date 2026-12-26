@@ -20,8 +20,9 @@ import { staticFileUrl } from '../api/truckTypes';
 import { useGeolocation } from '../hooks/useGeolocation';
 import type { GeocodeSuggestion, OrderCreateInput, PriceEstimateOption } from '../types/api';
 import type { OrderPointPrefill, OrderPrefillState } from '../types/navigation';
-import { getCurrentPositionOnce } from '../utils/currentPosition';
+import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
 import { formatEta, formatPrice } from '../utils/format';
+import { openTelegramLocationSettings } from '../utils/telegramLocation';
 import styles from './OrderPage.module.css';
 
 type PointTarget = 'origin' | 'destination' | null;
@@ -55,6 +56,7 @@ export function OrderPage() {
   const [myMapPosition, setMyMapPosition] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [locationSettings, setLocationSettings] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Yuk og'irligi (tonna) — narx og'irlikka ham bog'liq (truck type'ning 1 tonna-km narxi).
   // Kiritish paytida har harfda so'rov ketmasligi uchun 500 ms kechiktiriladi.
@@ -74,7 +76,7 @@ export function OrderPage() {
     const { latitude, longitude } = geolocation.coords;
     reverseGeocode(latitude, longitude)
       .then((res) => {
-        setOrigin({ address: res.address ?? "Joriy joylashuv", latitude, longitude });
+        setOrigin((previous) => previous ?? { address: res.address ?? "Joriy joylashuv", latitude, longitude });
       })
       .catch(() => {
         // aniqlanmasa — foydalanuvchi manzil qatoridan xaritani ochib tanlaydi
@@ -155,6 +157,7 @@ export function OrderPage() {
   async function handleMyLocation() {
     if (locating) return;
     setLocationError(null);
+    setLocationSettings(false);
     setLocating(true);
     try {
       const pos = await getCurrentPositionOnce();
@@ -162,6 +165,7 @@ export function OrderPage() {
       setMyMapPosition({ latitude: pos.latitude, longitude: pos.longitude });
     } catch (err) {
       setLocationError(err instanceof Error ? err.message : 'Joylashuv aniqlanmadi');
+      setLocationSettings(err instanceof PositionError && err.canOpenSettings);
     } finally {
       setLocating(false);
     }
@@ -258,7 +262,7 @@ export function OrderPage() {
 
       <div className={styles.sheet}>
         <div className={styles.sheetHead}><h2>Manzillar</h2><button type="button" className={styles.swapBtn} onClick={handleSwap} aria-label="Manzillarni almashtirish"><SwapIcon /> Almashtirish</button></div>
-        {locationError && <div className={styles.errorBanner} role="alert">{locationError}</div>}
+        {locationError && <div className={styles.errorBanner} role="alert">{locationError}{locationSettings && <button type="button" className={styles.gpsSettings} onClick={openTelegramLocationSettings}>Sozlamalarni ochish</button>}</div>}
         <div className={styles.addressBlock}>
           <div className={styles.addressRow}>
           <button type="button" className={styles.addressMain} onClick={() => { setPickerDraft(null); setAddressSearchTarget('origin'); }}>

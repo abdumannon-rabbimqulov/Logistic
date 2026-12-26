@@ -29,7 +29,7 @@ import json
 import logging
 import signal
 
-from services import telegram_broadcast
+from services import announcements, telegram_broadcast
 from typing import Optional
 
 from aio_pika.abc import AbstractIncomingMessage
@@ -215,6 +215,7 @@ async def main() -> None:
     sweep_task = asyncio.create_task(_sweep_loop(stop))
     relay_task = asyncio.create_task(_outbox_loop(stop))
     telegram_task = asyncio.create_task(telegram_broadcast.run(stop))
+    notification_task = asyncio.create_task(announcements.run(stop))
     try:
         await stop.wait()
     finally:
@@ -227,7 +228,7 @@ async def main() -> None:
             logger.exception("Consumer'ni to'xtatishda xato")
         await asyncio.sleep(1)
 
-        for task in (sweep_task, relay_task, telegram_task):
+        for task in (sweep_task, relay_task, telegram_task, notification_task):
             task.cancel()
             try:
                 await task

@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { updateDriverAvailability } from '../api/drivers';
 import { acceptDispatch, getActiveDispatch, listMyOrders, rejectDispatch } from '../api/orders';
+import { SupportBellButton } from '../components/SupportBellButton';
 import { DispatchOfferCard } from '../components/DispatchOfferCard';
 import { DriverBottomNav } from '../components/DriverBottomNav';
 import { GoOnlineSheet, type GoOnlineResult } from '../components/GoOnlineSheet';
 import { MapLibreMap } from '../components/MapLibreMap';
 import { ChevronRightIcon, PowerIcon } from '../components/icons';
 import { useDispatchSignal } from '../hooks/useDispatchSignal';
-import { useLiveLocation } from '../hooks/useLiveLocation';
+import { useDriverLocation } from './DriverLocationContext';
+import { openTelegramLocationSettings } from '../utils/telegramLocation';
 import type { DispatchAttemptResponse, OrderListItem } from '../types/api';
 import { formatPrice, statusLabel } from '../utils/format';
 import { useDriverCabinet } from './DriverCabinetContext';
@@ -42,17 +44,18 @@ export function DriverHomePage() {
 
   // Jonli joylashuv: xaritadagi ko'k nuqta. Liniyadagi holatda koordinata
   // `/drivers/ws/location` orqali backendga ham uzatiladi (admin jonli xaritasi).
-  const { coords, error: geoError } = useLiveLocation({ broadcast: cabinet.is_available });
+  const { coords, error: geoError, loading: gpsLoading, canOpenSettings, retry: retryGps, setTripActive } = useDriverLocation();
 
   // Faol (ACCEPTED/IN_PROGRESS) buyurtmani aniqlash — bosh sahifada tez o'tish uchun.
   const loadActiveOrder = useCallback(async () => {
     try {
       const orders = await listMyOrders();
       setActiveOrder(orders.find((o) => ACTIVE_STATUSES.has(o.status)) ?? null);
+      setTripActive(orders.some((o) => o.status === 'ACCEPTED' || o.status === 'IN_PROGRESS'));
     } catch {
       // ro'yxat yuklanmasa ham qolgan UI ishlaydi
     }
-  }, []);
+  }, [setTripActive]);
 
   useEffect(() => {
     void loadActiveOrder();
@@ -139,6 +142,7 @@ export function DriverHomePage() {
     try {
       const order = await acceptDispatch(attempt.id);
       setAttempt(null);
+      setTripActive(true);
       navigate(`/active/${order.id}`, { state: { from: "home" } });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Qabul qilib bo'lmadi — taklif eskirgan bo'lishi mumkin");
@@ -218,13 +222,15 @@ export function DriverHomePage() {
             <span className={styles.statusDot} />
             {cabinet.is_available ? 'Liniyada' : 'Oflayn'}
           </div>
-          {!coords && !geoError && <div className={styles.geoChip}>GPS aniqlanmoqda…</div>}
+          {!coords && !geoError && gpsLoading && <div className={styles.geoChip}>GPS aniqlanmoqda…</div>}
+          {coords && <div className={styles.geoChip}>GPS faol</div>}
         </div>
+        <div className={styles.bell}><SupportBellButton /></div>
       </div>
 
       {/* Pastki suzuvchi qatlam: taklif / faol buyurtma / liniyaga chiqish */}
       <div className={styles.floatLayer}>
-        {geoError && <div className={styles.geoWarn}>{geoError}</div>}
+        {geoError && <div className={styles.geoWarn} role="alert">{geoError}<div className={styles.gpsActions}>{canOpenSettings && <button type="button" onClick={openTelegramLocationSettings}>Sozlamalar</button>}<button type="button" onClick={retryGps}>GPSni qayta aniqlash</button></div></div>}
         {error && <div className={styles.errorBanner}>{error}</div>}
 
         {activeOrder && !attempt && (

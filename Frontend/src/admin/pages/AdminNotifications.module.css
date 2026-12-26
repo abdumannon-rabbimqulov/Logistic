@@ -1,0 +1,16 @@
+.panel { background:var(--color-bg); border:1px solid var(--color-border); border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+.panel h2 { margin:0; font-size:19px; font-weight:700; }
+.form { display:flex; flex-direction:column; gap:13px; max-width:680px; }
+.form label { display:flex; flex-direction:column; gap:7px; font-size:14px; font-weight:600; }
+.input { width:100%; min-height:44px; padding:11px 12px; border:1px solid var(--color-border); border-radius:12px; font:inherit; background:var(--color-bg-sunken); color:var(--color-text-primary); }
+textarea.input { resize:vertical; font-weight:400; }
+.formFoot,.historyHead,.controls { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.formFoot small,.historyHead small,.muted { color:var(--color-text-secondary); font-size:13px; }
+.confirm { background:var(--color-accent-tint); padding:14px; border:1px solid #e6c6b0; border-radius:12px; display:flex; flex-direction:column; gap:12px; }
+.confirm p,.historyText { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.5; margin:0; }
+.success { color:var(--color-success); background:#e5f5ed; border-radius:12px; padding:12px; font-weight:600; margin:0; }
+.historyItem { border:1px solid var(--color-border); border-radius:12px; padding:13px; display:flex; gap:10px; flex-direction:column; }
+.statuses { display:flex; flex-wrap:wrap; gap:6px 10px; }
+.statuses span { background:var(--color-bg-sunken); border-radius:8px; padding:6px 9px; font-size:12px; color:var(--color-text-secondary); }
+.statuses b { color:var(--color-text-primary); }
+@media (max-width:480px) { .panel {padding:12px;} .formFoot {align-items:stretch;} .formFoot button,.controls button {white-space:normal; height:auto; min-height:44px; justify-content:center; flex:1;} }

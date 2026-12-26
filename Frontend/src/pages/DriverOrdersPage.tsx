@@ -1,3 +1,4 @@
+import { SupportBellButton } from '../components/SupportBellButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -52,7 +53,7 @@ export function DriverOrdersPage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.title}>Buyurtmalar</div>
+        <div className={styles.titleRow}><div className={styles.title}>Buyurtmalar</div><SupportBellButton /></div>
 
         <div className={styles.tabs}>
           <button className={isMine ? styles.tabActive : styles.tab} aria-pressed={isMine} onClick={() => setTab('mine')}>

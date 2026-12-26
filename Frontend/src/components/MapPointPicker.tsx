@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { reverseGeocode } from '../api/orders';
-import { getCurrentPositionOnce } from '../utils/currentPosition';
+import { getCurrentPositionOnce, PositionError } from '../utils/currentPosition';
+import { openTelegramLocationSettings } from '../utils/telegramLocation';
 import { getTelegramWebApp } from '../telegram';
 import { useMapLibreMap } from '../hooks/useMapLibreMap';
 import { BackIcon, LocationIcon, SearchIcon } from './icons';
@@ -61,6 +62,7 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
   const [addressFallback, setAddressFallback] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [locationSettings, setLocationSettings] = useState(false);
   const seqRef = useRef(0);
 
   // 1) Xarita: bir marta yaratiladi; MapLibre kutubxonasi shu yerda lazy-load bo'ladi.
@@ -132,12 +134,14 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
   async function goToMyLocation() {
     if (locating) return;
     setLocationError(null);
+    setLocationSettings(false);
     setLocating(true);
     try {
       const pos = await getCurrentPositionOnce();
       liveMapRef.current?.easeTo({ center: [pos.longitude, pos.latitude], zoom: POINT_ZOOM, bearing: 0, duration: 250 });
     } catch (err) {
       setLocationError(err instanceof Error ? err.message : 'Joylashuv aniqlanmadi');
+      setLocationSettings(err instanceof PositionError && err.canOpenSettings);
     } finally {
       setLocating(false);
     }
@@ -217,7 +221,7 @@ export function MapPointPicker({ title, initial, myLocation, tone = 'origin', on
         {mapFailed ? (
           <div className={styles.error} role="alert">Xarita yuklanmadi. Internetni tekshirib, oynani qayta oching.</div>
         ) : locationError ? (
-          <div className={styles.error} role="status">{locationError}</div>
+          <div className={styles.error} role="status">{locationError}{locationSettings && <button type="button" className={styles.gpsSettings} onClick={openTelegramLocationSettings}>Sozlamalarni ochish</button>}</div>
         ) : addressFallback ? (
           <div className={styles.hint} role="status">Ko‘cha nomi topilmadi — aniq nuqta koordinata bilan saqlanadi.</div>
         ) : (

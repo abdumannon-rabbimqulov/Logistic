@@ -1,3 +1,4 @@
+import { SupportBellButton } from '../components/SupportBellButton';
 import { LogoutButton } from '../components/LogoutButton';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -22,7 +23,7 @@ export function DriverProfilePage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.title}>Profil</div>
+        <div className={styles.titleRow}><div className={styles.title}>Profil</div><SupportBellButton /></div>
 
         {/* Bosh karta: avatar, ism, reyting */}
         <div className={styles.headerCard}>

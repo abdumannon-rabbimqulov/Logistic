@@ -8,6 +8,7 @@ import { useChatDeepLink } from './components/chat/useChatDeepLink';
 import { getInitData } from './telegram';
 import { LogoutButton } from './components/LogoutButton';
 
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
 const LiveMapPage = lazy(() => import('./pages/LiveMapPage').then((module) => ({ default: module.LiveMapPage })));
 const LocalLoginPage = lazy(() => import('./pages/LocalLoginPage').then((module) => ({ default: module.LocalLoginPage })));
@@ -40,6 +41,7 @@ function SenderApp() {
       <Route path="/orders/:orderId/chat" element={<OrderChatPage />} />
       <Route path="/map" element={<LiveMapPage role="sender" />} />
       {/* Yordam xizmati — har foydalanuvchiga bitta chat. Eski `/messages/:id` havolalari ham shu yerga. */}
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/messages" element={<SupportChatPage />} />
       <Route path="/messages/:ticketId" element={<Navigate to="/messages" replace />} />
       <Route path="/profile" element={<ProfilePage />} />

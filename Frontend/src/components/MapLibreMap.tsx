@@ -33,6 +33,7 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
   const { mapRef, moduleRef, ready, failed, retry } = useMapLibreMap(containerRef);
   const markersRef = useRef<Map<string, { marker: import('maplibre-gl').Marker; lat: number; lon: number; appearance: string }>>(new Map());
   const centeredOnUserRef = useRef(false);
+  const pendingFocusRef = useRef<Point | null>(null);
   const mapInstanceRef = useRef<import('maplibre-gl').Map | null>(null);
   const cameraSignatureRef = useRef('');
   const routeSignatureRef = useRef('');
@@ -40,8 +41,11 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
   callbacksRef.current = { onOriginMove: props.onOriginMove, onDestinationMove: props.onDestinationMove, onOriginClick: props.onOriginClick, onDestinationClick: props.onDestinationClick };
 
   useImperativeHandle(ref, () => ({
-    focusLocation: (latitude, longitude) => mapRef.current?.easeTo({ center: [longitude, latitude], zoom: 16, duration: 300 }),
-  }), [mapRef]);
+    focusLocation: (latitude, longitude) => {
+      pendingFocusRef.current = { latitude, longitude };
+      if (ready) mapRef.current?.easeTo({ center: [longitude, latitude], zoom: 16, bearing: 0, duration: 300 });
+    },
+  }), [mapRef, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -53,6 +57,7 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
       mapInstanceRef.current = map;
       cameraSignatureRef.current = '';
       routeSignatureRef.current = '';
+      centeredOnUserRef.current = false;
     }
     const routeGeo: Feature<LineString> = {
       type: 'Feature', properties: {},
@@ -81,7 +86,12 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
       const point = item.point!;
       const old = markersRef.current.get(item.key);
       const appearance = `${item.color}|${item.glyph}|${Boolean(item.draggable)}`;
-      if (old && old.lat === point.latitude && old.lon === point.longitude && old.appearance === appearance) continue;
+      if (old && old.appearance === appearance) {
+        if (old.lat !== point.latitude || old.lon !== point.longitude) {
+          old.marker.setLngLat([point.longitude, point.latitude]); old.lat = point.latitude; old.lon = point.longitude;
+        }
+        continue;
+      }
       old?.marker.remove();
       const el = markerElement(item.color, item.glyph);
       if (item.draggable) {
@@ -101,6 +111,13 @@ export const MapLibreMap = forwardRef<MapLibreMapHandle, Props>(function MapLibr
     }
     const coords = props.route && props.route.length > 1 ? props.route : desired.map(({ point }) => [point!.latitude, point!.longitude] as [number, number]);
     const cameraSignature = JSON.stringify({ route: props.route, origin: props.origin, destination: props.destination });
+    if (pendingFocusRef.current) {
+      const point = pendingFocusRef.current; pendingFocusRef.current = null;
+      cameraSignatureRef.current = cameraSignature;
+      centeredOnUserRef.current = true;
+      map.easeTo({ center: [point.longitude, point.latitude], zoom: 16, bearing: 0, duration: 300 });
+      return;
+    }
     if (cameraSignature !== cameraSignatureRef.current && coords.length > 1) {
       const bounds = coords.reduce((b, [lat, lon]) => b.extend([lon, lat]), new LngLatBounds([coords[0][1], coords[0][0]], [coords[0][1], coords[0][0]]));
       map.fitBounds(bounds, { bearing: map.getBearing(), padding: 48, maxZoom: 14, duration: 250 });

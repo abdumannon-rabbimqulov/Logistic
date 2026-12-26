@@ -1,0 +1,23 @@
+.page { min-height: 100dvh; background: var(--color-bg-sunken); padding: var(--page-top) var(--page-gutter) calc(24px + var(--safe-bottom)); display:flex; flex-direction:column; gap:12px; }
+.header { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.header h1 { font-size:21px; font-weight:750; flex:1; margin:0; min-width:0; }
+.icon { width:44px; height:44px; flex-shrink:0; border:1px solid var(--color-border); background:var(--color-bg); border-radius:13px; display:grid; place-items:center; }
+.icon:disabled { opacity:.45; }
+.support,.item { border:1px solid var(--color-border); background:var(--color-bg); border-radius:15px; padding:13px; width:100%; display:flex; align-items:flex-start; gap:10px; text-align:left; color:var(--color-text-primary); }
+.support { align-items:center; }
+.symbol { width:40px; height:40px; border-radius:12px; background:var(--color-bg-sunken); display:grid; place-items:center; flex-shrink:0; }
+.supportText,.itemText { min-width:0; flex:1; display:flex; flex-direction:column; gap:5px; }
+.supportText strong,.itemText strong { font-size:14px; }
+.supportText small,.itemText time { font-size:12px; color:var(--color-text-secondary); }
+.sectionTitle { font-size:16px; font-weight:700; margin-top:7px; }
+.list { display:flex; flex-direction:column; gap:9px; }
+.unreadItem { composes:item; background:#FFF7F2; border-color:#E5C3AA; }
+.unreadItem .symbol { background:var(--color-accent-tint); }
+.itemTop { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--color-accent); flex-shrink:0; }
+.preview,.fullText { font-size:14px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.empty { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; color:var(--color-text-secondary); padding:24px 9px; }
+.empty strong { color:var(--color-text-primary); }
+.error { padding:12px; background:var(--color-danger-tint); color:var(--color-danger); border-radius:12px; font-size:13px; display:flex; flex-direction:column; gap:9px; }
+.error button,.loadMore { padding:12px; border:1px solid var(--color-border); background:var(--color-bg); border-radius:12px; font-weight:700; color:var(--color-accent); min-height:44px; }

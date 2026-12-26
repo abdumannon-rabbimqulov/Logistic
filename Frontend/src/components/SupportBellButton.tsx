@@ -1,50 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getUnreadSummary, useSupportEvents } from '../api/support';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getNotificationUnread } from '../api/notifications';
+import { getUnreadSummary } from '../api/support';
 import { BellIcon } from './icons';
 import styles from './SupportBellButton.module.css';
 
-// Yordam chatiga (support) yagona kirish nuqtasi — ekranning yuqori o'ng
-// burchagidagi qo'ng'iroq tugmasi. Pastki menyuda "Xabarlar" bandi yo'q
-// (`BottomNav.tsx`), shuning uchun sender ko'radigan har bir asosiy ekranda shu
-// tugma turishi kerak — aks holda bo'lim faqat bosh sahifadan ochilardi.
-//
-// Badge — yordam chatidagi o'qilmagan javoblar soni (`GET /support/unread`). Support WS
-// hodisasi kelganda qayta so'raladi (bir nechta hodisa ketma-ket kelsa — bitta so'rov).
-
+/** A bell opens the inbox, NEVER a chat. Support replies remain a separate link in that inbox. */
 export function SupportBellButton() {
   const navigate = useNavigate();
-  const [unread, setUnread] = useState(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const refresh = useCallback(() => {
-    getUnreadSummary()
-      .then((s) => setUnread(s.tickets))
-      .catch(() => undefined); // badge — ikkinchi darajali, xato ko'rsatilmaydi
+  const { pathname } = useLocation();
+  const [announcements, setAnnouncements] = useState(0);
+  const [support, setSupport] = useState(0);
+  const refresh = useCallback(async () => {
+    if (document.hidden) return;
+    const [a, b] = await Promise.allSettled([getNotificationUnread(), getUnreadSummary()]);
+    if (a.status === 'fulfilled') setAnnouncements(a.value.count);
+    if (b.status === 'fulfilled') setSupport(b.value.tickets);
   }, []);
-
   useEffect(() => {
-    refresh();
-    return () => clearTimeout(timer.current);
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 45_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
   }, [refresh]);
-
-  useSupportEvents((event) => {
-    if (event.type === 'message.created' || event.type === 'ticket.updated' || event.type === 'resync') {
-      clearTimeout(timer.current);
-      timer.current = setTimeout(refresh, 400);
-    }
-  });
-
-  const label = unread > 0 ? `Yordam xizmati, ${unread} ta o'qilmagan javob` : 'Yordam xizmati';
-
+  const unread = announcements + support;
   return (
-    <button className={styles.iconCircle} onClick={() => navigate('/messages')} aria-label={label}>
+    <button type="button" className={styles.iconCircle} onClick={() => navigate('/notifications', { state: { from: pathname } })}
+      aria-label={unread ? `Bildirishnomalar, ${unread} ta o‘qilmagan` : 'Bildirishnomalar'}>
       <BellIcon />
-      {unread > 0 && (
-        <span className={styles.badge} aria-hidden="true">
-          {unread > 9 ? '9+' : unread}
-        </span>
-      )}
+      {unread > 0 && <span className={styles.badge} aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
     </button>
   );
 }

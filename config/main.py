@@ -38,6 +38,8 @@ from driver.router import router as driver_router  # noqa: E402
 from manager.router import router as manager_router  # noqa: E402
 from order.router import router as order_router  # noqa: E402
 from users.router import router as auth_router  # noqa: E402
+from users.notifications_router import router as notifications_router  # noqa: E402
+from Admin_panel.notifications_router import router as admin_notifications_router  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -131,6 +133,8 @@ app.add_middleware(MetricsMiddleware)
 # Barcha API router'lari bitta jadvalda: (router, qo'shimcha prefiks, teglar).
 # Kim ishlatishini bilish uchun har router faylining boshidagi docstring'ga qarang.
 API_ROUTERS = [
+    (notifications_router, "", None),
+    (admin_notifications_router, "", None),
     (auth_router, "/auth", ["Auth"]),   # users/router.py       — login, profil, parol (hamma)
     (order_router, "", None),           # order/router.py       — /orders (sender, driver)
     (driver_router, "", None),          # driver/router.py      — /drivers (driver, truck-types)

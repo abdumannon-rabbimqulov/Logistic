@@ -282,3 +282,8 @@
 .floatLayer > * { pointer-events: auto; }
 .activeCard { background: var(--color-dark-card); }
 .activeInfo { min-width: 0; overflow-wrap: anywhere; }
+
+.bell { margin-left:auto; pointer-events:auto; flex-shrink:0; }
+
+.gpsActions {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.gpsActions button {min-height:42px;padding:8px 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-bg-sunken);font-weight:700;color:var(--color-text-primary);}

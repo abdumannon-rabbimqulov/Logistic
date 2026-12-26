@@ -1,3 +1,4 @@
+import { SupportBellButton } from '../components/SupportBellButton';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMe, updateMe } from '../api/auth';
@@ -76,7 +77,7 @@ export function ProfilePage() {
   return (
     <div className={styles.page}>
       <div className={styles.scroll}>
-        <div className={styles.title}>Profil</div>
+        <div className={styles.titleRow}><div className={styles.title}>Profil</div><SupportBellButton /></div>
 
         {(profileError || ordersError) && <div className={styles.loadError} role="alert">
           {profileError ? 'Profil yuklanmadi.' : 'Buyurtmalar statistikasi yuklanmadi.'}

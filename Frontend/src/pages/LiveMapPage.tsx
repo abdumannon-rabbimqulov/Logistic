@@ -90,6 +90,8 @@ export function LiveMapPage({ role }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { mapRef, moduleRef, ready: mapReady, failed: mapFailed, retry: retryMap } = useMapLibreMap(containerRef);
   const fittedRef = useRef(false);
+  const pendingFocusRef = useRef<[number, number] | null>(null);
+  const userFocusedRef = useRef(false);
   const overviewBoundsRef = useRef<[[number, number], [number, number]]>(UZ_BOUNDS);
 
   useEffect(() => {
@@ -256,7 +258,7 @@ export function LiveMapPage({ role }: Props) {
 
   // Mamlakatning barcha chegaralarini telefon ekraniga aylantirilgan kamera bilan sig'dirish.
   useEffect(() => {
-    if (!mapReady || !mapRef.current || !regionShapes.length || fittedRef.current) return;
+    if (!mapReady || !mapRef.current || !regionShapes.length) return;
     const coords: [number, number][] = [];
     for (const feature of regionShapes) {
       const geometry = feature.geometry;
@@ -271,8 +273,8 @@ export function LiveMapPage({ role }: Props) {
       minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
     }
     overviewBoundsRef.current = [[minLon, minLat], [maxLon, maxLat]];
+    if (!fittedRef.current && !userFocusedRef.current) fitUzbekistan(0);
     fittedRef.current = true;
-    fitUzbekistan(0);
   }, [mapReady, mapRef, regionShapes, fitUzbekistan]);
 
   // Tanlangan yuk to'liq ko'rinsin: A, mashina, B
@@ -300,21 +302,39 @@ export function LiveMapPage({ role }: Props) {
 
   useEffect(() => {
     if (!mapReady) return;
-    const id = window.requestAnimationFrame(() => showUzbekistanOverview());
+    const id = window.requestAnimationFrame(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      map.resize();
+      if (pendingFocusRef.current) {
+        map.easeTo({ center: pendingFocusRef.current, zoom: 15, bearing: 0, duration: 300 });
+        pendingFocusRef.current = null;
+      } else if (!userFocusedRef.current) showUzbekistanOverview();
+    });
     return () => window.cancelAnimationFrame(id);
     // Faqat to‘liq ekran holati almashganda.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedMap, mapReady]);
 
+  useEffect(() => {
+    if (!mapReady || !mapRef.current || !pendingFocusRef.current || !myPosition) return;
+    const map = mapRef.current;
+    map.resize();
+    map.easeTo({ center: pendingFocusRef.current, zoom: 15, bearing: 0, duration: 300 });
+    pendingFocusRef.current = null;
+  }, [mapReady, mapRef, myPosition]);
+
   function resetUzbekistanView() {
     setSelectedId(null);
+    pendingFocusRef.current = null;
+    userFocusedRef.current = false;
     setLocationError(null);
     fittedRef.current = true;
     showUzbekistanOverview();
   }
 
   async function focusMyLocation() {
-    if (locating || !mapReady || !mapRef.current) return;
+    if (locating) return;
     setLocationError(null);
     setCanOpenLocationSettings(false);
     setLocating(true);
@@ -322,9 +342,12 @@ export function LiveMapPage({ role }: Props) {
       const position = await getCurrentPositionOnce();
       if (!Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) throw new PositionError('Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring.');
       fittedRef.current = true;
+      userFocusedRef.current = true;
       setSelectedId(null);
       setMyPosition({ lon: position.longitude, lat: position.latitude, accuracy: position.accuracy });
-      mapRef.current?.easeTo({ center: [position.longitude, position.latitude], zoom: 15, bearing: 0, duration: 300 });
+      const center: [number, number] = [position.longitude, position.latitude];
+      if (mapReady && mapRef.current) mapRef.current.easeTo({ center, zoom: 15, bearing: 0, duration: 300 });
+      else pendingFocusRef.current = center;
     } catch (error) {
       setLocationError(error instanceof Error ? error.message : 'Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring.');
       setCanOpenLocationSettings(error instanceof PositionError && error.canOpenSettings);
@@ -364,7 +387,7 @@ export function LiveMapPage({ role }: Props) {
       <button type="button" className={styles.resetMapButton} onClick={resetUzbekistanView} disabled={!mapReady} aria-label="O‘zbekiston xaritasiga qaytish" title="Standart O‘zbekiston xaritasi">
         <span aria-hidden="true">🇺🇿</span>
       </button>
-      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={!mapReady || locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
+      <button type="button" className={styles.locateButton} onClick={focusMyLocation} disabled={locating} aria-label="Mening joylashuvim" title="Mening joylashuvim">
         {locating ? <span className={styles.spinner} aria-hidden="true" /> : <LocationIcon size={23} />}
       </button>
       </div>}
