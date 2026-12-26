@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './BottomSheetModal.module.css';
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function BottomSheetModal({ title, onClose, children }: Props) {
+  useLocale();
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +70,7 @@ export function BottomSheetModal({ title, onClose, children }: Props) {
         <div className={styles.dragHandle} />
         <div className={styles.header}>
           <h2 className={styles.title} id={titleId}>{title}</h2>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Yopish">
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={t("Yopish")}>
             ✕
           </button>
         </div>

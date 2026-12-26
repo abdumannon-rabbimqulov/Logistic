@@ -297,28 +297,10 @@
 /* Telefonlarda xaritaga ko'proq joy qoldiramiz. */
 
 
-.resetMapButton {
-  position: absolute;
-  z-index: 12;
-  right: 16px;
-  bottom: calc(var(--bottom-nav-height) + 132px);
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-bg);
-  box-shadow: var(--shadow-md);
-  font-size: 24px;
-  cursor: pointer;
-}
-.resetMapButton:disabled { opacity: .55; }
-.resetMapButton:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
 /* Telefon ekranida xaritaga maksimal balandlik ajratish. */
 .expandedPage .map { bottom: 0; inset: 0; }
 .expandedPage .locateButton { bottom: 76px; }
-.expandedPage .resetMapButton { bottom: 136px; }
 .expandedPage .locationError { bottom: 196px; }
 .expandedPage .card { bottom: 12px; }
 .expandMapButton {
@@ -348,7 +330,7 @@
 .modes { border-radius: 16px; gap: 3px; padding: 3px; }
 .mode, .modeActive { min-width: 0; min-height: 44px; border-radius: 12px; font-size: 13px; }
 .mapActions { position: absolute; right: 12px; bottom: calc(var(--map-nav) + 54px); z-index: 12; display: flex; flex-direction: column; gap: 8px; }
-.mapActions .expandMapButton, .mapActions .resetMapButton, .mapActions .locateButton { position: static; width: 46px; height: 46px; border-radius: 15px; border: 1px solid var(--color-border); }
+.mapActions .expandMapButton, .mapActions .locateButton { position: static; width: 46px; height: 46px; border-radius: 15px; border: 1px solid var(--color-border); }
 .counter { left: 12px; bottom: calc(var(--map-nav) + 36px); max-width: calc(100% - 84px); font-size: 12px; }
 .legend { position: absolute; left: 12px; bottom: calc(var(--map-nav) + 8px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 9px; border-radius: 10px; background: var(--color-bg); font-size: 11px; color: var(--color-text-primary); }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }

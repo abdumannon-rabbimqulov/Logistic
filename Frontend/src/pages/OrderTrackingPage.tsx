@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -46,6 +47,7 @@ const SAFETY_POLL_INTERVAL_MS = 60_000;
 
 /** ISO vaqtdan faqat soat:daqiqa (bosqichlar ro'yxati uchun). */
 export function OrderTrackingPage() {
+  useLocale();
   const { orderId } = useParams<{ orderId: string }>();
   const navigate = useNavigate();
   const [order, setOrder] = useState<OrderDetail | null>(null);
@@ -71,7 +73,7 @@ export function OrderTrackingPage() {
       const data = await getOrder(Number(orderId));
       setOrder(data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Buyurtma topilmadi");
+      setError(err instanceof ApiError ? err.message : t("Buyurtma topilmadi"));
     }
   }, [orderId]);
 
@@ -93,7 +95,7 @@ export function OrderTrackingPage() {
             : await resumeDispatch(Number(orderId));
         setOrder(updated);
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Amal bajarilmadi, qayta urinib ko'ring");
+        setError(err instanceof ApiError ? err.message : t("Amal bajarilmadi, qayta urinib ko'ring"));
       } finally {
         setDispatchBusy(false);
       }
@@ -179,7 +181,7 @@ export function OrderTrackingPage() {
       const updated = await bumpPrice(order.id, newPrice);
       setOrder(updated);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Narxni oshirib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("Narxni oshirib bo'lmadi"));
     } finally {
       setBumping(false);
     }
@@ -196,7 +198,7 @@ export function OrderTrackingPage() {
       // `CANCELLED` bo'lgach so'rovlar (polling) `useEffect` ichida o'zi to'xtaydi.
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Buyurtmani bekor qilib bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("Buyurtmani bekor qilib bo'lmadi"));
     } finally {
       setCancelling(false);
     }
@@ -244,10 +246,10 @@ export function OrderTrackingPage() {
     return (
       <div className={styles.page}>
         <div className={styles.topBar}>
-          <button className={styles.backBtn} aria-label="Buyurtmalarga qaytish" onClick={() => navigate('/orders', { replace: true })}>
+          <button className={styles.backBtn} aria-label={t("Buyurtmalarga qaytish")} onClick={() => navigate('/orders', { replace: true })}>
             <BackIcon />
           </button>
-          <span className={styles.title}>Buyurtma</span>
+          <span className={styles.title}>{t("Buyurtma")}</span>
         </div>
         {error && (
           <div className={styles.section}>
@@ -317,15 +319,15 @@ export function OrderTrackingPage() {
             driverStale={eta?.location_stale ?? false}
           />
         ) : (
-          <div className={styles.mapPlaceholder}>Marshrut xaritasi mavjud emas</div>
+          <div className={styles.mapPlaceholder}>{t("Marshrut xaritasi mavjud emas")}</div>
         )}
       </div>
 
       <div className={styles.topBar}>
-        <button className={styles.backBtn} aria-label="Buyurtmalarga qaytish" onClick={() => navigate('/orders', { replace: true })}>
+        <button className={styles.backBtn} aria-label={t("Buyurtmalarga qaytish")} onClick={() => navigate('/orders', { replace: true })}>
           <BackIcon />
         </button>
-        <span className={styles.title}>Buyurtma #{order.id}</span>
+        <span className={styles.title}>{t("Buyurtma #")}{order.id}</span>
       </div>
 
       <BottomSheet
@@ -354,17 +356,17 @@ export function OrderTrackingPage() {
             {/* Qidiruv kutilayotgan (PENDING + dispatch_starts_at) holat SCHEDULED dan
                 farqli: SCHEDULED da haydovchi allaqachon bor, bu yerda esa hali yo'q. */}
             {scheduledStart
-              ? `Haydovchi qidiruvi ${describePickupAt(scheduledStart)} da boshlanadi`
+              ? f('Haydovchi qidiruvi {0} da boshlanadi', describePickupAt(scheduledStart))
               : awaitingBump
-                ? 'Hozircha haydovchi topilmadi'
+                ? t("Hozircha haydovchi topilmadi")
                 : dispatchPaused
-                  ? "Qidiruv to'xtatilgan"
+                  ? t("Qidiruv to'xtatilgan")
                   : order.status === 'CANCELLED' && order.cancel_reason
-                    ? `Bekor qilindi: ${order.cancel_reason}`
+                    ? f('Bekor qilindi: {0}', order.cancel_reason)
                     : (order.status === 'ACCEPTED' || order.status === 'SCHEDULED') && !order.started_at
                       ? order.departure_at
-                        ? `Haydovchi ${describePickupAt(new Date(order.departure_at))} da yo'lga chiqadi`
-                        : "Haydovchi yo'lga chiqishga tayyorlanmoqda"
+                        ? f("Haydovchi {0} da yo'lga chiqadi", describePickupAt(new Date(order.departure_at)))
+                        : t("Haydovchi yo'lga chiqishga tayyorlanmoqda")
                       : orderStatusMeta(order.status).hint}
           </div>
 
@@ -374,9 +376,7 @@ export function OrderTrackingPage() {
               ko'rsatkichi bu yerda chalg'ituvchi bo'lardi ("0/5 haydovchi javob
               kutilmoqda" — aslida hech kimga yuborilmagan). */}
           {scheduledStart && (
-            <div className={styles.scheduledNote}>
-              Yuk {describePickupAt(new Date(order.pickup_at))} ga rejalashtirilgan.
-            </div>
+            <div className={styles.scheduledNote}>{f('Yuk {0} ga rejalashtirilgan.', describePickupAt(new Date(order.pickup_at)))}</div>
           )}
 
           {isSearching && !awaitingBump && !scheduledStart && (
@@ -385,8 +385,7 @@ export function OrderTrackingPage() {
                 <div className={styles.progressFill} style={{ width: `${progressPercent}%` }} />
               </div>
               <div className={styles.progressHint}>
-                {order.dispatch_round}/{MAX_ROUNDS} haydovchidan javob kutilmoqda
-              </div>
+                {order.dispatch_round}/{MAX_ROUNDS}{" "}{t("haydovchidan javob kutilmoqda")}</div>
             </>
           )}
 
@@ -396,33 +395,23 @@ export function OrderTrackingPage() {
               qilish — alohida masala, backend uni IN_PROGRESS da taqiqlaydi). */}
           {canEdit && (
             <div className={styles.editRow}>
-              <button className={styles.editBtn} onClick={() => setEditingOrder(true)}>
-                Buyurtmani tahrirlash
-              </button>
+              <button className={styles.editBtn} onClick={() => setEditingOrder(true)}>{t("Buyurtmani tahrirlash")}</button>
               <button
                 className={styles.editBtn}
                 disabled={!canEditPrice}
                 onClick={() => setEditingPrice(true)}
-              >
-                Narxni belgilash
-              </button>
+              >{t("Narxni belgilash")}</button>
             </div>
           )}
 
           {/* Tugma nega o'chiq ekani darhol tushuntiriladi — aks holda foydalanuvchi
               buzuq deb o'ylardi. */}
           {canEdit && !canEditPrice && (
-            <div className={styles.dispatchNote}>
-              Hozir haydovchilarga taklif yuborilmoqda. Narxni o'zgartirish uchun avval
-              qidiruvni to'xtating yoki taymer tugashini kuting.
-            </div>
+            <div className={styles.dispatchNote}>{t("Hozir haydovchilarga taklif yuborilmoqda. Narxni o'zgartirish uchun avval qidiruvni to'xtating yoki taymer tugashini kuting.")}</div>
           )}
 
           {dispatchPaused && (
-            <div className={styles.pausedNote}>
-              Qidiruv to'xtatilgan. Endi narxni o'zgartirishingiz mumkin — tayyor
-              bo'lgach qidiruvni davom ettiring.
-            </div>
+            <div className={styles.pausedNote}>{t("Qidiruv to'xtatilgan. Endi narxni o'zgartirishingiz mumkin — tayyor bo'lgach qidiruvni davom ettiring.")}</div>
           )}
 
           {canPauseDispatch && (
@@ -431,7 +420,7 @@ export function OrderTrackingPage() {
               disabled={dispatchBusy}
               onClick={() => void changeDispatch('pause')}
             >
-              {dispatchBusy ? 'To’xtatilmoqda...' : 'Qidiruvni to’xtatish'}
+              {dispatchBusy ? 'To’xtatilmoqda...' : t("Qidiruvni to’xtatish")}
             </button>
           )}
 
@@ -441,7 +430,7 @@ export function OrderTrackingPage() {
               disabled={dispatchBusy}
               onClick={() => void changeDispatch('resume')}
             >
-              {dispatchBusy ? 'Davom ettirilmoqda...' : 'Qidiruvni davom ettirish'}
+              {dispatchBusy ? t("Davom ettirilmoqda...") : t("Qidiruvni davom ettirish")}
             </button>
           )}
 
@@ -450,27 +439,25 @@ export function OrderTrackingPage() {
               className={styles.cancelBtn}
               disabled={cancelling}
               onClick={() => setConfirmingCancel(true)}
-            >
-              Buyurtmani bekor qilish
-            </button>
+            >{t("Buyurtmani bekor qilish")}</button>
           )}
           {canCancel && confirmingCancel && (
             <div className={styles.cancelConfirm}>
-              <div className={styles.cancelConfirmText}>Buyurtma bekor qilinsinmi?</div>
+              <div className={styles.cancelConfirmText}>{t("Buyurtma bekor qilinsinmi?")}</div>
               <div className={styles.cancelConfirmActions}>
                 <button
                   className={styles.cancelConfirmBtn}
                   disabled={cancelling}
                   onClick={handleCancel}
                 >
-                  {cancelling ? 'Bekor qilinmoqda...' : 'Ha, bekor qilinsin'}
+                  {cancelling ? t("Bekor qilinmoqda...") : t("Ha, bekor qilinsin")}
                 </button>
                 <button
                   className={styles.cancelBackBtn}
                   disabled={cancelling}
                   onClick={() => setConfirmingCancel(false)}
                 >
-                  Yo'q
+                  {t("Yo'q")}
                 </button>
               </div>
             </div>
@@ -480,7 +467,7 @@ export function OrderTrackingPage() {
 
       {isTrackable && !driverLocation && (
         <div className={styles.section}>
-          <div className={styles.mapHint}>Haydovchining jonli joylashuvi kutilmoqda...</div>
+          <div className={styles.mapHint}>{t("Haydovchining jonli joylashuvi kutilmoqda...")}</div>
         </div>
       )}
 
@@ -490,7 +477,7 @@ export function OrderTrackingPage() {
           `order/schemas.py OrderDetailResponse.from_order`). */}
       {order.driver_contact && (
         <div className={styles.section}>
-          <div className={styles.sectionTitle}>Haydovchi</div>
+          <div className={styles.sectionTitle}>{t("Haydovchi")}</div>
           <div className={styles.driverCard}>
             <div className={styles.contactInfo}>
               <div className={styles.contactName}>{order.driver_contact.full_name}</div>
@@ -534,7 +521,7 @@ export function OrderTrackingPage() {
           (`PATCH /orders/{id}/waypoints/{wp}`) bu ro'yxat yangilanadi. */}
       {order.waypoints.length > 0 && (
         <div className={styles.section}>
-          <div className={styles.sectionTitle}>Yo'l bosqichlari</div>
+          <div className={styles.sectionTitle}>{t("Yo'l bosqichlari")}</div>
           <ol className={styles.timeline}>
             {order.waypoints.map((wp) => {
               const done = wp.status === 'COMPLETED';
@@ -552,17 +539,17 @@ export function OrderTrackingPage() {
                   />
                   <div className={styles.timelineBody}>
                     <div className={styles.timelineHead}>
-                      <span className={styles.timelineType}>{WAYPOINT_TYPE_LABEL[wp.type]}</span>
+                      <span className={styles.timelineType}>{t(WAYPOINT_TYPE_LABEL[wp.type])}</span>
                       <span className={styles.timelineStatus}>
-                        {WAYPOINT_STATUS_LABEL[wp.status]}
+                        {t(WAYPOINT_STATUS_LABEL[wp.status])}
                       </span>
                     </div>
-                    <div className={styles.timelineAddress}>{shortAddress(wp.address) || 'Manzil ko‘rsatilmagan'}</div>
+                    <div className={styles.timelineAddress}>{shortAddress(wp.address) || t("Manzil ko‘rsatilmagan")}</div>
                     {(wp.arrived_at || wp.completed_at) && (
                       <div className={styles.timelineTime}>
                         {wp.arrived_at && `Yetib keldi: ${formatClock(wp.arrived_at)}`}
                         {wp.arrived_at && wp.completed_at && ' · '}
-                        {wp.completed_at && `Yakunlandi: ${formatClock(wp.completed_at)}`}
+                        {wp.completed_at && f('Yakunlandi: {0}', formatClock(wp.completed_at))}
                       </div>
                     )}
                     {wp.contact_name && (
@@ -584,7 +571,7 @@ export function OrderTrackingPage() {
       )}
 
       <div className={styles.section}>
-        <div className={styles.sectionTitle}>Buyurtma holati</div>
+        <div className={styles.sectionTitle}>{t("Buyurtma holati")}</div>
         <div className={styles.card}>
           <OrderStepper order={order} />
         </div>
@@ -595,10 +582,8 @@ export function OrderTrackingPage() {
           <div className={styles.bumpBox}>
             <div className={styles.bumpText}>
               {order.dispatch_round > 0
-                ? `${order.dispatch_round} ta haydovchidan hech biri javob bermadi.`
-                : 'Hozircha mos haydovchi topilmadi.'}{' '}
-              Narxni oshirib qidiruvni davom ettiramizmi?
-            </div>
+                ? f('{0} ta haydovchidan hech biri javob bermadi.', order.dispatch_round)
+                : t("Hozircha mos haydovchi topilmadi.")}{' '}{t("Narxni oshirib qidiruvni davom ettiramizmi?")}</div>
             <div className={styles.bumpButtons}>
               {priceOptions.map((option) => (
                 <button
@@ -616,7 +601,7 @@ export function OrderTrackingPage() {
       )}
 
       <div className={styles.section}>
-        <div className={styles.sectionTitle}>Buyurtma ma'lumotlari</div>
+        <div className={styles.sectionTitle}>{t("Buyurtma ma'lumotlari")}</div>
         <div className={styles.card}>
           <div className={styles.routeRow}>
             <div className={styles.routePoint}>
@@ -631,41 +616,41 @@ export function OrderTrackingPage() {
 
           <dl className={styles.detailList}>
             <div className={styles.detailRow}>
-              <dt>Yuk</dt>
+              <dt>{t("Yuk")}</dt>
               <dd>{order.cargo_name}</dd>
             </div>
             <div className={styles.detailRow}>
-              <dt>Og'irligi</dt>
+              <dt>{t("Og'irligi")}</dt>
               <dd>
                 {order.weight} t{order.volume ? ` · ${order.volume} m³` : ''}
               </dd>
             </div>
             {order.total_distance_km != null && (
               <div className={styles.detailRow}>
-                <dt>Masofa</dt>
+                <dt>{t("Masofa")}</dt>
                 <dd>{Math.round(order.total_distance_km)} km</dd>
               </div>
             )}
             <div className={styles.detailRow}>
-              <dt>Yuklash vaqti</dt>
+              <dt>{t("Yuklash vaqti")}</dt>
               <dd>{formatShortDateTime(order.pickup_at)}</dd>
             </div>
             {unloadingLabel(order.unloading_mode, order.unloading_wait_hours) && (
               <div className={styles.detailRow}>
-                <dt>Tushirish</dt>
+                <dt>{t("Tushirish")}</dt>
                 <dd>{unloadingLabel(order.unloading_mode, order.unloading_wait_hours)}</dd>
               </div>
             )}
             {order.original_price != null && order.original_price !== order.price && (
               <div className={styles.detailRow}>
-                <dt>Dastlabki narx</dt>
+                <dt>{t("Dastlabki narx")}</dt>
                 <dd className={styles.detailMuted}>
                   {formatPrice(order.original_price)} {order.currency}
                 </dd>
               </div>
             )}
             <div className={styles.detailRow}>
-              <dt>Narx</dt>
+              <dt>{t("Narx")}</dt>
               <dd className={styles.priceValue}>
                 {formatPrice(order.price)} {order.currency}
               </dd>
@@ -680,9 +665,7 @@ export function OrderTrackingPage() {
           <button
             className={styles.supportBtn}
             onClick={() => navigate('/messages', { state: { orderId: order.id } satisfies SupportChatNavState })}
-          >
-            Muammo bormi? Yordam so'rash
-          </button>
+          >{t("Muammo bormi? Yordam so'rash")}</button>
         </div>
       </div>
       </BottomSheet>
@@ -714,15 +697,16 @@ export function OrderTrackingPage() {
 
 /** Haydovchi qachon yetib kelishi va joylashuvi qanchalik yangi — status kartasida. */
 function EtaLine({ eta }: { eta: OrderEta }) {
+  useLocale();
   if (eta.gps_lost_reason || eta.location_stale) {
     const minutes = eta.location_age_sec != null ? Math.max(1, Math.round(eta.location_age_sec / 60)) : null;
     return (
       <div className={styles.etaStale} role="status">
         {eta.gps_lost_reason
-          ? "Haydovchining joylashuvi o'chgan. U bilan bog'laning yoki biroz kuting."
+          ? t("Haydovchining joylashuvi o'chgan. U bilan bog'laning yoki biroz kuting.")
           : minutes != null
-            ? `Haydovchi joylashuvi ${minutes} daqiqa oldin yangilangan`
-            : "Haydovchi joylashuvi hali ma'lum emas"}
+            ? f('Haydovchi joylashuvi {0} daqiqa oldin yangilangan', minutes)
+            : t("Haydovchi joylashuvi hali ma'lum emas")}
       </div>
     );
   }
@@ -730,9 +714,8 @@ function EtaLine({ eta }: { eta: OrderEta }) {
   const target = eta.target_type === 'DELIVERY' ? 'Yetkazish manzilig' : 'Yuk olish joyig';
   return (
     <div className={styles.etaLine}>
-      {target}a ~{eta.duration_min} daqiqa
-      {eta.distance_km != null && ` · ${eta.distance_km} km`}
-      <span className={styles.etaClock}> · taxminan {formatEta(eta.duration_min)} da</span>
+      {target}a ~{eta.duration_min}{" "}{t("daqiqa")}{eta.distance_km != null && ` · ${eta.distance_km} km`}
+      <span className={styles.etaClock}>{" "}{t("· taxminan")}{" "}{formatEta(eta.duration_min)} da</span>
     </div>
   );
 }

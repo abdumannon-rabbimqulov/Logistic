@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
 import { updateOrder } from '../api/orders';
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export function OrderEditSheet({ order, onClose, onSaved }: Props) {
+  useLocale();
   const [cargoName, setCargoName] = useState(order.cargo_name);
   const [weight, setWeight] = useState(String(order.weight));
   const [volume, setVolume] = useState(order.volume != null ? String(order.volume) : '');
@@ -84,19 +86,19 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
     try {
       onSaved(await updateOrder(order.id, patch));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Saqlab bo'lmadi");
+      setError(err instanceof ApiError ? err.message : t("Saqlab bo'lmadi"));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <BottomSheetModal title="Buyurtmani tahrirlash" onClose={onClose}>
+    <BottomSheetModal title={t("Buyurtmani tahrirlash")} onClose={onClose}>
       <div className={styles.form}>
         {error && <div className={styles.error}>{error}</div>}
 
         <label className={styles.field}>
-          <span className={styles.label}>Yuk nomi</span>
+          <span className={styles.label}>{t("Yuk nomi")}</span>
           <input
             className={styles.input}
             value={cargoName}
@@ -107,7 +109,7 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
 
         <div className={styles.row}>
           <label className={styles.field}>
-            <span className={styles.label}>Og‘irligi (t)</span>
+            <span className={styles.label}>{t("Og‘irligi (t)")}</span>
             <input
               className={styles.input}
               inputMode="decimal"
@@ -117,7 +119,7 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>Hajmi (m³)</span>
+            <span className={styles.label}>{t("Hajmi (m³)")}</span>
             <input
               className={styles.input}
               inputMode="decimal"
@@ -129,7 +131,7 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
         </div>
 
         <label className={styles.field}>
-          <span className={styles.label}>Yuklash vaqti</span>
+          <span className={styles.label}>{t("Yuklash vaqti")}</span>
           <input
             className={styles.input}
             type="datetime-local"
@@ -146,7 +148,7 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
 
         {truckTypes.length > 0 && (
           <label className={styles.field}>
-            <span className={styles.label}>Transport turi</span>
+            <span className={styles.label}>{t("Transport turi")}</span>
             <select
               className={styles.input}
               value={truckTypeId}
@@ -161,12 +163,10 @@ export function OrderEditSheet({ order, onClose, onSaved }: Props) {
           </label>
         )}
 
-        <div className={styles.hint}>
-          Narx server tomonida qayta hisoblanadi — masofa va transport turiga qarab.
-        </div>
+        <div className={styles.hint}>{t("Narx server tomonida qayta hisoblanadi — masofa va transport turiga qarab.")}</div>
 
         <button className={styles.submit} disabled={!valid || saving} onClick={save}>
-          {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+          {saving ? t("Saqlanmoqda...") : t("Saqlash")}
         </button>
       </div>
     </BottomSheetModal>

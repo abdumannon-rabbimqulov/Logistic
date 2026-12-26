@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
 import { listMyBalanceTransactions } from '../api/drivers';
@@ -17,7 +18,7 @@ const TYPE_LABEL: Record<string, string> = {
   ADMIN_ADJUSTMENT: "To'ldirish / tuzatish",
 };
 
-/** "26.07.2026 15:06" — `toLocaleDateString('uz-UZ')` oy nomini "M07" deb berardi. */
+/** "26.07.2026 15:06" — `toLocaleDateString(dateLocale())` oy nomini "M07" deb berardi. */
 function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
@@ -28,6 +29,7 @@ function formatDate(iso: string): string {
 /** Profil sahifasidagi balans bloki: joriy balans + harakatlar tarixi.
  *  (Ilgari bosh sahifadagi qora kartochkada faqat summa ko'rinardi.) */
 export function BalanceCard({ balance, currency }: Props) {
+  useLocale();
   const [items, setItems] = useState<BalanceTransaction[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -38,7 +40,7 @@ export function BalanceCard({ balance, currency }: Props) {
       .then((rows) => !cancelled && setItems(rows))
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Tarix yuklanmadi');
+        setError(err instanceof ApiError ? err.message : t("Tarix yuklanmadi"));
         setItems([]);
       });
     return () => {
@@ -52,25 +54,22 @@ export function BalanceCard({ balance, currency }: Props) {
   return (
     <div className={styles.card}>
       <div className={styles.head}>
-        <span className={styles.label}>Joriy balans</span>
+        <span className={styles.label}>{t("Joriy balans")}</span>
         <span className={balance < 0 ? styles.valueDebt : styles.value}>
           {formatPrice(balance)} <span className={styles.currency}>{currency}</span>
         </span>
       </div>
 
       {balance < 0 && (
-        <div className={styles.debtNote}>
-          Balans manfiy — qarz yopilmaguncha liniyaga chiqa olmaysiz. To'lov uchun
-          administratsiyaga murojaat qiling.
-        </div>
+        <div className={styles.debtNote}>{t("Balans manfiy — qarz yopilmaguncha liniyaga chiqa olmaysiz. To'lov uchun administratsiyaga murojaat qiling.")}</div>
       )}
 
-      <div className={styles.historyHead}>Harakatlar tarixi</div>
+      <div className={styles.historyHead}>{t("Harakatlar tarixi")}</div>
 
-      {items === null && <div className={styles.muted}>Yuklanmoqda...</div>}
+      {items === null && <div className={styles.muted}>{t("Yuklanmoqda...")}</div>}
       {error && <div className={styles.muted}>{error}</div>}
       {items !== null && items.length === 0 && !error && (
-        <div className={styles.muted}>Hozircha balans harakati yo‘q</div>
+        <div className={styles.muted}>{t("Hozircha balans harakati yo‘q")}</div>
       )}
 
       {visible.length > 0 && (
@@ -101,7 +100,7 @@ export function BalanceCard({ balance, currency }: Props) {
 
       {hasMore && (
         <button className={styles.moreBtn} onClick={() => setExpanded((v) => !v)}>
-          {expanded ? 'Yopish' : `Yana ${(items?.length ?? 0) - 5} ta ko‘rsatish`}
+          {expanded ? t("Yopish") : f('Yana {0} ta ko‘rsatish', (items?.length ?? 0) - 5)}
         </button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -54,6 +55,7 @@ function stripTicket(created: TicketMessageCreated): TicketMessage {
 }
 
 function PaperclipIcon() {
+  useLocale();
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
@@ -68,6 +70,7 @@ function PaperclipIcon() {
 }
 
 function Attachments({ items }: { items: TicketAttachment[] }) {
+  useLocale();
   if (!items.length) return null;
   return (
     <div className={styles.attachments}>
@@ -95,6 +98,7 @@ function Attachments({ items }: { items: TicketAttachment[] }) {
 }
 
 export function SupportChatPage() {
+  useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const { userId } = useAuth();
@@ -125,7 +129,7 @@ export function SupportChatPage() {
       setChat(res.conversation);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Chat yuklanmadi');
+      setError(err instanceof ApiError ? err.message : t("Chat yuklanmadi"));
     } finally {
       setLoading(false);
     }
@@ -223,7 +227,7 @@ export function SupportChatPage() {
         if (el) el.scrollTop += el.scrollHeight - prevHeight;
       });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Xabarlar yuklanmadi');
+      setError(err instanceof ApiError ? err.message : t("Xabarlar yuklanmadi"));
     } finally {
       setLoadingOlder(false);
     }
@@ -239,7 +243,7 @@ export function SupportChatPage() {
       if (wasEmpty) await load();
       else applyCreated(created);
     } catch (err) {
-      const text = err instanceof ApiError ? err.message : 'Xabar yuborilmadi';
+      const text = err instanceof ApiError ? err.message : t("Xabar yuborilmadi");
       setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: text } : p)));
     }
   }
@@ -277,7 +281,7 @@ export function SupportChatPage() {
       setFile(null);
       setOrderContext(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Fayl yuborilmadi');
+      setError(err instanceof ApiError ? err.message : t("Fayl yuborilmadi"));
     } finally {
       setUploading(false);
     }
@@ -314,13 +318,13 @@ export function SupportChatPage() {
   function authorLabel(message: TicketMessage): string {
     const role = message.author_role ? SUPPORT_ROLE_LABELS[message.author_role] ?? message.author_role : null;
     if (message.author_name) return `${message.author_name}${role ? ` · ${role}` : ''}`;
-    return 'Yordam xizmati';
+    return t("Yordam xizmati");
   }
 
   if (loading) {
     return (
       <div className={styles.page}>
-        <div className={styles.centered} role="status" aria-label="Yuklanmoqda">
+        <div className={styles.centered} role="status" aria-label={t("Yuklanmoqda")}>
           <div className={styles.spinner} />
         </div>
       </div>
@@ -333,13 +337,13 @@ export function SupportChatPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
-        <button className={styles.backBtn} onClick={goBack} aria-label="Orqaga">
+        <button className={styles.backBtn} onClick={goBack} aria-label={t("Orqaga")}>
           ←
         </button>
         <div className={styles.headText}>
-          <h1 className={styles.subject}>Yordam xizmati</h1>
+          <h1 className={styles.subject}>{t("Yordam xizmati")}</h1>
           <div className={styles.meta}>
-            {chat?.assigned_name ? `Operator: ${chat.assigned_name}` : 'Savolingizni yozing — shu yerda javob beramiz'}
+            {chat?.assigned_name ? `Operator: ${chat.assigned_name}` : t("Savolingizni yozing — shu yerda javob beramiz")}
           </div>
         </div>
       </div>
@@ -350,20 +354,17 @@ export function SupportChatPage() {
         onScroll={onThreadScroll}
         role="log"
         aria-live="polite"
-        aria-label="Yozishma"
+        aria-label={t("Yozishma")}
       >
         {chat?.has_more_messages && (
           <button className={styles.olderBtn} onClick={loadOlder} disabled={loadingOlder}>
-            {loadingOlder ? 'Yuklanmoqda...' : 'Oldingi xabarlar'}
+            {loadingOlder ? t("Yuklanmoqda...") : t("Oldingi xabarlar")}
           </button>
         )}
 
         {messages.length === 0 && pending.length === 0 && (
           <div className={styles.intro}>
-            <div className={styles.introTitle}>Assalomu alaykum!</div>
-            Bu — yordam xizmati bilan chatingiz. Savol yoki muammoingizni yozing, rasm yoki hujjat ham
-            yuborishingiz mumkin. Barcha savollaringiz shu bitta chatda saqlanadi.
-          </div>
+            <div className={styles.introTitle}>{t("Assalomu alaykum!")}</div>{t("Bu — yordam xizmati bilan chatingiz. Savol yoki muammoingizni yozing, rasm yoki hujjat ham yuborishingiz mumkin. Barcha savollaringiz shu bitta chatda saqlanadi.")}</div>
         )}
 
         {messages.map((message) => {
@@ -379,7 +380,7 @@ export function SupportChatPage() {
           return (
             <div key={message.id} className={own ? styles.mine : styles.theirs}>
               {!own && <div className={styles.author}>{authorLabel(message)}</div>}
-              {message.order_id != null && <div className={styles.orderTag}>Buyurtma #{message.order_id}</div>}
+              {message.order_id != null && <div className={styles.orderTag}>{t("Buyurtma #")}{message.order_id}</div>}
               {message.body && <div className={styles.bubble}>{message.body}</div>}
               <Attachments items={message.attachments} />
               <div className={styles.time}>{formatShortDateTime(message.created_at)}</div>
@@ -392,25 +393,21 @@ export function SupportChatPage() {
             key={`pending-${item.key}`}
             className={`${styles.mine} ${item.failed ? styles.failed : styles.pending}`}
           >
-            {item.orderId != null && <div className={styles.orderTag}>Buyurtma #{item.orderId}</div>}
+            {item.orderId != null && <div className={styles.orderTag}>{t("Buyurtma #")}{item.orderId}</div>}
             <div className={styles.bubble}>{item.body}</div>
             {item.failed ? (
               <div className={styles.failedRow}>
                 <span>{item.failed}</span>
-                <button className={styles.retryBtn} onClick={() => retry(item)}>
-                  Qayta yuborish
-                </button>
+                <button className={styles.retryBtn} onClick={() => retry(item)}>{t("Qayta yuborish")}</button>
               </div>
             ) : (
-              <div className={styles.time}>Yuborilmoqda...</div>
+              <div className={styles.time}>{t("Yuborilmoqda...")}</div>
             )}
           </div>
         ))}
 
         {resolved && pending.length === 0 && (
-          <div className={styles.statusNote}>
-            Savolingiz hal qilindi deb belgilangan. Yana savol bo'lsa — shu yerga yozavering.
-          </div>
+          <div className={styles.statusNote}>{t("Savolingiz hal qilindi deb belgilangan. Yana savol bo'lsa — shu yerga yozavering.")}</div>
         )}
         <div ref={bottomRef} />
       </div>
@@ -424,11 +421,11 @@ export function SupportChatPage() {
       <div className={styles.composerWrap}>
         {orderContext != null && (
           <div className={styles.orderChip}>
-            <span className={styles.orderChipText}>Buyurtma #{orderContext} bo'yicha</span>
+            <span className={styles.orderChipText}>{f("Buyurtma #{0} bo'yicha", orderContext)}</span>
             <button
               className={styles.fileChipRemove}
               onClick={() => setOrderContext(null)}
-              aria-label="Buyurtmani olib tashlash"
+              aria-label={t("Buyurtmani olib tashlash")}
             >
               ×
             </button>
@@ -442,7 +439,7 @@ export function SupportChatPage() {
             <button
               className={styles.fileChipRemove}
               onClick={() => setFile(null)}
-              aria-label="Biriktirmani olib tashlash"
+              aria-label={t("Biriktirmani olib tashlash")}
             >
               ×
             </button>
@@ -462,7 +459,7 @@ export function SupportChatPage() {
             className={styles.attachBtn}
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            aria-label="Rasm, video yoki hujjat biriktirish"
+            aria-label={t("Rasm, video yoki hujjat biriktirish")}
           >
             <PaperclipIcon />
           </button>
@@ -472,12 +469,12 @@ export function SupportChatPage() {
             value={draft}
             rows={1}
             maxLength={5000}
-            placeholder={file ? 'Izoh (ixtiyoriy)...' : 'Xabar yozing...'}
-            aria-label="Xabar matni"
+            placeholder={file ? t("Izoh (ixtiyoriy)...") : t("Xabar yozing...")}
+            aria-label={t("Xabar matni")}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button className={styles.sendBtn} disabled={!canSend} onClick={send} aria-label="Yuborish">
+          <button className={styles.sendBtn} disabled={!canSend} onClick={send} aria-label={t("Yuborish")}>
             {uploading ? '...' : '↑'}
           </button>
         </div>

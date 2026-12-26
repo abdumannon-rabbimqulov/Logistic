@@ -1,3 +1,4 @@
+import { interpolate as f, translate as t, useLocale } from "../i18n/language";
 import { useRef, useState, type FormEvent } from 'react';
 import {
   describePickupAt,
@@ -43,7 +44,7 @@ const MAX_WAIT_HOURS = 24;
 function describeUnloading(mode: UnloadingMode, waitHours: string): string {
   if (mode === 'HOURS') {
     const hours = waitHours.trim();
-    return hours ? `${hours} soat kutish` : 'Bir necha soat kutish';
+    return hours ? f('{0} soat kutish', hours) : t("Bir necha soat kutish");
   }
   return UNLOADING_OPTIONS.find((o) => o.value === mode)?.label ?? '—';
 }
@@ -64,6 +65,7 @@ interface Props {
 // qiladi (cargo_name, weight) — shuning uchun "Buyurtma berish" bosilganda shu kichik forma
 // so'raladi (minimal, dizayn tokenlariga mos).
 export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onWeightChange, price, priceLoading }: Props) {
+  useLocale();
   const [cargoName, setCargoName] = useState('');
   const [weight, setWeight] = useState('');
   const [volume, setVolume] = useState('');
@@ -109,16 +111,16 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
       input?.focus();
     };
     if (!cargoName.trim()) {
-      fail('Yuk nomini kiriting', 'cargoName', cargoNameRef.current);
+      fail(t("Yuk nomini kiriting"), 'cargoName', cargoNameRef.current);
       return;
     }
     if (!weightNum || weightNum <= 0) {
-      fail("Yuk og'irligini to'g'ri kiriting", 'weight', weightRef.current);
+      fail(t("Yuk og'irligini to'g'ri kiriting"), 'weight', weightRef.current);
       return;
     }
     const volumeNum = volume.trim() ? Number(volume.replace(',', '.')) : undefined;
     if (volumeNum !== undefined && (!Number.isFinite(volumeNum) || volumeNum <= 0)) {
-      fail('Hajmni musbat son bilan kiriting yoki maydonni bo‘sh qoldiring', 'volume', volumeRef.current);
+      fail(t("Hajmni musbat son bilan kiriting yoki maydonni bo‘sh qoldiring"), 'volume', volumeRef.current);
       return;
     }
     // "Hozir" tanlanib forma uzoq ochiq turgan bo'lsa vaqt o'tib ketishi mumkin —
@@ -132,7 +134,7 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
     const waitNum = waitHours.trim() ? Number(waitHours.replace(',', '.')) : undefined;
     if (unloadingMode === 'HOURS' && waitNum !== undefined) {
       if (!Number.isInteger(waitNum) || waitNum < 1 || waitNum > MAX_WAIT_HOURS) {
-        fail(`Kutish vaqtini 1 dan ${MAX_WAIT_HOURS} soatgacha butun son bilan kiriting`, 'waitHours', waitHoursRef.current);
+        fail(f('Kutish vaqtini 1 dan {0} soatgacha butun son bilan kiriting', MAX_WAIT_HOURS), 'waitHours', waitHoursRef.current);
         return;
       }
     }
@@ -149,15 +151,15 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
   }
 
   return (
-    <BottomSheetModal title="Yuk tafsilotlari" onClose={onClose}>
+    <BottomSheetModal title={t("Yuk tafsilotlari")} onClose={onClose}>
       <form noValidate onSubmit={handleSubmit}>
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="cargo-name">Yuk nomi</label>
-        <input ref={cargoNameRef} id="cargo-name" name="cargo_name" className={styles.input} value={cargoName} onChange={(e) => { setCargoName(e.target.value); if (errorField === 'cargoName') { setError(null); setErrorField(null); } }} placeholder="Masalan: mebel, oziq-ovqat..." aria-invalid={errorField === 'cargoName' || undefined} aria-describedby={errorField === 'cargoName' ? 'cargo-error' : undefined} required />
+        <label className={styles.label} htmlFor="cargo-name">{t("Yuk nomi")}</label>
+        <input ref={cargoNameRef} id="cargo-name" name="cargo_name" className={styles.input} value={cargoName} onChange={(e) => { setCargoName(e.target.value); if (errorField === 'cargoName') { setError(null); setErrorField(null); } }} placeholder={t("Masalan: mebel, oziq-ovqat...")} aria-invalid={errorField === 'cargoName' || undefined} aria-describedby={errorField === 'cargoName' ? 'cargo-error' : undefined} required />
       </div>
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="cargo-weight">Og'irligi (tonna)</label>
+          <label className={styles.label} htmlFor="cargo-weight">{t("Og'irligi (tonna)")}</label>
           <input
             ref={weightRef}
             id="cargo-weight"
@@ -178,7 +180,7 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Hajmi, m³ (ixtiyoriy)</label>
+          <label className={styles.label}>{t("Hajmi, m³ (ixtiyoriy)")}</label>
           <input
             ref={volumeRef}
             id="cargo-volume"
@@ -195,12 +197,12 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
       </div>
       {price != null && (
         <div className={styles.pricePreview} aria-live="polite">
-          <span>Narx (og'irlik bilan)</span>
-          <strong className={priceLoading ? styles.pricePreviewLoading : undefined}>{formatPrice(price)} so'm</strong>
+          <span>{t("Narx (og'irlik bilan)")}</span>
+          <strong className={priceLoading ? styles.pricePreviewLoading : undefined}>{formatPrice(price)}{" "}{t("so'm")}</strong>
         </div>
       )}
       <div className={styles.field}>
-        <div className={styles.label} id="pickup-options-label">Yuk qachon tayyor bo'ladi?</div>
+        <div className={styles.label} id="pickup-options-label">{t("Yuk qachon tayyor bo'ladi?")}</div>
         <div className={styles.presets} role="group" aria-labelledby="pickup-options-label">
           {PICKUP_PRESETS.map((preset) => {
             const candidate = preset.build();
@@ -212,12 +214,12 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
               Math.abs(candidate.getTime() - pickupAt.getTime()) < 60_000;
             return (
               <button
-                key={preset.label}
+                key={t(preset.label)}
                 type="button"
                 className={active ? styles.presetActive : styles.preset}
                 onClick={() => selectPreset(preset.build)}
               >
-                {preset.label}
+                {t(preset.label)}
               </button>
             );
           })}
@@ -225,14 +227,12 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
             type="button"
             className={customOpen ? styles.presetActive : styles.preset}
             onClick={() => setCustomOpen(true)}
-          >
-            Boshqa vaqt
-          </button>
+          >{t("Boshqa vaqt")}</button>
         </div>
 
         {customOpen && (
           <div className={styles.field}>
-          <label className={styles.label} htmlFor="pickup-time">Sana va vaqt</label>
+          <label className={styles.label} htmlFor="pickup-time">{t("Sana va vaqt")}</label>
           <input
             ref={pickupRef}
             id="pickup-time"
@@ -257,11 +257,11 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
           </div>
         )}
 
-        <div className={styles.pickupSummary}>Tanlandi: {describePickupAt(pickupAt)}</div>
+        <div className={styles.pickupSummary}>{f('Tanlandi: {0}', describePickupAt(pickupAt))}</div>
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>Manzilda yukni tushirish (ixtiyoriy)</label>
+        <label className={styles.label}>{t("Manzilda yukni tushirish (ixtiyoriy)")}</label>
         <div className={styles.presets}>
           {UNLOADING_OPTIONS.map((option) => (
             <button
@@ -270,14 +270,14 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
               className={unloadingMode === option.value ? styles.presetActive : styles.preset}
               onClick={() => selectUnloadingMode(option.value)}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </div>
 
         {unloadingMode === 'HOURS' && (
           <div className={styles.field}>
-          <label className={styles.label} htmlFor="unloading-wait-hours">Kutish vaqti (soat)</label>
+          <label className={styles.label} htmlFor="unloading-wait-hours">{t("Kutish vaqti (soat)")}</label>
           <input
             ref={waitHoursRef}
             id="unloading-wait-hours"
@@ -286,8 +286,8 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
             inputMode="numeric"
             value={waitHours}
             onChange={(e) => { setWaitHours(e.target.value); if (errorField === 'waitHours') { setError(null); setErrorField(null); } }}
-            placeholder={`Taxminiy kutish, soat (1–${MAX_WAIT_HOURS}) — ixtiyoriy`}
-            aria-label="Kutish vaqti, soat"
+            placeholder={f('Taxminiy kutish, soat (1–{0}) — ixtiyoriy', MAX_WAIT_HOURS)}
+            aria-label={t("Kutish vaqti, soat")}
             aria-invalid={errorField === 'waitHours' || undefined}
             aria-describedby={errorField === 'waitHours' ? 'cargo-error' : undefined}
           />
@@ -296,14 +296,14 @@ export function CargoDetailsSheet({ onSubmit, onClose, submitting, apiError, onW
 
         <div className={styles.pickupSummary}>
           {unloadingMode === null
-            ? "Tanlanmagan — haydovchiga qo'shimcha shart qo'yilmaydi"
-            : `Tanlandi: ${describeUnloading(unloadingMode, waitHours)}`}
+            ? t("Tanlanmagan — haydovchiga qo'shimcha shart qo'yilmaydi")
+            : f('Tanlandi: {0}', describeUnloading(unloadingMode, waitHours))}
         </div>
       </div>
 
       {(error || apiError) && <div id="cargo-error" className={styles.error} role="alert">{error ?? apiError}</div>}
       <button type="submit" className={styles.submitBtn} disabled={submitting} aria-busy={submitting}>
-        {submitting ? 'Yuborilmoqda...' : 'Tasdiqlash'}
+        {submitting ? t("Yuborilmoqda...") : t("Tasdiqlash")}
       </button>
       </form>
     </BottomSheetModal>

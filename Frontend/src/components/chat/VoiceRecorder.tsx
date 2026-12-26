@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../../i18n/language";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { CHAT_LIMITS } from '../../api/chat';
 import styles from './Chat.module.css';
@@ -26,6 +27,7 @@ type Phase = 'idle' | 'starting' | 'recording';
  * yuborilgan bo'ladi, shuning uchun bu holatda yozuv boshlanmaydi va izoh ko'rsatiladi.
  */
 export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError }: Props) {
+  useLocale();
   const [phase, setPhase] = useState<Phase>('idle');
   const [elapsed, setElapsed] = useState(0);
   const [cancelling, setCancelling] = useState(false);
@@ -81,7 +83,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
       reset();
       if (!send) return;
       if (duration < MIN_DURATION_S || blob.size === 0) {
-        onError('Yozish uchun tugmani bosib turing');
+        onError(t("Yozish uchun tugmani bosib turing"));
         return;
       }
       onRecorded(blob, Math.min(duration, CHAT_LIMITS.voiceSeconds), mime);
@@ -95,7 +97,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
 
   const start = async () => {
     if (!isVoiceRecordingSupported()) {
-      onError("Bu qurilmada ovoz yozib bo'lmaydi");
+      onError(t("Bu qurilmada ovoz yozib bo'lmaydi"));
       return;
     }
     releasedRef.current = false;
@@ -105,7 +107,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setPhase('idle');
-      onError("Mikrofonga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.");
+      onError(t("Mikrofonga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering."));
       return;
     }
     streamRef.current = stream;
@@ -113,7 +115,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
       // Ruxsat oynasi paytida barmoq qo'yib yuborildi — endi qayta bosib turing.
       stopTracks();
       setPhase('idle');
-      onError('Ruxsat berildi. Endi yozish uchun tugmani bosib turing.');
+      onError(t("Ruxsat berildi. Endi yozish uchun tugmani bosib turing."));
       return;
     }
     const mime = pickVoiceMime();
@@ -123,7 +125,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
     } catch {
       stopTracks();
       setPhase('idle');
-      onError("Ovoz yozishni boshlab bo'lmadi");
+      onError(t("Ovoz yozishni boshlab bo'lmadi"));
       return;
     }
     chunksRef.current = [];
@@ -173,7 +175,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
           <span className={styles.recDot} />
           <span>{formatDuration(elapsed)}</span>
           <span className={`${styles.recHint} ${cancelling ? styles.recHintCancel : ''}`}>
-            {cancelling ? "Qo'yib yuboring — bekor qilinadi" : '‹ Bekor qilish uchun chapga suring'}
+            {cancelling ? t("Qo'yib yuboring — bekor qilinadi") : t("‹ Bekor qilish uchun chapga suring")}
           </span>
         </div>
       )}
@@ -189,7 +191,7 @@ export function VoiceRecorder({ disabled, onRecorded, onRecordingChange, onError
           if (phase === 'recording') finish(false);
         }}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label="Ovozli xabar (bosib turing)"
+        aria-label={t("Ovozli xabar (bosib turing)")}
       >
         🎤
       </button>

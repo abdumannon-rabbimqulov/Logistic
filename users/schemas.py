@@ -40,7 +40,7 @@ class UserRead(BaseModel):
 class UserUpdate(BaseModel):
     full_name:    Optional[str] = Field(None, max_length=128)
     phone_number: Optional[str] = Field(None, max_length=20)
-    language:     Optional[str] = Field(None, min_length=2, max_length=10)
+    language:     Optional[Literal["uz", "uz_cyrl", "ru"]] = None
     bio:          Optional[str] = Field(None, max_length=500)
 
     @field_validator("phone_number", mode="before")

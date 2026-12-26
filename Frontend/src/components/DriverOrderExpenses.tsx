@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../i18n/language";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../api/client';
 import { formatPrice } from '../utils/format';
@@ -29,6 +30,7 @@ export function DriverOrderExpenses({ orderId, currency, onChange }: {
   currency: string;
   onChange?: () => void;
 }) {
+  useLocale();
   const path = `/drivers/me/orders/${orderId}/expenses`;
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Expense[]>([]);
@@ -48,7 +50,7 @@ export function DriverOrderExpenses({ orderId, currency, onChange }: {
         setReady(true);
       }
     } catch {
-      if (!signal?.aborted) setError('Xarajatlar yuklanmadi. Qayta urinib ko‘ring.');
+      if (!signal?.aborted) setError(t("Xarajatlar yuklanmadi. Qayta urinib ko‘ring."));
     }
   }, [page, path]);
 
@@ -86,14 +88,14 @@ export function DriverOrderExpenses({ orderId, currency, onChange }: {
       if (page === 0) await load();
       else setPage(0);
     } catch {
-      setError('Xarajat saqlanmadi. Qayta urinib ko‘ring.');
+      setError(t("Xarajat saqlanmadi. Qayta urinib ko‘ring."));
     } finally {
       setBusy(false);
     }
   }
 
   async function cancel(id: string) {
-    if (!window.confirm('Xarajatni bekor qilasizmi?')) return;
+    if (!window.confirm(t("Xarajatni bekor qilasizmi?"))) return;
     setBusy(true);
     setError('');
     try {
@@ -103,7 +105,7 @@ export function DriverOrderExpenses({ orderId, currency, onChange }: {
       if (page > 0 && items.length === 1) setPage(page - 1);
       else await load();
     } catch {
-      setError('Xarajat bekor qilinmadi. Qayta urinib ko‘ring.');
+      setError(t("Xarajat bekor qilinmadi. Qayta urinib ko‘ring."));
     } finally {
       setBusy(false);
     }
@@ -113,44 +115,41 @@ export function DriverOrderExpenses({ orderId, currency, onChange }: {
 
   return (
     <section className={styles.expenses}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Buyurtma xarajatlari</button>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{t("Buyurtma xarajatlari")}</button>
       {open && (
         <>
           <form key={editing?.id ?? 'new'} onSubmit={save} className={styles.form}>
-            <label>Toifa
-              <select name="category" defaultValue={editing?.category ?? 'fuel'} disabled={busy}>
-                {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            <label>{t("Toifa")}<select name="category" defaultValue={editing?.category ?? 'fuel'} disabled={busy}>
+                {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
               </select>
             </label>
-            <label>Summa ({currency})
+            <label>{t("Summa (")}{currency})
               <input name="amount" type="number" inputMode="decimal" min="0.01" max="9999999999.99"
                 step="0.01" defaultValue={editing?.amount} required disabled={busy} />
             </label>
-            <label>Sana
-              <input name="incurred_on" type="date" defaultValue={editing?.incurred_on ?? today} required disabled={busy} />
+            <label>{t("Sana")}<input name="incurred_on" type="date" defaultValue={editing?.incurred_on ?? today} required disabled={busy} />
             </label>
-            <label>Izoh
-              <input name="note" maxLength={300} defaultValue={editing?.note} disabled={busy} />
+            <label>{t("Izoh")}<input name="note" maxLength={300} defaultValue={editing?.note} disabled={busy} />
             </label>
-            <button disabled={busy}>{editing ? 'O‘zgarishni saqlash' : 'Xarajat qo‘shish'}</button>
-            {editing && <button type="button" disabled={busy} onClick={() => setEditing(null)}>Tahrirni yopish</button>}
+            <button disabled={busy}>{editing ? t("O‘zgarishni saqlash") : t("Xarajat qo‘shish")}</button>
+            {editing && <button type="button" disabled={busy} onClick={() => setEditing(null)}>{t("Tahrirni yopish")}</button>}
           </form>
           {error && <p role="alert">{error}</p>}
-          {!ready && error && <button type="button" onClick={() => { setError(''); void load(); }}>Qayta yuklash</button>}
-          {ready && items.length === 0 && <p>Xarajat kiritilmagan.</p>}
+          {!ready && error && <button type="button" onClick={() => { setError(''); void load(); }}>{t("Qayta yuklash")}</button>}
+          {ready && items.length === 0 && <p>{t("Xarajat kiritilmagan.")}</p>}
           {ready && items.slice(0, pageSize).map((item) => (
             <div key={item.id} className={styles.row}>
               <div>
                 <strong>{categories[item.category]} · {formatPrice(Number(item.amount))} {currency}</strong>
                 <div>{item.incurred_on}{item.note && ` · ${item.note}`}</div>
               </div>
-              <button type="button" disabled={busy} onClick={() => setEditing(item)}>Tahrirlash</button>
-              <button type="button" disabled={busy} onClick={() => void cancel(item.id)}>Bekor qilish</button>
+              <button type="button" disabled={busy} onClick={() => setEditing(item)}>{t("Tahrirlash")}</button>
+              <button type="button" disabled={busy} onClick={() => void cancel(item.id)}>{t("Bekor qilish")}</button>
             </div>
           ))}
-          {page > 0 && <button type="button" disabled={busy} onClick={() => setPage(page - 1)}>Oldingi</button>}
+          {page > 0 && <button type="button" disabled={busy} onClick={() => setPage(page - 1)}>{t("Oldingi")}</button>}
           {ready && items.length > pageSize && (
-            <button type="button" disabled={busy} onClick={() => setPage(page + 1)}>Keyingi</button>
+            <button type="button" disabled={busy} onClick={() => setPage(page + 1)}>{t("Keyingi")}</button>
           )}
         </>
       )}

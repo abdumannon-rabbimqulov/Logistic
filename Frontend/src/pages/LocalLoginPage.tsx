@@ -1,3 +1,5 @@
+import { translate as t, useLocale } from "../i18n/language";
+import { LanguageSelect } from '../components/LanguageSelect';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { requestPasswordResetCode, setNewPassword, verifyPasswordResetCode } from '../api/auth';
@@ -14,9 +16,10 @@ type Step = 'login' | 'request-code' | 'verify-code' | 'set-password' | 'done';
 // "Parol o'rnatish" (mavjud reset-phone/verify-reset-code/reset-password endpointlari,
 // kod Telegramga yuboriladi) ham shu yerga qo'shilgan.
 export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
+  const locale = useLocale();
   useEffect(() => {
-    document.title = 'Kirish · YUK';
-  }, []);
+    document.title = t("Kirish · YUK");
+  }, [locale]);
   const { loginWithPhone } = useAuth();
   const [step, setStep] = useState<Step>('login');
 
@@ -34,7 +37,7 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
   async function handleLogin() {
     if (submitting) return;
     if (!phone.trim() || !password) {
-      setError('Telefon raqami va parolni kiriting');
+      setError(t("Telefon raqami va parolni kiriting"));
       return;
     }
     setSubmitting(true);
@@ -42,7 +45,7 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
     try {
       await loginWithPhone(phone.trim(), password);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Kirishda xato');
+      setError(err instanceof ApiError ? err.message : t("Kirishda xato"));
     } finally {
       setSubmitting(false);
     }
@@ -50,7 +53,7 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
 
   async function handleRequestCode() {
     if (!phone.trim()) {
-      setError('Telefon raqamini kiriting');
+      setError(t("Telefon raqamini kiriting"));
       return;
     }
     setSubmitting(true);
@@ -60,7 +63,7 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
       setInfo(res.detail);
       setStep('verify-code');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Kod yuborilmadi');
+      setError(err instanceof ApiError ? err.message : t("Kod yuborilmadi"));
     } finally {
       setSubmitting(false);
     }
@@ -75,7 +78,7 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
       setInfo(null);
       setStep('set-password');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Kod noto'g'ri");
+      setError(err instanceof ApiError ? err.message : t("Kod noto'g'ri"));
     } finally {
       setSubmitting(false);
     }
@@ -83,11 +86,11 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
 
   async function handleSetPassword() {
     if (newPassword.length < 8) {
-      setError("Parol kamida 8 belgidan iborat bo'lishi kerak");
+      setError(t("Parol kamida 8 belgidan iborat bo'lishi kerak"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Parollar mos kelmadi');
+      setError(t("Parollar mos kelmadi"));
       return;
     }
     setSubmitting(true);
@@ -95,10 +98,10 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
     try {
       await setNewPassword(resetToken, newPassword, confirmPassword);
       setPassword('');
-      setInfo("Parol o'rnatildi — endi shu parol bilan kiring");
+      setInfo(t("Parol o'rnatildi — endi shu parol bilan kiring"));
       setStep('login');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Parol saqlanmadi');
+      setError(err instanceof ApiError ? err.message : t("Parol saqlanmadi"));
     } finally {
       setSubmitting(false);
     }
@@ -107,47 +110,44 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
   return (
     <main className={styles.page}>
       <div className={styles.title}>YUK</div>
+      <LanguageSelect />
       <div className={styles.subtitle}>
-        {step === 'login' && "Telegram tashqarisida ochdingiz — telefon raqami va parol bilan kiring."}
-        {step === 'request-code' && "Parol o'rnatish uchun Telegram akkauntingizga tasdiqlash kodi yuboramiz."}
-        {step === 'verify-code' && 'Telegramga kelgan kodni kiriting.'}
-        {step === 'set-password' && 'Yangi parolingizni o\'rnating.'}
+        {step === 'login' && t("Telegram tashqarisida ochdingiz — telefon raqami va parol bilan kiring.")}
+        {step === 'request-code' && t("Parol o'rnatish uchun Telegram akkauntingizga tasdiqlash kodi yuboramiz.")}
+        {step === 'verify-code' && t("Telegramga kelgan kodni kiriting.")}
+        {step === 'set-password' && t("Yangi parolingizni o'rnating.")}
       </div>
 
       {step === 'login' && (
         <form noValidate onSubmit={(event) => { event.preventDefault(); void handleLogin(); }}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="login-phone">Telefon raqami</label>
+            <label className={styles.label} htmlFor="login-phone">{t("Telefon raqami")}</label>
             <input id="login-phone" name="username" type="tel" autoComplete="username" className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_PLACEHOLDER} />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="login-password">Parol</label>
+            <label className={styles.label} htmlFor="login-password">{t("Parol")}</label>
             <input id="login-password" name="password" autoComplete="current-password" className={styles.input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && <div className={styles.error} role="alert">{error}</div>}
           {info && <div className={styles.success}>{info}</div>}
           <button type="submit" className={styles.submitBtn} disabled={submitting}>
-            {submitting ? 'Kirilmoqda...' : 'Kirish'}
+            {submitting ? 'Kirilmoqda...' : t("Kirish")}
           </button>
-          <button type="button" className={styles.linkBtn} onClick={() => { setStep('request-code'); setError(null); setInfo(null); }}>
-            Parolni unutdingizmi yoki birinchi marta kirasizmi?
-          </button>
+          <button type="button" className={styles.linkBtn} onClick={() => { setStep('request-code'); setError(null); setInfo(null); }}>{t("Parolni unutdingizmi yoki birinchi marta kirasizmi?")}</button>
         </form>
       )}
 
       {step === 'request-code' && (
         <>
           <div className={styles.field}>
-            <label className={styles.label}>Telefon raqami</label>
+            <label className={styles.label}>{t("Telefon raqami")}</label>
             <input className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_PLACEHOLDER} inputMode="tel" />
           </div>
           {error && <div className={styles.error}>{error}</div>}
           <button className={styles.submitBtn} disabled={submitting} onClick={handleRequestCode}>
-            {submitting ? 'Yuborilmoqda...' : 'Kod yuborish'}
+            {submitting ? t("Yuborilmoqda...") : t("Kod yuborish")}
           </button>
-          <button className={styles.linkBtn} onClick={() => { setStep('login'); setError(null); }}>
-            Ortga
-          </button>
+          <button className={styles.linkBtn} onClick={() => { setStep('login'); setError(null); }}>{t("Ortga")}</button>
         </>
       )}
 
@@ -155,12 +155,12 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
         <>
           {info && <div className={styles.success}>{info}</div>}
           <div className={styles.field}>
-            <label className={styles.label}>Tasdiqlash kodi</label>
+            <label className={styles.label}>{t("Tasdiqlash kodi")}</label>
             <input className={styles.input} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" />
           </div>
           {error && <div className={styles.error}>{error}</div>}
           <button className={styles.submitBtn} disabled={submitting} onClick={handleVerifyCode}>
-            {submitting ? 'Tekshirilmoqda...' : 'Tasdiqlash'}
+            {submitting ? 'Tekshirilmoqda...' : t("Tasdiqlash")}
           </button>
         </>
       )}
@@ -168,25 +168,22 @@ export function LocalLoginPage({ showHomeLink }: { showHomeLink: boolean }) {
       {step === 'set-password' && (
         <>
           <div className={styles.field}>
-            <label className={styles.label}>Yangi parol</label>
+            <label className={styles.label}>{t("Yangi parol")}</label>
             <input className={styles.input} type="password" value={newPassword} onChange={(e) => setNewPasswordValue(e.target.value)} />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Parolni tasdiqlang</label>
+            <label className={styles.label}>{t("Parolni tasdiqlang")}</label>
             <input className={styles.input} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
           </div>
           {error && <div className={styles.error}>{error}</div>}
           <button className={styles.submitBtn} disabled={submitting} onClick={handleSetPassword}>
-            {submitting ? 'Saqlanmoqda...' : 'Parolni saqlash'}
+            {submitting ? t("Saqlanmoqda...") : t("Parolni saqlash")}
           </button>
         </>
       )}
 
-      <div className={styles.hint}>
-        Bu ilova asosan Telegram Mini App sifatida mo'ljallangan — to'liq tajriba uchun botdagi
-        "Yuk ilovasi" tugmasidan foydalaning.
-      </div>
-      {showHomeLink && <Link className={styles.homeLink} to="/">Bosh sahifaga qaytish</Link>}
+      <div className={styles.hint}>{t("Bu ilova asosan Telegram Mini App sifatida mo'ljallangan — to'liq tajriba uchun botdagi \"Yuk ilovasi\" tugmasidan foydalaning.")}</div>
+      {showHomeLink && <Link className={styles.homeLink} to="/">{t("Bosh sahifaga qaytish")}</Link>}
     </main>
   );
 }

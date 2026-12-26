@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "../../i18n/language";
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getChatUnread } from '../../api/chat';
@@ -23,7 +24,8 @@ const POLL_MS = 30_000;
  * bo'lmasa server 404 qaytaradi — tugma umuman ko'rinmaydi. Badge har 30 s da va
  * sahifa qayta ko'ringanda yangilanadi.
  */
-export function OpenChatButton({ orderId, variant = 'default', label = 'Chat', className }: Props) {
+export function OpenChatButton({ orderId, variant = 'default', label = t("Chat"), className }: Props) {
+  useLocale();
   const navigate = useNavigate();
   const [available, setAvailable] = useState(false);
   const [unread, setUnread] = useState(0);

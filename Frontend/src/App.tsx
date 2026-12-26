@@ -1,3 +1,4 @@
+import { translate as t, useLocale } from "./i18n/language";
 import { lazy, Suspense } from 'react';
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import styles from './App.module.css';
@@ -26,10 +27,12 @@ const ManagerApp = lazy(() => import('./manager/ManagerApp').then(({ ManagerApp 
 const DriverGate = lazy(() => import('./pages/DriverGate').then(({ DriverGate }) => ({ default: DriverGate })));
 
 function LoadingScreen() {
-  return <div className={styles.centerScreen}><div className={styles.spinner} role="status" aria-label="Yuklanmoqda" /></div>;
+  useLocale();
+  return <div className={styles.centerScreen}><div className={styles.spinner} role="status" aria-label={t("Yuklanmoqda")} /></div>;
 }
 
 function SenderApp() {
+  useLocale();
   // Telegram'dagi "Chatni ochish" (`startapp=chat_<id>`) — chat sahifasiga o'tish.
   useChatDeepLink();
   return (
@@ -51,6 +54,7 @@ function SenderApp() {
 }
 
 function AuthGate() {
+  useLocale();
   const { status, errorMessage, retry } = useAuth();
   const { pathname } = useLocation();
   const onLoginPage = Boolean(matchPath('/login', pathname));
@@ -68,8 +72,8 @@ function AuthGate() {
       if (!getInitData()) return onLoginPage ? <LocalLoginPage showHomeLink /> : <Navigate to="/login" replace />;
       return (
         <div className={styles.centerScreen}>
-          <div className={styles.message} role="status">Hisobdan chiqdingiz.</div>
-          <button type="button" className={styles.retryBtn} onClick={retry}>Telegram orqali kirish</button>
+          <div className={styles.message} role="status">{t("Hisobdan chiqdingiz.")}</div>
+          <button type="button" className={styles.retryBtn} onClick={retry}>{t("Telegram orqali kirish")}</button>
         </div>
       );
 
@@ -77,10 +81,8 @@ function AuthGate() {
       return (
         <div className={styles.centerScreen}>
           <div className={styles.wordmark}>YUK</div>
-          <div className={styles.message}>{errorMessage ?? "Kirishda xato yuz berdi"}</div>
-          <button className={styles.retryBtn} onClick={retry}>
-            Qayta urinish
-          </button>
+          <div className={styles.message}>{errorMessage ?? t("Kirishda xato yuz berdi")}</div>
+          <button className={styles.retryBtn} onClick={retry}>{t("Qayta urinish")}</button>
         </div>
       );
 
@@ -106,7 +108,7 @@ function AuthGate() {
       return (
         <div className={styles.centerScreen}>
           <div className={styles.wordmark}>YUK</div>
-          <div className={styles.message}>Bu ilova sender/haydovchi uchun. Sizning rolingiz uchun mo'ljallanmagan.</div>
+          <div className={styles.message}>{t("Bu ilova sender/haydovchi uchun. Sizning rolingiz uchun mo'ljallanmagan.")}</div>
           <LogoutButton />
         </div>
       );
@@ -114,6 +116,7 @@ function AuthGate() {
 }
 
 export default function App() {
+  useLocale();
   const { pathname } = useLocation();
   // Ommaviy bosh sahifa Telegram tashqarisida, login sessiyasi yo'q tashrifchiga
   // ko'rsatiladi. Telegram Mini App va mavjud sessiyali brauzer odatdagi oqimda qoladi.

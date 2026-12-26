@@ -1,0 +1,647 @@
+Yetib keldim	Я прибыл
+Yukni ortdim	Я загрузил груз
+Yukni topshirdim	Я доставил груз
+Nuqtani yakunladim	Точка завершена
+Buyurtma yuklanmadi	Не удалось загрузить заказ
+Boshlab bo'lmadi, qayta urinib ko'ring	Не удалось начать. Попробуйте снова.
+Qadamni belgilab bo'lmadi	Не удалось отметить этап
+Buyurtma topilmadi	Заказ не найден
+Orqaga	Назад
+Ortga	Назад
+Buyurtma #	Заказ №
+Joylashuv o'chdi — yoqing	Геолокация отключена — включите её
+Joylashuv aniqlanmayapti.	Не удаётся определить местоположение.
+Sender yukingizni xaritada kuzatib turibdi.	Отправитель отслеживает груз на карте.
+Telefonda GPS (Joylashuv) yoqilganini tekshiring.	Проверьте, включена ли геолокация на телефоне.
+Telegram uchun joylashuv ruxsati "Har doim" yoki "Ilova ishlaganda" bo'lsin.	Разрешите Telegram доступ к геолокации.
+Ilovani yopmang — joylashuv faqat ilova ochiq paytda yuboriladi.	Не закрывайте приложение: геолокация передаётся, пока оно открыто.
+GPSni qayta aniqlash	Повторить GPS
+Sozlamalarni ochish	Открыть настройки
+Yuk ortish	Погрузка
+Marshrut	Маршрут
+Joriy nuqta	Текущая точка
+Manzil ko’rsatilmagan	Адрес не указан
+Manzil ko‘rsatilmagan	Адрес не указан
+Yo'l ko'rsat	Построить маршрут
+· admin tasdiqlagan	· подтверждено админом
+Buyurtmachi	Заказчик
+Telefon ko’rsatilmagan	Телефон не указан
+Buyurtmachiga qo'ng'iroq qilish	Позвонить заказчику
+Buyurtmachiga Telegram orqali yozish	Написать заказчику в Telegram
+Manzildagi aloqa	Контакт на месте
+Mijoz	Клиент
+Qo'ng'iroq qilish	Позвонить
+Buyurtma yakunlandi ✅	Заказ завершён ✅
+Buyurtma bekor qilingan	Заказ отменён
+Yuk olish joyiga yo'lga chiqayotganda bosing.	Нажмите перед выездом к месту погрузки.
+▶ Start — yo'lga chiqdim	▶ Старт — я выехал
+— joylashuvingiz tekshiriladi	— ваше местоположение будет проверено
+Joylashuv tekshirilmoqda...	Проверяем местоположение…
+Barcha nuqtalar yakunlangan	Все точки пройдены
+Sana noma’lum	Дата неизвестна
+Ma’lumot yuklanmadi	Не удалось загрузить данные
+Daromad	Доход
+Qayta urinish	Повторить
+Safar xarajatlari	Расходы на рейсы
+Safar hisoboti	Отчёт по рейсам
+Oxirgi 7 kun	Последние 7 дней
+Oxirgi 30 kun	Последние 30 дней
+Safar hisoboti yuklanmadi.	Не удалось загрузить отчёт.
+Safar hisoboti yuklanmoqda…	Загрузка отчёта…
+Bu davrda yakunlangan safar yo‘q.	Нет завершённых рейсов за этот период.
+Tushum	Выручка
+Xarajat	Расходы
+Sof natija	Чистый доход
+ta safar ·	рейсов ·
+tasiga xarajat kiritilmagan	без указанных расходов
+Oxirgi 7 kun safar	Рейсы за 7 дней
+Jami yakunlangan	Всего завершено
+O'rtacha reyting	Средний рейтинг
+Oxirgi to'lovlar	Последние платежи
+Hali yakunlangan buyurtma yo'q	Завершённых заказов пока нет
+Komissiya: −	Комиссия: −
+Xarajat kiritilmagan	Расходы не указаны
+Haydovchi profili yuklanmadi. Internetni tekshiring.	Не удалось загрузить профиль водителя. Проверьте интернет.
+O'zgartirib bo'lmadi	Не удалось изменить
+Qabul qilib bo'lmadi — taklif eskirgan bo'lishi mumkin	Не удалось принять — предложение могло истечь
+Rad etib bo'lmadi	Не удалось отклонить
+O'chirilgan — buyurtma takliflari kelmaydi	Не на линии — предложения не поступают
+Yoqilgan — takliflarni qabul qilyapsiz	На линии — принимаете предложения
+Liniyadan chiqish	Уйти с линии
+Liniyaga chiqish	Выйти на линию
+Liniyada	На линии
+Oflayn	Офлайн
+GPS aniqlanmoqda…	Поиск GPS…
+GPS faol	GPS активен
+Sozlamalar	Настройки
+Buyurtma qidirilmoqda...	Поиск заказа…
+Siz bloklangansiz — liniyaga chiqa olmaysiz. Sabab uchun administratsiyaga murojaat qiling.	Ваш аккаунт заблокирован. Обратитесь к администрации.
+Buyurtmalar yuklanmadi	Не удалось загрузить заказы
+Buyurtmalar	Заказы
+Mening buyurtmalarim	Мои заказы
+Mavjud	Доступные
+Buyurtmalar yuklanmoqda	Загрузка заказов
+Hali buyurtma yo'q	Заказов пока нет
+Hozircha ochiq buyurtma yo'q	Открытых заказов пока нет
+Liniyaga chiqib birinchi taklifni qabul qiling.	Выйдите на линию и примите первое предложение.
+Yangi buyurtma paydo bo'lganda taklif o'zi keladi.	Когда появится заказ, предложение поступит автоматически.
+Bu ro'yxat ma'lumot uchun. Buyurtma sizga navbat bo'yicha taklif sifatida keladi — uni bosh sahifada qabul qilasiz.	Это информационный список. Предложения поступают по очереди — принимайте их на главной.
+Profil	Профиль
+Transport	Транспорт
+Turi	Тип
+Davlat raqami	Госномер
+Ishlab chiqarilgan yili	Год выпуска
+Ishonchlilik balli	Надёжность
+Vaqtida yetkazish	Доставка вовремя
+% · yuqori ball ko'proq buyurtma olishga yordam beradi.	% · высокий рейтинг помогает получать больше заказов.
+Telefon raqami	Номер телефона
+Telefon qo‘shilmagan	Телефон не добавлен
+Yordam xizmati	Поддержка
+Savol yoki muammo — operator bilan chat	Вопрос или проблема — чат с оператором
+Mashina turini tanlang	Выберите тип машины
+Davlat raqamini kiriting	Введите госномер
+Profil yaratilmadi	Не удалось создать профиль
+Haydovchi profili	Профиль водителя
+Mashinangiz haqida ma'lumot kiriting — bu buyurtma takliflarini olish uchun kerak.	Укажите данные машины, чтобы получать заказы.
+Mashina turi	Тип машины
+Viloyat (ixtiyoriy)	Область (необязательно)
+Toshkent viloyati	Ташкентская область
+Profilni yaratish	Создать профиль
+Bosh sahifa · YUK	Главная · YUK
+Yangi buyurtma	Новый заказ
+Yuk olish va yetkazish manzilini tanlang	Выберите адреса погрузки и доставки
+Buyurtmalar yuklanmoqda…	Загрузка заказов…
+Buyurtmalar yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.	Не удалось загрузить заказы. Проверьте интернет и повторите.
+ta faol	активных
+Kuzatish	Отследить
+Transport turlari yuklanmoqda…	Загрузка типов транспорта…
+Transport turlari yuklanmadi.	Не удалось загрузить типы транспорта.
+Transport turini tanlang	Выберите транспорт
+Saqlangan manzillar	Сохранённые адреса
+Hali saqlangan manzil yo'q	Сохранённых адресов пока нет
+Manzil qo'shish	Добавить адрес
+Oxirgi buyurtmalar	Последние заказы
+Yakunlangan buyurtmalar hozircha yo‘q.	Завершённых заказов пока нет.
+Barchasi	Все
+Takrorlash	Повторить заказ
+Saqlanadigan manzilni qidiring	Найдите адрес для сохранения
+Manzilni saqlash	Сохранить адрес
+Manzil nomi	Название адреса
+Uy, ish yoki ombor	Дом, работа или склад
+Saqlash	Сохранить
+Yo‘lda	В пути
+Bo‘sh	Свободные
+Hammasi	Все
+Mashina	Машина
+Joylashuv koordinatalari noto‘g‘ri. Qayta urinib ko‘ring.	Неверные координаты. Попробуйте снова.
+Joylashuv aniqlanmadi. GPS ni tekshirib qayta urinib ko‘ring.	Местоположение не определено. Проверьте GPS.
+Mashina, yuk yoki hudud	Машина, груз или регион
+Mavjud mashinalarni filtrlash	Фильтр доступных машин
+Qidiruvni tozalash	Очистить поиск
+Mashinalar holati	Статусы машин
+Xarita yuklanmoqda…	Загрузка карты…
+Xarita yuklanmadi	Не удалось загрузить карту
+Oddiy xaritaga qaytish	Свернуть карту
+Xaritani kengaytirish	Развернуть карту
+Oddiy ko‘rinish	Обычный вид
+To‘liq xarita	Полная карта
+Mening joylashuvim	Моё местоположение
+Xabarni yopish	Закрыть сообщение
+GPS ma’lumotlari eskirgan	Данные GPS устарели
+Aloqa yo‘q. Qayta ulanmoqda…	Нет связи. Переподключение…
+GPS nuqtalari yuklanmoqda…	Загрузка GPS-точек…
+Yukli	С грузом
+Eski GPS	Старый GPS
+Mashina ma'lumotlari	Данные машины
+Yopish	Закрыть
+Ma’lumot eskirgan	Данные устарели
+Yuk bilan yo‘lda	В пути с грузом
+Yuk olish	Погрузка
+Yuk tushirish	Разгрузка
+Masofa	Расстояние
+Narx	Цена
+1 tonna	1 тонна
+Kirish · YUK	Вход · YUK
+Telefon raqami va parolni kiriting	Введите телефон и пароль
+Kirishda xato	Ошибка входа
+Telefon raqamini kiriting	Введите номер телефона
+Kod yuborilmadi	Не удалось отправить код
+Kod noto'g'ri	Неверный код
+Parol kamida 8 belgidan iborat bo'lishi kerak	Пароль должен содержать минимум 8 символов
+Parollar mos kelmadi	Пароли не совпадают
+Parol o'rnatildi — endi shu parol bilan kiring	Пароль установлен — войдите с ним
+Parol saqlanmadi	Не удалось сохранить пароль
+Telegram tashqarisida ochdingiz — telefon raqami va parol bilan kiring.	Войдите вне Telegram по номеру телефона и паролю.
+Parol o'rnatish uchun Telegram akkauntingizga tasdiqlash kodi yuboramiz.	Отправим код подтверждения в Telegram.
+Telegramga kelgan kodni kiriting.	Введите код из Telegram.
+Yangi parolingizni o'rnating.	Установите новый пароль.
+Parol	Пароль
+Kirish	Войти
+Parolni unutdingizmi yoki birinchi marta kirasizmi?	Забыли пароль или входите впервые?
+Kod yuborish	Отправить код
+Tasdiqlash kodi	Код подтверждения
+Tasdiqlash	Подтвердить
+Yangi parol	Новый пароль
+Parolni tasdiqlang	Подтвердите пароль
+Parolni saqlash	Сохранить пароль
+Bu ilova asosan Telegram Mini App sifatida mo'ljallangan — to'liq tajriba uchun botdagi "Yuk ilovasi" tugmasidan foydalaning.	Для всех функций откройте мини-приложение через Telegram-бота.
+Bosh sahifaga qaytish	На главную
+Bildirishnomalar yuklanmadi. Qayta urinib ko‘ring.	Не удалось загрузить уведомления. Повторите.
+Bildirishnomalar	Уведомления
+Barchasini o‘qilgan deb belgilash	Отметить все прочитанными
+Yordam chati	Чат поддержки
+Operator bilan yozishmalar	Переписка с оператором
+Admin xabarlari	Сообщения администрации
+Hozircha bildirishnoma yo‘q	Уведомлений пока нет
+Admin xabarlari shu yerda ko‘rinadi.	Здесь появятся сообщения администрации.
+YUK · Admin	YUK · Админ
+O‘qilmagan	Непрочитанное
+Oldingi xabarlar	Предыдущие сообщения
+Yuk egasi	Владелец груза
+Haydovchi	Водитель
+Siz	Вы
+Chat topilmadi yoki sizga ochiq emas	Чат не найден или недоступен
+Buyurtma raqami noto‘g‘ri	Неверный номер заказа
+Chat hali ochilmagan. U haydovchi buyurtmani qabul qilgach paydo bo'ladi.	Чат откроется после принятия заказа водителем.
+Chat yuklanmadi. Internetni tekshiring.	Не удалось загрузить чат. Проверьте интернет.
+Chat sizga endi ochiq emas	Чат больше недоступен
+Eski xabarlar yuklanmadi	Не удалось загрузить старые сообщения
+Xabar yuborilmadi	Не удалось отправить сообщение
+Joylashuv aniqlanmadi	Местоположение не определено
+Tahrirlanmadi	Не удалось отредактировать
+Xabar yuqoriroqda — eski xabarlarni yuklang	Сообщение выше — загрузите историю
+Chat topilmadi	Чат не найден
+Buyurtmaga qaytish	К заказу
+chat yopilgan	чат закрыт
+Hali xabar yo'q.	Сообщений пока нет.
+ga birinchi bo'lib yozing — manzil, vaqt yoki yuk haqida aniqlashtiring.	— уточните адрес, время или груз в первом сообщении.
+O'qilmagan xabarlar	Непрочитанные сообщения
+Pastga	Вниз
+Qayta yuborish	Отправить повторно
+Bekor qilish	Отмена
+Xabar ikkala tomondan ham o'chiriladi.	Сообщение будет удалено у обоих участников.
+Ha, o'chirish	Да, удалить
+Javob berish	Ответить
+Nusxa olish	Копировать
+Nusxa olindi	Скопировано
+Nusxa olib bo'lmadi	Не удалось скопировать
+Tahrirlash	Редактировать
+Izohni tahrirlash	Редактировать подпись
+Bu xabar o'chirilgan	Сообщение удалено
+📷 Rasm	📷 Фото
+🎬 Video	🎬 Видео
+🎤 Ovozli xabar	🎤 Голосовое сообщение
+📄 Hujjat	📄 Документ
+📍 Joylashuv	📍 Местоположение
+Yangi buyurtma · YUK	Новый заказ · YUK
+Joriy joylashuv	Текущее местоположение
+Masofa va narx hisoblanmadi. Qayta urinib ko‘ring.	Не удалось рассчитать расстояние и цену. Повторите.
+Xaritada belgilangan nuqta	Точка на карте
+Buyurtma yaratilmadi, qayta urinib ko'ring	Не удалось создать заказ. Попробуйте снова.
+Manzillar	Адреса
+Manzillarni almashtirish	Поменять адреса местами
+Almashtirish	Поменять
+Yuk olish joyi	Место погрузки
+Manzil tanlang	Выберите адрес
+Yuk olish joyini xaritadan tanlash	Выбрать место погрузки на карте
+Xarita	Карта
+Yetkazish joyi	Место доставки
+Yetkazish joyini xaritadan tanlash	Выбрать место доставки на карте
+Masofa va narx hisoblanmoqda…	Расчёт расстояния и цены…
+Qayta hisoblash	Пересчитать
+Manzillarni tanlang	Выберите адреса
+Yuk olish joyini qidirish	Поиск места погрузки
+Yetkazish manzilini qidirish	Поиск адреса доставки
+Yetkazish manzili	Адрес доставки
+Amal bajarilmadi, qayta urinib ko'ring	Не удалось выполнить действие. Повторите.
+Narxni oshirib bo'lmadi	Не удалось повысить цену
+Buyurtmani bekor qilib bo'lmadi	Не удалось отменить заказ
+Buyurtmalarga qaytish	К заказам
+Buyurtma	Заказ
+Marshrut xaritasi mavjud emas	Карта маршрута недоступна
+Hozircha haydovchi topilmadi	Водитель пока не найден
+Qidiruv to'xtatilgan	Поиск остановлен
+Haydovchi yo'lga chiqishga tayyorlanmoqda	Водитель готовится к выезду
+Yuk	Груз
+ga rejalashtirilgan.	запланировано.
+haydovchidan javob kutilmoqda	ожидаем ответа водителя
+Buyurtmani tahrirlash	Редактировать заказ
+Narxni belgilash	Установить цену
+Hozir haydovchilarga taklif yuborilmoqda. Narxni o'zgartirish uchun avval qidiruvni to'xtating yoki taymer tugashini kuting.	Предложения отправляются водителям. Для изменения цены остановите поиск или дождитесь окончания таймера.
+Qidiruv to'xtatilgan. Endi narxni o'zgartirishingiz mumkin — tayyor bo'lgach qidiruvni davom ettiring.	Поиск остановлен. Измените цену и возобновите поиск.
+Qidiruvni to’xtatish	Остановить поиск
+Davom ettirilmoqda...	Возобновление…
+Qidiruvni davom ettirish	Продолжить поиск
+Buyurtmani bekor qilish	Отменить заказ
+Buyurtma bekor qilinsinmi?	Отменить заказ?
+Bekor qilinmoqda...	Отмена…
+Ha, bekor qilinsin	Да, отменить
+Haydovchining jonli joylashuvi kutilmoqda...	Ожидаем геолокацию водителя…
+Yo'l bosqichlari	Этапы маршрута
+Buyurtma holati	Статус заказа
+Hozircha mos haydovchi topilmadi.	Подходящий водитель пока не найден.
+Narxni oshirib qidiruvni davom ettiramizmi?	Повысить цену и продолжить поиск?
+Buyurtma ma'lumotlari	Данные заказа
+Yuklash vaqti	Время погрузки
+Tushirish	Разгрузка
+Dastlabki narx	Начальная цена
+Muammo bormi? Yordam so'rash	Проблема? Обратиться в поддержку
+Haydovchining joylashuvi o'chgan. U bilan bog'laning yoki biroz kuting.	Геолокация водителя отключена. Свяжитесь с ним или подождите.
+Haydovchi joylashuvi hali ma'lum emas	Местоположение водителя пока неизвестно
+· taxminan	· примерно
+Faol	Активные
+Yakunlangan	Завершённые
+Buyurtmalar · YUK	Заказы · YUK
+· Oxirgi yuklangan ro‘yxat	· Последний загруженный список
+Hali buyurtmalar yo'q	Заказов пока нет
+Faol buyurtmalar yo'q	Нет активных заказов
+Yakunlangan buyurtmalar yo'q	Нет завершённых заказов
+Yangi buyurtma tugmasi orqali yuk jo‘nating.	Нажмите «Новый заказ», чтобы отправить груз.
+Barchasi bo‘limidan boshqa buyurtmalarni ko‘rishingiz mumkin.	Другие заказы доступны во вкладке «Все».
+Yuk olish manzili	Адрес погрузки
+Saqlanmadi	Не удалось сохранить
+Profil yuklanmadi.	Не удалось загрузить профиль.
+Buyurtmalar statistikasi yuklanmadi.	Не удалось загрузить статистику заказов.
+Foydalanuvchi	Пользователь
+Balans	Баланс
+Jami buyurtma	Всего заказов
+Jami sarflangan	Всего потрачено
+Shaxsiy ma'lumotlar	Личные данные
+Ism familiya	Имя и фамилия
+Kiritilmagan	Не указано
+Ma'lumotlarni tahrirlash	Редактировать данные
+Saqlandi	Сохранено
+Xaritadagi yuk yo‘nalishi	Маршрут груза на карте
+Andijon	Андижан
+Manzil	Адрес
+Telegram botda boshlash	Начать в Telegram
+Telegram bot havolasi sozlanmagan	Ссылка на Telegram-бота не настроена
+YUK — yuk tashishni oson boshlang	YUK — перевозите грузы легко
+YUK bosh sahifasi	Главная YUK
+Asosiy navigatsiya	Главная навигация
+Qanday ishlaydi	Как это работает
+Imkoniyatlar	Возможности
+O‘zbekiston bo‘ylab yuk tashish	Грузоперевозки по Узбекистану
+Yuk yo‘lingiz	Ваш маршрут
+aniq	точный
+bo‘lsin.	и понятный.
+Manzilni xaritadan tanlang, mos transportni belgilang va buyurtmani Telegram ichida kuzating.	Выберите адрес на карте, подходящий транспорт и отслеживайте заказ в Telegram.
+Qanday ishlashini ko‘ring	Как это работает
+Telegram bot havolasi hali sozlanmagan.	Ссылка на Telegram-бота пока не настроена.
+Telefoningizdagi Telegram orqali ishlaydi	Работает в Telegram на вашем телефоне
+Yuk yo‘nalishini ko‘rsatuvchi xarita tasviri	Карта маршрута груза
+YUK · YO‘NALISH	YUK · МАРШРУТ
+Reja tayyor	Маршрут готов
+YUK MANZILI	АДРЕС ГРУЗА
+Yo‘nalishni o‘zingiz tanlang	Выберите маршрут самостоятельно
+Xizmatning asosiy yondashuvi	Основной принцип сервиса
+Manzil — xaritadan	Адрес — на карте
+Buyurtma — Telegramda	Заказ — в Telegram
+Holat — doim ko‘z oldingizda	Статус — всегда под рукой
+YUK BILAN ISHLASH	РАБОТА С ГРУЗОМ
+Har bir qadam	Каждый шаг
+o‘z joyida.	на своём месте.
+Yuk yuborishni boshlashdan yetkazilishini kuzatishgacha — kerakli jarayonlar bitta ilovada.	От оформления до отслеживания доставки — всё в одном приложении.
+Manzilni xaritadan belgilang	Отметьте адрес на карте
+Yuk olinadigan va yetkaziladigan nuqtani xaritada tanlang. Tasdiqlashdan oldin manzilni ko‘rib chiqing.	Выберите точки погрузки и доставки на карте. Проверьте адрес перед подтверждением.
+Mos transportni tanlang	Выберите подходящий транспорт
+Yukingizga mos transport turini belgilang va buyurtma narxi hamda yo‘nalish hisobini ko‘ring.	Выберите транспорт и посмотрите рассчитанную стоимость и маршрут.
+Buyurtmani kuzatib boring	Отслеживайте заказ
+Buyurtma holati va haydovchi haqidagi ma’lumotlarni ilovada bir joyda ko‘ring.	Следите за статусом заказа и данными водителя в одном месте.
+BOSHLASH OSON	ЛЕГКО НАЧАТЬ
+Uch qadam.	Три шага.
+Yuk yo‘lda.	Груз в пути.
+Botni oching	Откройте бота
+Telegram orqali YUK ilovasiga kiring.	Войдите в YUK через Telegram.
+Buyurtma tuzing	Создайте заказ
+Manzil, transport va yuk ma’lumotlarini kiriting.	Укажите адреса, транспорт и параметры груза.
+Jarayonni kuzating	Следите за доставкой
+Buyurtmangiz holatini ilovada tekshirib boring.	Проверяйте статус заказа в приложении.
+BOSHLASHGA TAYYORMISIZ?	ГОТОВЫ НАЧАТЬ?
+Yukni yo‘lga chiqaring.	Отправьте груз.
+Yukingiz uchun aniq yo‘l.	Точный маршрут для вашего груза.
+Yuqoriga ↑	Вверх ↑
+Ism familiyangizni kiriting	Введите имя и фамилию
+Telefon raqamingizni kiriting	Введите номер телефона
+Rolni tanlang	Выберите роль
+Ro'yxatdan o'tishda xato yuz berdi	Ошибка регистрации
+Ro'yxatdan o'tish	Регистрация
+Davom etish uchun ma'lumotlaringizni to'ldiring	Заполните данные, чтобы продолжить
+Til	Язык
+Kim sifatida davom etasiz?	Как вы хотите продолжить?
+Yuk beruvchi	Отправитель
+Yuk jo'natish uchun buyurtma beraman	Я хочу отправить груз
+Yuk tashib pul topaman	Я хочу перевозить грузы
+Davom etish	Продолжить
+Chat yuklanmadi	Не удалось загрузить чат
+Xabarlar yuklanmadi	Не удалось загрузить сообщения
+Fayl yuborilmadi	Не удалось отправить файл
+Yuklanmoqda	Загрузка
+Savolingizni yozing — shu yerda javob beramiz	Напишите вопрос — ответим здесь
+Yozishma	Переписка
+Assalomu alaykum!	Здравствуйте!
+Bu — yordam xizmati bilan chatingiz. Savol yoki muammoingizni yozing, rasm yoki hujjat ham yuborishingiz mumkin. Barcha savollaringiz shu bitta chatda saqlanadi.	Это чат поддержки. Напишите вопрос или опишите проблему, приложите фото или документ. Вся переписка сохранится здесь.
+Savolingiz hal qilindi deb belgilangan. Yana savol bo'lsa — shu yerga yozavering.	Ваш вопрос отмечен как решённый. Если появятся новые вопросы, напишите сюда.
+Buyurtmani olib tashlash	Убрать заказ
+Biriktirmani olib tashlash	Убрать вложение
+Rasm, video yoki hujjat biriktirish	Прикрепить фото, видео или документ
+Izoh (ixtiyoriy)...	Комментарий (необязательно)…
+Xabar yozing...	Напишите сообщение…
+Xabar matni	Текст сообщения
+Yuborish	Отправить
+Parolni o'zgartirish	Изменить пароль
+Parol o'rnatish	Установить пароль
+Parol muvaffaqiyatli o'zgartirildi	Пароль успешно изменён
+Parol o'rnatildi	Пароль установлен
+Parol o'rnatsangiz, saytga brauzerdan ham telefon raqamingiz va shu parol bilan kira olasiz.	Установите пароль, чтобы входить в браузере по телефону и паролю.
+Joriy parol	Текущий пароль
+Kamida	Минимум
+ta belgi bo'lishi kerak	символов
+Yangi parolni takrorlang	Повторите новый пароль
+Akkauntni o'chirib bo'lmadi	Не удалось удалить аккаунт
+Akkauntni o'chirish	Удалить аккаунт
+Akkaunt o'chirilgach tizimga kira olmaysiz. Buyurtmalar tarixi hisobot uchun saqlanib qoladi. Qaytadan foydalanmoqchi bo'lsangiz, yordam xizmatiga murojaat qilishingiz kerak bo'ladi.	После удаления аккаунта вы не сможете войти. История заказов сохранится для отчётности. Для восстановления доступа обратитесь в поддержку.
+Ha, akkauntni o'chirish	Да, удалить аккаунт
+Login va parol	Логин и пароль
+Login (telefon raqam)	Логин (телефон)
+Manzilni qidirish	Найти адрес
+Manzilni kiriting...	Введите адрес…
+Xaritadan tanlash	Выбрать на карте
+Kamida 3 ta belgi kiriting	Введите минимум 3 символа
+Manzillar qidirilmoqda…	Поиск адресов…
+Manzillar yuklanmadi.	Не удалось загрузить адреса.
+Mos manzil topilmadi. Yozuvni tekshirib ko‘ring.	Подходящий адрес не найден. Проверьте запрос.
+Tizim komissiyasi	Комиссия сервиса
+To'ldirish / tuzatish	Пополнение / корректировка
+Tarix yuklanmadi	Не удалось загрузить историю
+Joriy balans	Текущий баланс
+Balans manfiy — qarz yopilmaguncha liniyaga chiqa olmaysiz. To'lov uchun administratsiyaga murojaat qiling.	Отрицательный баланс. До погашения долга выйти на линию нельзя. Обратитесь в администрацию.
+Harakatlar tarixi	История операций
+Hozircha balans harakati yo‘q	Операций по балансу пока нет
+Asosiy	Главная
+Asosiy menyu	Главное меню
+Panelni ko'tarish yoki tushirish	Развернуть или свернуть панель
+O'sha zahoti tushirish	Разгрузка сразу
+Bir necha soat kutish	Ожидание несколько часов
+Kun kutish	Ожидание сутки
+Yuk nomini kiriting	Введите название груза
+Yuk og'irligini to'g'ri kiriting	Укажите корректный вес груза
+Hajmni musbat son bilan kiriting yoki maydonni bo‘sh qoldiring	Введите положительное значение объёма или оставьте поле пустым
+Yuk tafsilotlari	Данные груза
+Yuk nomi	Название груза
+Masalan: mebel, oziq-ovqat...	Например: мебель, продукты…
+Og'irligi (tonna)	Вес (тонны)
+Hajmi, m³ (ixtiyoriy)	Объём, м³ (необязательно)
+Narx (og'irlik bilan)	Цена (с учётом веса)
+Yuk qachon tayyor bo'ladi?	Когда груз будет готов?
+Boshqa vaqt	Другое время
+Sana va vaqt	Дата и время
+Manzilda yukni tushirish (ixtiyoriy)	Разгрузка на месте (необязательно)
+Kutish vaqti (soat)	Время ожидания (часы)
+Kutish vaqti, soat	Время ожидания, ч
+Tanlanmagan — haydovchiga qo'shimcha shart qo'yilmaydi	Не выбрано — дополнительных условий нет
+Chegaralar yuklanmadi	Не удалось загрузить ограничения
+Narxni o'zgartirib bo'lmadi	Не удалось изменить цену
+Hisoblangan narx	Расчётная цена
+Eng past ruxsat etilgan	Минимальная разрешённая
+Narxni oshirish cheklanmagan — yuqori narxda haydovchi tezroq topiladi. Pasaytirish esa	Повышение цены не ограничено — так водитель найдётся быстрее. Снижение до
+% gacha.	%.
+Yangi narx (UZS)	Новая цена (UZS)
+dan past bo'lmasligi kerak	— минимально допустимая цена
+Narxni saqlash	Сохранить цену
+Sizga eng yaqin	Ближайший к вам
+Sizning hududingizda	В вашем регионе
+Yangi buyurtma taklifi	Новое предложение заказа
+Buyurtma kartasini ochish	Открыть карточку заказа
+Buyurtma kartasini yig‘ish	Свернуть карточку заказа
+Yuk ortish nuqtasi	Точка погрузки
+Yetkazish nuqtasi	Точка доставки
+Sizgacha ≈	До вас ≈
+Navbat #	Очередь №
+Rad etish	Отклонить
+Qabul qilinmoqda...	Принятие…
+Qabul qilish	Принять
+Yoqilg‘i	Топливо
+Yo‘l to‘lovi	Дорожные сборы
+Parking	Парковка
+Boshqa	Другое
+Xarajatlar yuklanmadi. Qayta urinib ko‘ring.	Не удалось загрузить расходы. Повторите.
+Xarajat saqlanmadi. Qayta urinib ko‘ring.	Не удалось сохранить расход. Повторите.
+Xarajatni bekor qilasizmi?	Удалить расход?
+Xarajat bekor qilinmadi. Qayta urinib ko‘ring.	Не удалось удалить расход. Повторите.
+Buyurtma xarajatlari	Расходы по заказу
+Toifa	Категория
+Summa (	Сумма (
+Sana	Дата
+Izoh	Комментарий
+O‘zgarishni saqlash	Сохранить изменения
+Xarajat qo‘shish	Добавить расход
+Tahrirni yopish	Закрыть редактирование
+Qayta yuklash	Обновить
+Xarajat kiritilmagan.	Расходы не указаны.
+Oldingi	Предыдущий
+Keyingi	Следующий
+Hoziroq	Сейчас
+1 kundan keyin	Через 1 день
+2 kundan keyin	Через 2 дня
+4 kundan keyin	Через 4 дня
+Joylashuvingiz jonli GPS orqali avtomatik aniqlanadi. Viloyatni kiritsangiz, GPS o'chiq bo'lganda ham shu hudud bo'yicha yuk taklif qilinadi.	Местоположение определяется по GPS. Если указать область, заказы будут предлагаться в ней даже без GPS.
+Qachondan yuk qabul qilasiz?	Когда готовы принимать груз?
+Hozir boshqa buyurtmada bo'lsangiz ham, kelajakdagi sana uchun oldindan liniyaga kirishingiz mumkin.	Можно выйти на линию на будущую дату, даже если сейчас выполняете другой заказ.
+Chiqish	Выйти
+Xarita belgisi	Метка на карте
+Yuklash nuqtasini suring	Переместите точку погрузки
+Yetkazish nuqtasini suring	Переместите точку доставки
+Xarita yuklanmoqda	Загрузка карты
+Xaritadagi tanlangan nuqta	Выбранная точка на карте
+Manzil qidirish	Поиск адреса
+Xaritani suring…	Переместите карту…
+Xarita yuklanmadi. Internetni tekshirib, oynani qayta oching.	Не удалось загрузить карту. Проверьте интернет и откройте снова.
+Ko‘cha nomi topilmadi — aniq nuqta koordinata bilan saqlanadi.	Улица не найдена — точка будет сохранена по координатам.
+Xaritani suring yoki kerakli joyni bir marta bosing	Переместите карту или нажмите на нужное место
+Shu manzilni tanlash	Выбрать этот адрес
+Saqlab bo'lmadi	Не удалось сохранить
+Og‘irligi (t)	Вес (т)
+Hajmi (m³)	Объём (м³)
+Transport turi	Тип транспорта
+Narx server tomonida qayta hisoblanadi — masofa va transport turiga qarab.	Цена пересчитывается на сервере в зависимости от расстояния и транспорта.
+Buyurtma berildi	Заказ создан
+Haydovchi qidirilmoqda	Поиск водителя
+Haydovchi topildi	Водитель найден
+Haydovchi yo'lga chiqdi	Водитель выехал
+Yuk ortilmoqda	Погрузка
+Yetkazildi	Доставлено
+Buyurtma bosqichlari	Этапы заказа
+(hozirgi bosqich)	(текущий этап)
+Bekor qilindi	Отменён
+Hisobdan chiqdingiz.	Вы вышли из аккаунта.
+Telegram orqali kirish	Войти через Telegram
+Kirishda xato yuz berdi	Ошибка входа
+Bu ilova sender/haydovchi uchun. Sizning rolingiz uchun mo'ljallanmagan.	Приложение предназначено для отправителей и водителей.
+Qidirilmoqda	Поиск
+Mos haydovchilarga taklif yuborilmoqda	Предложения отправляются подходящим водителям
+Rejalashtirilgan	Запланирован
+Haydovchi biriktirilgan, yuklash vaqtini kutmoqda	Водитель назначен, ожидает времени погрузки
+Qabul qilindi	Принят
+Haydovchi yuk olish nuqtasiga kelmoqda	Водитель едет к месту погрузки
+Yuk yetkazish manziliga olib ketilmoqda	Груз везут к месту доставки
+Yakunlandi	Завершён
+Buyurtma muvaffaqiyatli yakunlandi	Заказ успешно завершён
+Kutilmoqda	Ожидание
+Yetib keldi	Прибыл
+O‘tkazib yuborildi	Пропущено
+Yetkazish	Доставка
+Oraliq nuqta	Промежуточная точка
+Bugun	Сегодня
+Kecha	Вчера
+1 hafta oldin	Неделю назад
+Yuklanmoqda…	Загрузка…
+Yuklanmoqda...	Загрузка…
+Saqlanmoqda...	Сохранение…
+Saqlanmoqda…	Сохранение…
+Yuborilmoqda...	Отправка…
+Yuborilmoqda…	Отправка…
+Kuting…	Подождите…
+Kuting...	Подождите…
+Tanlang	Выберите
+Qidirish	Поиск
+O'zgartirish	Изменить
+O'rnatish	Установить
+O'chirilmoqda...	Удаление…
+Tasdiqlanmoqda...	Подтверждение…
+Hisoblanmoqda…	Расчёт…
+Tonna	Тонна
+so‘m	сум
+so'm	сум
+safar	рейсов
+kun	дн.
+soat	ч.
+daqiqa	мин.
+Tilni tanlash	Выбрать язык
+Tilni saqlab bo‘lmadi. Qayta urining.	Не удалось сохранить язык. Повторите.
+Hozir	Сейчас
+Ertaga	Завтра
+Indinga	Послезавтра
+2 soatdan keyin	Через 2 часа
+Ertaga 09:00	Завтра 09:00
+Indinga 09:00	Послезавтра 09:00
+Yuk tayyor bo‘lish vaqtini tanlang	Выберите время готовности груза
+Yuk tayyor bo‘lish vaqti o‘tmishda bo‘lishi mumkin emas	Время готовности груза не может быть в прошлом
+Vaqtni {0} kundan uzoqqa belgilab bo‘lmaydi	Нельзя выбрать дату более чем через {0} дней
+{0} kun oldin	{0} дн. назад
+{0} hafta oldin	{0} нед. назад
+{0} soat kutish	Ожидание {0} ч.
+Bildirishnomalar, {0} ta o‘qilmagan	Уведомления, непрочитано: {0}
+{0} ta o‘qilmagan javob	Непрочитанных ответов: {0}
+{0} dan beri	С {0}
+{0} dan yuk qabul qilasiz	Принимаете груз с {0}
+{0} soniya qoldi	Осталось {0} сек.
+Yana {0} ta ko‘rsatish	Показать ещё {0}
+{0} manzilini o‘chirish	Удалить адрес {0}
+Haydovchi qidiruvi {0} da boshlanadi	Поиск водителя начнётся {0}
+Haydovchi {0} da yo'lga chiqadi	Водитель выедет {0}
+Bekor qilindi: {0}	Отменён: {0}
+Yuk {0} ga rejalashtirilgan.	Погрузка запланирована на {0}.
+Yakunlandi: {0}	Завершено: {0}
+{0} ta haydovchidan hech biri javob bermadi.	Ни один из {0} водителей не ответил.
+Haydovchi joylashuvi {0} daqiqa oldin yangilangan	Местоположение водителя обновлено {0} мин. назад
+Sig'im {0}% to'lgan	Загрузка кузова {0}%
+· hozir: {0}	· сейчас: {0}
+Davom etish · {0}	Продолжить · {0}
+Kutish vaqtini 1 dan {0} soatgacha butun son bilan kiriting	Введите целое число часов от 1 до {0}
+Taxminiy kutish, soat (1–{0}) — ixtiyoriy	Примерное ожидание, ч (1–{0}) — необязательно
+Tanlandi: {0}	Выбрано: {0}
+{0} xarita belgisi	Метка на карте: {0}
+Du	Пн
+Se	Вт
+Ch	Ср
+Pa	Чт
+Ju	Пт
+Sh	Сб
+Ya	Вс
+Faqat rasm (JPEG, PNG, WEBP) yuborish mumkin	Можно отправлять только фото (JPEG, PNG, WEBP)
+Rasm juda katta (10 MB gacha)	Фото слишком большое (до 10 МБ)
+Faqat PDF hujjat yuborish mumkin	Можно отправлять только PDF
+Hujjat juda katta (20 MB gacha)	Документ слишком большой (до 20 МБ)
+Fayl biriktirish	Прикрепить файл
+Xabar	Сообщение
+Kamera	Камера
+Galereyadan rasm	Фото из галереи
+Video (50 MB gacha)	Видео (до 50 МБ)
+Hujjat (PDF)	Документ (PDF)
+Joylashuvni yuborish	Отправить местоположение
+Rasm	Фото
+Video	Видео
+Hujjat	Документ
+Izoh qo'shing…	Добавить подпись…
+🚫 Xabar o'chirildi	🚫 Сообщение удалено
+O'chirilgan xabar	Удалённое сообщение
+Joylashuv	Местоположение
+· xaritada ochish	· открыть на карте
+Pauza	Пауза
+Tinglash	Прослушать
+Chat	Чат
+Yozish uchun tugmani bosib turing	Удерживайте кнопку для записи
+Bu qurilmada ovoz yozib bo'lmaydi	Запись звука недоступна на этом устройстве
+Mikrofonga ruxsat berilmagan. Telefon sozlamalaridan ruxsat bering.	Нет доступа к микрофону. Разрешите доступ в настройках телефона.
+Ruxsat berildi. Endi yozish uchun tugmani bosib turing.	Доступ разрешён. Удерживайте кнопку для записи.
+Ovoz yozishni boshlab bo'lmadi	Не удалось начать запись
+Qo'yib yuboring — bekor qilinadi	Отпустите, чтобы отменить
+‹ Bekor qilish uchun chapga suring	‹ Смахните влево для отмены
+Ovozli xabar (bosib turing)	Голосовое сообщение (удерживайте)
+{0}: {1} ta o'qilmagan xabar	{0}: непрочитанных сообщений — {1}
+Yuklanmoqda… {0}%	Загрузка… {0}%
+Jo'nash	Выезд
+To'lov	Оплата
+Buyurtma:	Заказ:
+yana	ещё
+Yuklangan:	Загружено:
+Sig'im:	Вместимость:
+Bu mashina hozir yuksiz.	Машина сейчас без груза.
+daq	мин.
+Yo'q	Нет
+Og'irligi	Вес
+Tanlandi:	Выбрано:
+tahrirlangan	изменено
+Buyurtma #{0} bo'yicha	По заказу №{0}
+{0} · {1} daqiqa	{0} · {1} мин.
